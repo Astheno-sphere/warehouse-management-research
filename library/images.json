@@ -1,0 +1,94 @@
+{
+ "generated": "2026-12-21",
+ "note": "Wikimedia Commons, licence and author per image; attribution required as recorded. Fetch with scripts/fetch_images.py; binaries not committed.",
+ "images": [
+  {
+   "file": "amazon-warehouse-robot.jpg",
+   "commons_title": "File:Amazon warehouse robot 2020.JPG",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AAmazon_warehouse_robot_2020.JPG",
+   "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Amazon_warehouse_robot_2020.JPG/960px-Amazon_warehouse_robot_2020.JPG",
+   "licence": "CC BY-SA 4.0",
+   "author": "Geni",
+   "width": 4624,
+   "height": 3412,
+   "story": "Goods-to-person drive unit, the architecture Grab is not: shelf comes to human vs robot goes to shelf"
+  },
+  {
+   "file": "amr-fetch.png",
+   "commons_title": "File:Autonomous Mobile Robot AMR.png",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AAutonomous_Mobile_Robot_AMR.png",
+   "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Autonomous_Mobile_Robot_AMR.png",
+   "licence": "CC BY 4.0",
+   "author": "Rlistmedia",
+   "width": 838,
+   "height": 461,
+   "story": "AMR fetch/retrieve/deliver diagram-grade image for library plates"
+  },
+  {
+   "file": "item-picking-robot.png",
+   "commons_title": "File:Item Picking Robot.png",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AItem_Picking_Robot.png",
+   "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Item_Picking_Robot.png",
+   "licence": "CC BY 4.0",
+   "author": "Rlistmedia",
+   "width": 618,
+   "height": 496,
+   "story": "Item picking robot, closest public image to the case-picking problem"
+  },
+  {
+   "file": "ocado-bots.jpg",
+   "commons_title": "File:Ocado warehouse bots.jpg",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AOcado_warehouse_bots.jpg",
+   "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Ocado_warehouse_bots.jpg/960px-Ocado_warehouse_bots.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Techwords",
+   "width": 2853,
+   "height": 1963,
+   "story": "Cube-storage swarm on grid, throughput architecture contrast"
+  },
+  {
+   "file": "witron-parkstein.jpg",
+   "commons_title": "File:2023 Witron Parkstein.jpg",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3A2023_Witron_Parkstein.jpg",
+   "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/2023_Witron_Parkstein.jpg/960px-2023_Witron_Parkstein.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Georgenhausen",
+   "width": 5184,
+   "height": 3998,
+   "story": "WITRON Parkstein facility, company context only, does not show Grab"
+  },
+  {
+   "file": "goods-to-person-stations.jpg",
+   "commons_title": "File:Goods to person picking stations in an automated fulfillment center.jpg",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AGoods_to_person_picking_stations_in_an_automated_fulfillment_center.jpg",
+   "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Goods_to_person_picking_stations_in_an_automated_fulfillment_center.jpg/960px-Goods_to_person_picking_stations_in_an_automated_fulfillment_center.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Max Malinowsky",
+   "width": 8688,
+   "height": 5792,
+   "story": "Picking stations, where robot output meets human packing"
+  },
+  {
+   "file": "cobot.png",
+   "commons_title": "File:Collaborative Robot Cobot.png",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3ACollaborative_Robot_Cobot.png",
+   "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Collaborative_Robot_Cobot.png",
+   "licence": "CC BY 4.0",
+   "author": "Rlistmedia",
+   "width": 723,
+   "height": 480,
+   "story": "Cobot near people, safety-zone story"
+  },
+  {
+   "file": "exotec-icon.png",
+   "commons_title": "File:Exotec Icon.png",
+   "source_page": "https://commons.wikimedia.org/wiki/File%3AExotec_Icon.png",
+   "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Exotec_Icon.png/960px-Exotec_Icon.png",
+   "licence": "CC BY-SA 4.0",
+   "author": "Exotec",
+   "width": 1000,
+   "height": 1000,
+   "story": "Exotec Skypod icon, rack-climbing architecture marker"
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "generated": "2026-12-21",
+ "note": "Licences checked 2026-12-21 via repo/search sources; re-verify before commercial use. Story mapping is ours.",
+ "tools": [
+  {
+   "id": "openwms",
+   "name": "OpenWMS.org",
+   "category": "wms",
+   "repo": "https://github.com/openwms/org.openwms",
+   "licence": "Apache-2.0 core, GPL-3.0 picking services",
+   "what": "Material flow control for automated warehouses, PLC/OPC UA device layer",
+   "solwr_story": "The layer above Grab/Sort: who tells the robot which case, which pallet, which order"
+  },
+  {
+   "id": "inventree",
+   "name": "InvenTree",
+   "category": "wms",
+   "repo": "https://github.com/inventree/InvenTree",
+   "licence": "MIT",
+   "what": "Parts, stock locations, BOMs, REST API, barcode",
+   "solwr_story": "Spare-parts and build-stock control for a robot product line"
+  },
+  {
+   "id": "openboxes",
+   "name": "OpenBoxes",
+   "category": "wms",
+   "repo": "https://github.com/openboxes/openboxes",
+   "licence": "EPL-1.0",
+   "what": "Multi-facility WMS, lot/expiry, FEFO picklists",
+   "solwr_story": "Grocery expiry logic Grab customers live by"
+  },
+  {
+   "id": "erpnext",
+   "name": "ERPNext",
+   "category": "wms",
+   "repo": "https://github.com/frappe/erpnext",
+   "licence": "GPL-3.0",
+   "what": "ERP stock module, batches, serials, pick lists",
+   "solwr_story": "Order-to-pick flow a WMS integration must speak"
+  },
+  {
+   "id": "odoo",
+   "name": "Odoo Community Inventory",
+   "category": "wms",
+   "repo": "https://github.com/odoo/odoo",
+   "licence": "LGPL-3.0",
+   "what": "Warehouse routes, batch/wave/cluster transfers",
+   "solwr_story": "SMB warehouse reality in Norway, integration target"
+  },
+  {
+   "id": "open-rmf",
+   "name": "Open-RMF",
+   "category": "fleet",
+   "repo": "https://github.com/open-rmf/rmf_demos",
+   "licence": "Apache-2.0",
+   "what": "Multi-vendor fleet traffic, task allocation, lift/door adapters",
+   "solwr_story": "When Grab shares aisles with other vendors' robots"
+  },
+  {
+   "id": "ros2",
+   "name": "ROS 2",
+   "category": "robot-software",
+   "repo": "https://github.com/ros2/ros2",
+   "licence": "Apache-2.0",
+   "what": "Robot middleware, DDS, lifecycle nodes",
+   "solwr_story": "Common language of AMR development"
+  },
+  {
+   "id": "nav2",
+   "name": "Nav2",
+   "category": "robot-software",
+   "repo": "https://github.com/ros-navigation/navigation2",
+   "licence": "Apache-2.0 / LGPL-2.1 parts",
+   "what": "Navigation, path planning, behaviour trees",
+   "solwr_story": "Aisle navigation, obstacle behaviour near people"
+  },
+  {
+   "id": "moveit2",
+   "name": "MoveIt 2",
+   "category": "robot-software",
+   "repo": "https://github.com/moveit/moveit2",
+   "licence": "BSD-3-Clause",
+   "what": "Arm motion planning, collision checking",
+   "solwr_story": "Case extraction trajectory from a 24 cm opening"
+  },
+  {
+   "id": "slam-toolbox",
+   "name": "slam_toolbox",
+   "category": "robot-software",
+   "repo": "https://github.com/SteveMacenski/slam_toolbox",
+   "licence": "LGPL-2.1",
+   "what": "2D SLAM mapping/localisation",
+   "solwr_story": "Warehouse mapping without infrastructure"
+  },
+  {
+   "id": "cadquery",
+   "name": "CadQuery",
+   "category": "modelling",
+   "repo": "https://github.com/CadQuery/cadquery",
+   "licence": "Apache-2.0",
+   "what": "Parametric CAD in Python on OCCT, STEP export",
+   "solwr_story": "Spec-to-CAD in code, same idea as our MCP generator"
+  },
+  {
+   "id": "build123d",
+   "name": "build123d",
+   "category": "modelling",
+   "repo": "https://github.com/build123d/build123d",
+   "licence": "Apache-2.0",
+   "what": "Python CAD library, algebra mode",
+   "solwr_story": "Readable parametric parts for gripper/mast iteration"
+  },
+  {
+   "id": "freecad",
+   "name": "FreeCAD",
+   "category": "modelling",
+   "repo": "https://github.com/FreeCAD/FreeCAD",
+   "licence": "LGPL-2.1",
+   "what": "Full parametric CAD, FEM workbench",
+   "solwr_story": "Open SolidWorks-class seat for design studies"
+  },
+  {
+   "id": "openscad",
+   "name": "OpenSCAD",
+   "category": "modelling",
+   "repo": "https://github.com/openscad/openscad",
+   "licence": "GPL-2.0",
+   "what": "Script CSG modelling",
+   "solwr_story": "Fast fixture and bracket iteration"
+  },
+  {
+   "id": "mujoco",
+   "name": "MuJoCo",
+   "category": "simulation",
+   "repo": "https://github.com/google-deepmind/mujoco",
+   "licence": "Apache-2.0",
+   "what": "Contact-rich physics simulation",
+   "solwr_story": "Gripper-case contact and slip testing before metal"
+  },
+  {
+   "id": "mujoco-menagerie",
+   "name": "MuJoCo Menagerie",
+   "category": "simulation",
+   "repo": "https://github.com/google-deepmind/mujoco_menagerie",
+   "licence": "Apache-2.0 / CC-BY-4.0 models",
+   "what": "Curated robot models",
+   "solwr_story": "Reference models to learn modelling conventions"
+  },
+  {
+   "id": "gazebo",
+   "name": "Gazebo",
+   "category": "simulation",
+   "repo": "https://github.com/gazebosim/gz-sim",
+   "licence": "Apache-2.0",
+   "what": "Robot simulation, sensors, worlds",
+   "solwr_story": "Warehouse world testing with lidar/scanners"
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "category": "modelling",
+   "repo": "https://github.com/blender/blender",
+   "licence": "GPL-3.0",
+   "what": "Modelling and rendering, Python API",
+   "solwr_story": "Our fired render path for robot v2"
+  },
+  {
+   "id": "rhino3dm",
+   "name": "rhino3dm",
+   "category": "modelling",
+   "repo": "https://github.com/mcneel/rhino3dm",
+   "licence": "MIT",
+   "what": "Headless Rhino .3dm read/write",
+   "solwr_story": "Our fired Rhino path, 36/36 objects re-read"
+  },
+  {
+   "id": "opencv",
+   "name": "OpenCV",
+   "category": "vision",
+   "repo": "https://github.com/opencv/opencv",
+   "licence": "Apache-2.0",
+   "what": "Computer vision library",
+   "solwr_story": "Case detection, label reading, dimensioning"
+  },
+  {
+   "id": "dex-net",
+   "name": "Dex-Net",
+   "category": "vision",
+   "repo": "https://github.com/BerkeleyAutomation/dex-net",
+   "licence": "BSD-3-Clause",
+   "what": "Grasp planning research code and datasets",
+   "solwr_story": "Why vacuum-plus-clamp beats vacuum alone on cardboard"
+  }
+ ]
+}
