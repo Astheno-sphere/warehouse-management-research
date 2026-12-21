@@ -14,10 +14,7 @@
       "repo": "openAMRobot/openamr-platform-hw",
       "url": "https://github.com/openAMRobot/openamr-platform-hw",
       "role": "amr-base-hardware",
-      "license": {
-        "spdx": "CERN-OHL-P-2.0",
-        "note": "CERN Open Hardware Licence v2 - Permissive (LICENSE file checked). NOTICE.md adds attribution rules for third-party parts."
-      },
+      "license": {"spdx": "CERN-OHL-P-2.0", "note": "CERN Open Hardware Licence v2 - Permissive (LICENSE file checked). NOTICE.md adds attribution rules for third-party parts."},
       "stars": 47,
       "last_push": "2026-12-14",
       "commit": "00381494630dd5dd376c02b277d33ac600e379d1",
@@ -46,7 +43,7 @@
       "solwr_mapping": "Navigation, docking and bringup layer for the OpenAMRobot base. Pairs with Open-RMF for fleet level dispatch. Reference for making a Grab-like mobile picker or Sort pallet carrier find its docking station.",
       "assets": [
         {"path": "LICENSE", "kind": "license", "size_bytes": 1088, "sha256": "3b255148b447030828e24e478cd1ee2cc711155abc1c50cf6985fbe3611e7737"},
-        {"path": "NOTICE.md", "kind": "license", "size_bytes": 16455, "sha256": "e2dbdff2b5c55daf55095c6baba3265fd0cb1a92bdc1de58e9fdffc907501d"},
+        {"path": "NOTICE.md", "kind": "license", "size_bytes": 16455, "sha256": "e2dbdff2b5c55daf55095c6baba3265fd0cb1a92bdc1de58e9fdffedb65b0bb8"},
         {"path": "README.md", "kind": "doc", "size_bytes": 23679, "sha256": "a2b51db16f0e5501f5b62b51930bb21af9b168a6810fcd9154fd1facc4e216e8"},
         {"path": "ros2/src/openamrobot_description/urdf/robo_urdf.urdf.xacro", "kind": "urdf", "size_bytes": 21334, "sha256": "7d0cd660ff7267bdba481632fdddfce9acb879ce8ad154028d5552caa71a139d"},
         {"path": "ros2/src/openamrobot_description/meshes/visual/base_equipment.stl", "kind": "mesh", "size_bytes": 153884, "sha256": "2cfe6d6b973e68cda68e36901a607703153335a653ab66e58d4cd5d7e80c267d"},
