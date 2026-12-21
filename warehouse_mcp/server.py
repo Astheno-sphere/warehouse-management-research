@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generators.generate import EXT, GENERATORS, build_rhino_3dm  # noqa: E402
+from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 try:
@@ -52,6 +52,7 @@ def adapter_status() -> str:
     return json.dumps({
         "rhino": "fired: headless rhino3dm .3dm authoring + re-read",
         "blender": "fired: headless build + render script",
+        "cadquery": "fired: STEP assembly export + re-read (needs cadquery installed)",
         "grasshopper": "generated: data-tree JSON + component; live run needs Rhino 8 bridge",
         "onshape": "generated: FeatureScript; live run needs Onshape API keys",
         "solidworks": "generated: VBA macro; live run needs Windows + licence",
@@ -67,19 +68,22 @@ def spec_gate(spec_json: str) -> str:
 @mcp.tool()
 def generate_cad(spec_json: str, target: str, out_dir: str) -> str:
     """Generate the native artefact for one target from a gated spec.
-    target: rhino|grasshopper|blender|onshape|solidworks|ansys"""
+    target: rhino|cadquery|grasshopper|blender|onshape|solidworks|ansys"""
     spec = RobotSpec.from_json(spec_json)
     report = gate(spec)
     if not report["pass"]:
         return json.dumps({"gate": report, "generated": None,
                            "note": "gate failed, nothing generated"}, indent=2)
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    if target == "cadquery":
+        result = build_cadquery_step(spec, str(out / f"{spec.name}.step"))
+        return json.dumps({"gate": report, "cadquery": result}, indent=2)
     if target == "rhino":
         result = build_rhino_3dm(spec, str(out / f"{spec.name}.3dm"))
         return json.dumps({"gate": report, "rhino": result}, indent=2)
     if target not in GENERATORS:
         return json.dumps({"error": f"unknown target {target}",
-                           "targets": ["rhino", *GENERATORS]})
+                           "targets": ["rhino", "cadquery", *GENERATORS]})
     path = out / EXT[target]
     path.write_text(GENERATORS[target](spec))
     return json.dumps({"gate": report, "generated": str(path)}, indent=2)

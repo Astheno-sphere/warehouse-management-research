@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generators.generate import GENERATORS, grasshopper_datatree, parts  # noqa: E402
+from generators.generate import GENERATORS, build_cadquery_step, grasshopper_datatree, parts  # noqa: E402
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 SPEC = RobotSpec.from_json(
@@ -52,6 +52,23 @@ class TestGenerators(unittest.TestCase):
         tree = json.loads(grasshopper_datatree(SPEC))["tree"]
         self.assertEqual(set(tree), {"{0}", "{1}", "{2}", "{3}", "{4}", "{5}"})
         self.assertEqual(sum(len(v) for v in tree.values()), len(parts(SPEC)))
+
+    def test_cadquery_script_carries_all_parts(self):
+        text = GENERATORS["cadquery"](SPEC)
+        for part in parts(SPEC):
+            self.assertIn(part["name"], text)
+
+    def test_cadquery_step_fires_and_rereads(self):
+        try:
+            import cadquery  # noqa: F401
+        except ImportError:
+            self.skipTest("cadquery not installed in this python")
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            r = build_cadquery_step(SPEC, f"{td}/robot.step")
+        self.assertTrue(r["fired"], r)
+        self.assertEqual(r["parts_written"], len(parts(SPEC)))
+        self.assertEqual(r["solids_reread"], len(parts(SPEC)))
 
     def test_library_entries_have_sources(self):
         systems = json.loads((ROOT / "library/frontier-systems.json").read_text())
