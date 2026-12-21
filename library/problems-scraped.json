@@ -6,7 +6,8 @@
       "title": "Reinforcement Learning-Based Multi-Robot Path Planning and Congestion Management in Warehouse Order Picking",
       "year": 2024,
       "doi": "https://doi.org/10.1109/inmic64792.2024.11004328",
-      "cited_by_count": 2
+      "cited_by_count": 2,
+      "source": "openalex"
     },
     {
       "query": "warehouse robot congestion",
@@ -14,7 +15,8 @@
       "title": "Predictive congestion externality aware online scheduling for multi-robot warehouses under execution uncertainty",
       "year": 2026,
       "doi": "https://doi.org/10.21203/rs.3.rs-11188548/v1",
-      "cited_by_count": 0
+      "cited_by_count": 0,
+      "source": "openalex"
     },
     {
       "query": "warehouse robot congestion",
@@ -22,7 +24,8 @@
       "title": "Simulation Aided Anticipatory Congestion Avoidance for Warehouses",
       "year": 2022,
       "doi": "https://doi.org/10.1109/case49997.2022.9926624",
-      "cited_by_count": 4
+      "cited_by_count": 4,
+      "source": "openalex"
     },
     {
       "query": "warehouse robot congestion",
@@ -30,7 +33,8 @@
       "title": "Multi-Robot Coordination and Layout Design for Automated Warehousing",
       "year": 2023,
       "doi": "https://doi.org/10.24963/ijcai.2023/611",
-      "cited_by_count": 61
+      "cited_by_count": 61,
+      "source": "openalex"
     },
     {
       "query": "warehouse robot congestion",
@@ -38,7 +42,8 @@
       "title": "Ensemble modeling and control for congestion management in automated warehouses",
       "year": 2012,
       "doi": "https://doi.org/10.1109/coase.2012.6386498",
-      "cited_by_count": 8
+      "cited_by_count": 8,
+      "source": "openalex"
     },
     {
       "query": "autonomous case picking grocery warehouse ergonomics",
@@ -46,7 +51,8 @@
       "title": "Warehousing in the e-commerce era: A survey",
       "year": 2018,
       "doi": "https://doi.org/10.1016/j.ejor.2018.08.023",
-      "cited_by_count": 1023
+      "cited_by_count": 1023,
+      "source": "openalex"
     },
     {
       "query": "autonomous case picking grocery warehouse ergonomics",
@@ -54,7 +60,8 @@
       "title": "Robotized and Automated Warehouse Systems: Review and Recent Developments",
       "year": 2019,
       "doi": "https://doi.org/10.1287/trsc.2018.0873",
-      "cited_by_count": 832
+      "cited_by_count": 832,
+      "source": "openalex"
     },
     {
       "query": "autonomous case picking grocery warehouse ergonomics",
@@ -62,7 +69,8 @@
       "title": "Adoption of AI-based order picking in warehouse: benefits, challenges, and critical success factors",
       "year": 2025,
       "doi": "https://doi.org/10.1007/s11846-025-00858-1",
-      "cited_by_count": 34
+      "cited_by_count": 34,
+      "source": "openalex"
     },
     {
       "query": "autonomous case picking grocery warehouse ergonomics",
@@ -70,7 +78,8 @@
       "title": "Bridging the Gap in Warehouse Automation: A Comparative Analysis of Autonomous Case-handling Mobile Robots (ACMRs), AMRs, and AGVs",
       "year": 2024,
       "doi": null,
-      "cited_by_count": 0
+      "cited_by_count": 0,
+      "source": "openalex"
     },
     {
       "query": "autonomous case picking grocery warehouse ergonomics",
@@ -78,7 +87,990 @@
       "title": "Mixed Reality Displays in Warehouse Management : A study revealing new possibilities for Warehouse Management and Tangar",
       "year": 2019,
       "doi": null,
+      "cited_by_count": 1,
+      "source": "openalex"
+    },
+    {
+      "query": "warehouse AMR fleet congestion traffic management",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1007/s00170-026-19118-x",
+      "title": "Improving human\u2013robot collaboration in AMR-assisted warehouse picking",
+      "year": 2026,
+      "doi": "https://doi.org/10.1007/s00170-026-19118-x",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse AMR fleet congestion traffic management",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.procir.2025.02.192",
+      "title": "Multi-objective optimization method for AMR dispatching in warehouse environments",
+      "year": 2025,
+      "doi": "https://doi.org/10.1016/j.procir.2025.02.192",
+      "cited_by_count": 1
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3926/jiem.5661",
+      "title": "Warehouse management optimization using a sorting-based slotting approach",
+      "year": 2024,
+      "doi": "https://doi.org/10.3926/jiem.5661",
+      "cited_by_count": 20
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.12677/mse.2019.81005",
+      "title": "Optimization Research on Parts Warehouse Slotting of Company A",
+      "year": 2019,
+      "doi": "https://doi.org/10.12677/mse.2019.81005",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.12677/sg.2018.86068",
+      "title": "Slotting Optimization in Automated Power Warehouse Using Improved Multi-Population Genetic Algorithm",
+      "year": 2018,
+      "doi": "https://doi.org/10.12677/sg.2018.86068",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/app11030936",
+      "title": "Slotting Optimization Model for a Warehouse with Divisible First-Level Accommodation Locations",
+      "year": 2021,
+      "doi": "https://doi.org/10.3390/app11030936",
+      "cited_by_count": 18
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.12783/dtssehs/icss2016/9172",
+      "title": "Study on Automatic Stereoscopic Warehouse Slotting Optimization Based on Genetic Annealing Algorithm",
+      "year": 2017,
+      "doi": "https://doi.org/10.12783/dtssehs/icss2016/9172",
+      "cited_by_count": 1
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.12677/csa.2018.812210",
+      "title": "Slotting Optimization in Automated Power Warehouse Based on Double-Population Co-evolutionary Genetic Algorithm",
+      "year": 2018,
+      "doi": "https://doi.org/10.12677/csa.2018.812210",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1007/s00170-026-19576-3",
+      "title": "AI-driven slotting and pick path optimization for enhancing warehouse throughput in smart distribution centers",
+      "year": 2026,
+      "doi": "https://doi.org/10.1007/s00170-026-19576-3",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.56211/blendsains.v5i2.2004",
+      "title": "Optimalisasi Slotting Area Sistem Free Location Berbasis Visual Control Board pada Warehouse PT XYZ",
+      "year": 2026,
+      "doi": "https://doi.org/10.56211/blendsains.v5i2.2004",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.31838/jcr.07.08.16",
+      "title": "WAREHOUSE DESIGN AND OPERATION OPTIMIZATION",
+      "year": 2020,
+      "doi": "https://doi.org/10.31838/jcr.07.08.16",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse slotting optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.5604/01.3001.0015.6594",
+      "title": "OPTIMIZATION PROCESSES IN WAREHOUSE MANAGEMENT",
+      "year": 2021,
+      "doi": "https://doi.org/10.5604/01.3001.0015.6594",
+      "cited_by_count": 0
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1080/24725854.2021.1925178",
+      "title": "Order batching and picker scheduling in warehouse order picking",
+      "year": 2021,
+      "doi": "https://doi.org/10.1080/24725854.2021.1925178",
+      "cited_by_count": 21
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1504/ijlsm.2021.120490",
+      "title": "A delivery oriented order picking policy with batching for a randomised storage warehouse",
+      "year": 2021,
+      "doi": "https://doi.org/10.1504/ijlsm.2021.120490",
+      "cited_by_count": 1
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1504/ijads.2025.149524",
+      "title": "Optimising online order batching operations in a manual order picking warehouse: a genetic algorithm approach",
+      "year": 2025,
+      "doi": "https://doi.org/10.1504/ijads.2025.149524",
+      "cited_by_count": 1
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ijpe.2026.109999",
+      "title": "Human-Centric Order Batching and Allocation When Picking With Robot Teammates in the Warehouse",
+      "year": 2026,
+      "doi": "https://doi.org/10.1016/j.ijpe.2026.109999",
+      "cited_by_count": 2
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1299/jamdsm.2022jamdsm0052",
+      "title": "Improved efficiency of warehouse picking by co-optimization of order batching and storage location assignment",
+      "year": 2022,
+      "doi": "https://doi.org/10.1299/jamdsm.2022jamdsm0052",
+      "cited_by_count": 4
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.5829/ije.2018.31.10a.15",
+      "title": "Integrated Order Batching and Distribution Scheduling in a Single-block Order Picking Warehouse Considering S-Shape Routing Policy",
+      "year": 2018,
+      "doi": "https://doi.org/10.5829/ije.2018.31.10a.15",
+      "cited_by_count": 0
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.promfg.2020.01.302",
+      "title": "Order Batching Optimization for Warehouses with Cluster-Picking",
+      "year": 2019,
+      "doi": "https://doi.org/10.1016/j.promfg.2020.01.302",
+      "cited_by_count": 19
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1051/ro/2018069",
+      "title": "A rule-based heuristic algorithm for on-line order batching and scheduling in an order picking warehouse with multiple pickers",
+      "year": 2020,
+      "doi": "https://doi.org/10.1051/ro/2018069",
+      "cited_by_count": 20
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.endm.2018.07.017",
+      "title": "Order Batching and Routing in a Non-Standard Warehouse",
+      "year": 2018,
+      "doi": "https://doi.org/10.1016/j.endm.2018.07.017",
+      "cited_by_count": 14
+    },
+    {
+      "query": "order batching warehouse picking",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ifacol.2017.08.910",
+      "title": "Order Picking Problem in a Warehouse Hospital Pharmacy",
+      "year": 2017,
+      "doi": "https://doi.org/10.1016/j.ifacol.2017.08.910",
+      "cited_by_count": 13
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.71058/jodac.v9i3004",
+      "title": "AUTONOMOUS WITH GPS BASED CONTROLLED MOBILE ROBOT FOR MATERIAL HANDLING IN WAREHOUSE",
+      "year": 2025,
+      "doi": "https://doi.org/10.71058/jodac.v9i3004",
+      "cited_by_count": 1
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.65521/ijmer.v12i1.4641",
+      "title": "Design and Performance Evaluation of an Autonomous Mobile Robot for Warehouse Automation",
+      "year": 2023,
+      "doi": "https://doi.org/10.65521/ijmer.v12i1.4641",
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.55041/ijcope.v2i4.344",
+      "title": "AI-Driven Autonomous Mobile Robot with Vision-Based SLAM for Intelligent Warehouse Navigation",
+      "year": 2026,
+      "doi": "https://doi.org/10.55041/ijcope.v2i4.344",
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/s25082387",
+      "title": "Obstacle Avoidance Technique for Mobile Robots at Autonomous Human-Robot Collaborative Warehouse Environments",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/s25082387",
+      "cited_by_count": 24
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1287/trsc.2024.0800",
+      "title": "Optimizing Warehouse Operations with Autonomous Mobile Robots",
+      "year": 2025,
+      "doi": "https://doi.org/10.1287/trsc.2024.0800",
+      "cited_by_count": 27
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.46604/peti.2026.16691",
+      "title": "Autonomous Mobile Robots for Smart Warehouse Logistics Optimization",
+      "year": 2026,
+      "doi": "https://doi.org/10.46604/peti.2026.16691",
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.35940/ijeat.a1108.1291s419",
+      "title": "Deep Learning-based mobile robot for warehouse keeping",
+      "year": 2019,
+      "doi": "https://doi.org/10.35940/ijeat.a1108.1291s419",
+      "cited_by_count": 1
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.31435/rsglobal_wos/30092020/7184",
+      "title": "PLANNING THE TRAJECTORY OF A WAREHOUSE MOBILE ROBOT",
+      "year": 2020,
+      "doi": "https://doi.org/10.31435/rsglobal_wos/30092020/7184",
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.61132/ijiime.v1i2.395",
+      "title": "Autonomous Mobile Robot Navigation Optimization in Dynamic Warehouse Environments Using Reinforcement Learning and Sensor Fusion Techniques",
+      "year": 2024,
+      "doi": "https://doi.org/10.61132/ijiime.v1i2.395",
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous mobile robot safety warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.18178/ijmerr.14.3.360-366",
+      "title": "Development and Implementation of Autonomous Mobile Robots for Warehouse Applications",
+      "year": 2025,
+      "doi": "https://doi.org/10.18178/ijmerr.14.3.360-366",
+      "cited_by_count": 6
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.22214/ijraset.2022.45539",
+      "title": "Warehouse Automation",
+      "year": 2022,
+      "doi": "https://doi.org/10.22214/ijraset.2022.45539",
+      "cited_by_count": 1
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.21275/sr24911065539",
+      "title": "Supply Chain Automation and Optimization of Warehouse Inward Process",
+      "year": 2024,
+      "doi": "https://doi.org/10.21275/sr24911065539",
+      "cited_by_count": 0
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.21275/sr200310112008",
+      "title": "Data - Driven Warehouse Automation and Route Optimization in Cold Storage Logistics",
+      "year": 2020,
+      "doi": "https://doi.org/10.21275/sr200310112008",
+      "cited_by_count": 1
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.52783/jisem.v11i1s.14082",
+      "title": "Integrated Warehouse Automation Systems: Architectural Framework for Enhanced Supply Chain Performance",
+      "year": 2026,
+      "doi": "https://doi.org/10.52783/jisem.v11i1s.14082",
+      "cited_by_count": 0
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.34218/ijitmis_16_01_063",
+      "title": "AI-POWERED SUPPLY CHAIN INNOVATION: FROM PREDICTIVE ANALYTICS TO WAREHOUSE AUTOMATION",
+      "year": 2025,
+      "doi": "https://doi.org/10.34218/ijitmis_16_01_063",
+      "cited_by_count": 1
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.33920/pro-01-2212-07",
+      "title": "\u201cSmart Warehouse\u201d: new technologies for warehouse logistics automation",
+      "year": 2022,
+      "doi": "https://doi.org/10.33920/pro-01-2212-07",
+      "cited_by_count": 0
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1109/access.2023.3295819",
+      "title": "Construction of Digital Twin System for Cold Chain Logistics Stereo Warehouse",
+      "year": 2023,
+      "doi": "https://doi.org/10.1109/access.2023.3295819",
+      "cited_by_count": 36
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1051/smdo/2025023",
+      "title": "Warehouse location optimization in fresh cold chain logistics based on PSO-GA",
+      "year": 2025,
+      "doi": "https://doi.org/10.1051/smdo/2025023",
+      "cited_by_count": 1
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.34925/eip.2020.118.5.199",
+      "title": "Warehouse logistics development trends: process automation",
+      "year": 2020,
+      "doi": "https://doi.org/10.34925/eip.2020.118.5.199",
+      "cited_by_count": 3
+    },
+    {
+      "query": "cold chain warehouse automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3169/itej.73.233",
+      "title": "6. Machine Vision for Warehouse Automation",
+      "year": 2019,
+      "doi": "https://doi.org/10.3169/itej.73.233",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1109/tase.2017.2671434",
+      "title": "Real-Time Grasping Planning for Robotic Bin-Picking and Kitting Applications",
+      "year": 2017,
+      "doi": "https://doi.org/10.1109/tase.2017.2671434",
+      "cited_by_count": 29
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1080/01691864.2020.1783352",
+      "title": "Few-experiential learning system of robotic picking task with selective dual-arm grasping",
+      "year": 2020,
+      "doi": "https://doi.org/10.1080/01691864.2020.1783352",
+      "cited_by_count": 3
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.37544/0930-7834-2022-01-02-36",
+      "title": "Vollautomatisiert mit Roboter-Piece-Picking",
+      "year": 2022,
+      "doi": "https://doi.org/10.37544/0930-7834-2022-01-02-36",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.28925/2663-4023.2025.29.869",
+      "title": "INTELLIGENT APPROACHES FOR ENHANCING WAREHOUSE EFFICIENCY: ITEM PLACEMENT, ORDER PICKING, AND ROBOTIC AUTOMATION",
+      "year": 2025,
+      "doi": "https://doi.org/10.28925/2663-4023.2025.29.869",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.inpa.2026.07.014",
+      "title": "Pose correction and efficient grasping based on non-contact sensing for robotic apple picking",
+      "year": 2026,
+      "doi": "https://doi.org/10.1016/j.inpa.2026.07.014",
+      "cited_by_count": 1
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.12968/s2514-9768(23)90199-7",
+      "title": "The Robotic Warehouse",
+      "year": 2018,
+      "doi": "https://doi.org/10.12968/s2514-9768(23)90199-7",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.55041/ijsrem67882",
+      "title": "Automated Warehouse Picking and Sorting Robot",
+      "year": 2026,
+      "doi": "https://doi.org/10.55041/ijsrem67882",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1088/1742-6596/1861/1/012100",
+      "title": "Optimization of picking in the warehouse",
+      "year": 2021,
+      "doi": "https://doi.org/10.1088/1742-6596/1861/1/012100",
+      "cited_by_count": 1
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.63468/jpsa.4.2.46",
+      "title": "Improving Picking Efficiency in Warehouse Operations",
+      "year": 2026,
+      "doi": "https://doi.org/10.63468/jpsa.4.2.46",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic piece picking grasping warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.11648/j.acis.20160402.16",
+      "title": "Research on Picking Goods in Warehouse Using Grab Picking Robots",
+      "year": 2016,
+      "doi": "https://doi.org/10.11648/j.acis.20160402.16",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.15866/ireaco.v14i1.19993",
+      "title": "Robotic Warehouse Management System",
+      "year": 2021,
+      "doi": "https://doi.org/10.15866/ireaco.v14i1.19993",
+      "cited_by_count": 1
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.tre.2024.103779",
+      "title": "Robotic warehouse systems considering dynamic priority",
+      "year": 2024,
+      "doi": "https://doi.org/10.1016/j.tre.2024.103779",
+      "cited_by_count": 12
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.cie.2025.110869",
+      "title": "An efficient storage strategy for robotic warehouse",
+      "year": 2025,
+      "doi": "https://doi.org/10.1016/j.cie.2025.110869",
+      "cited_by_count": 6
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1080/00207543.2025.2464170",
+      "title": "Green robotic warehouses: analysis of carbon emissions in a rack-climbing robotic warehouse",
+      "year": 2025,
+      "doi": "https://doi.org/10.1080/00207543.2025.2464170",
+      "cited_by_count": 6
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.20998/2079-004x.2025.1(11).06",
+      "title": "AUTOMATIC CONTROL OF ROBOTIC SHUTTLE VEHICLES IN WAREHOUSE LOGISTICS",
+      "year": 2025,
+      "doi": "https://doi.org/10.20998/2079-004x.2025.1(11).06",
+      "cited_by_count": 0
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ifacol.2023.10.1651",
+      "title": "Human-centric investigation of a robotic forward\u2013reserve warehouse",
+      "year": 2023,
+      "doi": "https://doi.org/10.1016/j.ifacol.2023.10.1651",
+      "cited_by_count": 6
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.eswa.2024.125166",
+      "title": "Warehouse layout optimization for fishbone robotic mobile fulfillment systems",
+      "year": 2025,
+      "doi": "https://doi.org/10.1016/j.eswa.2024.125166",
+      "cited_by_count": 9
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1631/fitee.2000156",
+      "title": "Warehouse automation by logistic robotic networks: a cyber-physical control approach",
+      "year": 2020,
+      "doi": "https://doi.org/10.1631/fitee.2000156",
+      "cited_by_count": 21
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/drones9110792",
+      "title": "Collaborative Infrastructure-Free Aerial\u2013Ground Robotic System for Warehouse Inventory Data Capture",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/drones9110792",
+      "cited_by_count": 4
+    },
+    {
+      "query": "robotic palletising warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.engappai.2023.106311",
+      "title": "Logistics box recognition in robotic industrial de-palletising procedure with systematic RGB-D image processing supported by multiple deep learning methods",
+      "year": 2023,
+      "doi": "https://doi.org/10.1016/j.engappai.2023.106311",
+      "cited_by_count": 27
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1088/1742-6596/1399/4/044045",
+      "title": "Automation engineering of adaptive industrial warehouse",
+      "year": 2019,
+      "doi": "https://doi.org/10.1088/1742-6596/1399/4/044045",
+      "cited_by_count": 25
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.34925/eip.2022.142.5.214",
+      "title": "Automation of warehouse logistics of enterprises",
+      "year": 2022,
+      "doi": "https://doi.org/10.34925/eip.2022.142.5.214",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1109/lra.2023.3287363",
+      "title": "TacMMs: Tactile Mobile Manipulators for Warehouse Automation",
+      "year": 2023,
+      "doi": "https://doi.org/10.1109/lra.2023.3287363",
+      "cited_by_count": 24
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1080/00207543.2017.1421789",
+      "title": "Differentiated service policy in smart warehouse automation",
+      "year": 2018,
+      "doi": "https://doi.org/10.1080/00207543.2017.1421789",
+      "cited_by_count": 53
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.36871/ek.up.p.r.2025.05.11.016",
+      "title": "ANALYSING INFORMATION SYSTEMS FOR WAREHOUSE MANAGEMENT AUTOMATION",
+      "year": 2025,
+      "doi": "https://doi.org/10.36871/ek.up.p.r.2025.05.11.016",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.47941/ijscl.2532",
+      "title": "Warehouse Automation and Inventory Accuracy in Nigeria",
+      "year": 2025,
+      "doi": "https://doi.org/10.47941/ijscl.2532",
+      "cited_by_count": 1
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.21834/e-bpj.v8i26.5127",
+      "title": "Warehouse Automation Implementation Environment: Case of Central Warehouse Management in Mali, West Africa",
+      "year": 2023,
+      "doi": "https://doi.org/10.21834/e-bpj.v8i26.5127",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.46684/2687-1033.2022.2.170-175",
+      "title": "Robotization and automation of warehouse and transport logistics",
+      "year": 2022,
+      "doi": "https://doi.org/10.46684/2687-1033.2022.2.170-175",
+      "cited_by_count": 3
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.55041/ijcope.v2i8.276",
+      "title": "A Study on Warehouse Automation and Operational Efficiency",
+      "year": 2026,
+      "doi": "https://doi.org/10.55041/ijcope.v2i8.276",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse returns processing automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.67228/30715636/ijetmr-2024pi4k7x",
+      "title": "Digital Twin-Assisted Intelligent Logistics and Warehouse Automation",
+      "year": 2024,
+      "doi": "https://doi.org/10.67228/30715636/ijetmr-2024pi4k7x",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1051/e3sconf/201911600009",
+      "title": "Analysis of annual energy consumption by a warehouse building",
+      "year": 2019,
+      "doi": "https://doi.org/10.1051/e3sconf/201911600009",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/en14092709",
+      "title": "Energy Consumption in a Distributional Warehouse: A Practical Case Study for Different Warehouse Technologies",
+      "year": 2021,
+      "doi": "https://doi.org/10.3390/en14092709",
+      "cited_by_count": 70
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/su14010563",
+      "title": "Industrial Buildings with Zero Energy Consumption: Cathedral Warehouse for Sherry Wines",
+      "year": 2022,
+      "doi": "https://doi.org/10.3390/su14010563",
+      "cited_by_count": 7
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.11627/jkise.2018.41.3.138",
+      "title": "Automation of Inventory Checking System for Outdoor Warehouse",
+      "year": 2018,
+      "doi": "https://doi.org/10.11627/jkise.2018.41.3.138",
+      "cited_by_count": 1
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/robotics15020030",
+      "title": "Autonomous Forklifts for Warehouse Automation: A Comprehensive Review",
+      "year": 2026,
+      "doi": "https://doi.org/10.3390/robotics15020030",
+      "cited_by_count": 3
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1109/access.2023.3348781",
+      "title": "Occlusion-Robust Pallet Pose Estimation for Warehouse Automation",
+      "year": 2024,
+      "doi": "https://doi.org/10.1109/access.2023.3348781",
+      "cited_by_count": 32
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.71097/ijsat.v13.i1.3380",
+      "title": "Improving Warehouse Automation Using Artificial Intelligence and Robotics",
+      "year": 2022,
+      "doi": "https://doi.org/10.71097/ijsat.v13.i1.3380",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1088/1757-899x/851/1/012004",
+      "title": "Calculation of Physiological Load and Energy Consumption of Warehouse Operators in Manufacturing Companies",
+      "year": 2020,
+      "doi": "https://doi.org/10.1088/1757-899x/851/1/012004",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.23939/smeu2022.02.070",
+      "title": "Modern technologies of automation of warehouse activities of enterprises",
+      "year": 2022,
+      "doi": "https://doi.org/10.23939/smeu2022.02.070",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse energy consumption automation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.55041/ijsrem59474",
+      "title": "Adoption of Warehouse Automation Technologies in Indian E-Commerce",
+      "year": 2026,
+      "doi": "https://doi.org/10.55041/ijsrem59474",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.dajour.2024.100509",
+      "title": "A simulation-based Digital Twin for smart warehouse: Towards standardization",
+      "year": 2024,
+      "doi": "https://doi.org/10.1016/j.dajour.2024.100509",
+      "cited_by_count": 27
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.2298/tsci2601041l",
+      "title": "Digital twin-based intelligent warehouse thermal environment simulation and automated control optimization",
+      "year": 2026,
+      "doi": "https://doi.org/10.2298/tsci2601041l",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1051/bioconf/20248303004",
+      "title": "Features of development of an agricultural warehouse digital twin",
+      "year": 2024,
+      "doi": "https://doi.org/10.1051/bioconf/20248303004",
+      "cited_by_count": 21
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1088/1757-899x/862/3/032061",
+      "title": "The digital twin of a warehouse robot for Industry 4.0",
+      "year": 2020,
+      "doi": "https://doi.org/10.1088/1757-899x/862/3/032061",
+      "cited_by_count": 8
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/app13084652",
+      "title": "Towards a Digital Twin Warehouse through the Optimization of Internal Transport",
+      "year": 2023,
+      "doi": "https://doi.org/10.3390/app13084652",
+      "cited_by_count": 23
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.61186/jsurgtrauma.13.2.63",
+      "title": "Registry Event Log Warehouse: Toward Designing A Care Process Digital Twin",
+      "year": 2025,
+      "doi": "https://doi.org/10.61186/jsurgtrauma.13.2.63",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.31548/itees.2025.02.045",
+      "title": "MODELING EVALUATION FRAMEWORK FOR ROBOTICS AND DIGITAL TWIN SIMULATION PLATFORMS WITH AN UNREAL ENGINE 5 WAREHOUSE CASE STUDY",
+      "year": 2026,
+      "doi": "https://doi.org/10.31548/itees.2025.02.045",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.64216/3106-4612.26.05.009",
+      "title": "Research on the Application of Digital Twin Technology in Smart Warehouse Management",
+      "year": 2026,
+      "doi": "https://doi.org/10.64216/3106-4612.26.05.009",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1007/s00607-026-01668-3",
+      "title": "6G-enabled digital twin-based smart warehouse for supply chain of things",
+      "year": 2026,
+      "doi": "https://doi.org/10.1007/s00607-026-01668-3",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse digital twin simulation",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ifacol.2022.09.676",
+      "title": "A Roadmap towards an Automated Warehouse Digital Twin: current implementations and future developments",
+      "year": 2022,
+      "doi": "https://doi.org/10.1016/j.ifacol.2022.09.676",
+      "cited_by_count": 32
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.56975/tijer.v12i6.158407",
+      "title": "Human-Robot Collaboration: Optimizing Warehouse Operations Through Intelligent Automation",
+      "year": 2025,
+      "doi": "https://doi.org/10.56975/tijer.v12i6.158407",
+      "cited_by_count": 0
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.30574/ijsra.2026.19.3.1406",
+      "title": "Redefining warehouse workforce competencies and roles through human-robot collaboration",
+      "year": 2026,
+      "doi": "https://doi.org/10.30574/ijsra.2026.19.3.1406",
+      "cited_by_count": 0
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/systems13050348",
+      "title": "A Stackelberg Trust-Based Human\u2013Robot Collaboration Framework for Warehouse Picking",
+      "year": 2025,
+      "doi": "https://doi.org/10.3390/systems13050348",
+      "cited_by_count": 10
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.65591/cocs-175-2026",
+      "title": "Man and Machine: Optimising Human-Robot Collaboration in Automated Warehouse Environments",
+      "year": 2026,
+      "doi": "https://doi.org/10.65591/cocs-175-2026",
+      "cited_by_count": 0
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1108/lore-03-2025-0028",
+      "title": "In control or under control? Human\u2013robot collaboration in warehouse order picking",
+      "year": 2026,
+      "doi": "https://doi.org/10.1108/lore-03-2025-0028",
+      "cited_by_count": 5
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.21474/ijar01/24405",
+      "title": "HUMAN ROBOT COLLABORATION AND AI-ENABLED WAREHOUSE SAFETY MANAGEMENT FOR SUSTAINABLE LOGISTICS OPERATIONS IN SAUDI ARABIA",
+      "year": 2026,
+      "doi": "https://doi.org/10.21474/ijar01/24405",
+      "cited_by_count": 0
+    },
+    {
+      "query": "human robot collaboration warehouse",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1109/access.2026.3752603",
+      "title": "A Multi-Stage Dynamic Role Allocation Method for Human\u2013Robot Collaboration in Warehouse Systems Based on E-CARGO",
+      "year": 2026,
+      "doi": "https://doi.org/10.1109/access.2026.3752603",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.3390/math10101705",
+      "title": "Warehouse Optimization: Energy Efficient Layout and Design",
+      "year": 2022,
+      "doi": "https://doi.org/10.3390/math10101705",
+      "cited_by_count": 10
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.61796/ijss.v1i3.20",
+      "title": "LOGISTICS WAREHOUSE LAYOUT DESIGN",
+      "year": 2024,
+      "doi": "https://doi.org/10.61796/ijss.v1i3.20",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.33005/ijeise.v2i01.36",
+      "title": "Warehouse layout Design in Manufacturing Industry",
+      "year": 2021,
+      "doi": "https://doi.org/10.33005/ijeise.v2i01.36",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.17512/pjms.2020.22.2.29",
+      "title": "LAYOUT DESIGN OPTIONS FOR WAREHOUSE MANAGEMENT",
+      "year": 2020,
+      "doi": "https://doi.org/10.17512/pjms.2020.22.2.29",
+      "cited_by_count": 7
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1038/s41598-026-66345-z",
+      "title": "Quantum optimization for the warehouse layout problem",
+      "year": 2026,
+      "doi": "https://doi.org/10.1038/s41598-026-66345-z",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1007/s10660-021-09521-9",
+      "title": "E-commerce warehouse layout optimization: systematic layout planning using a genetic algorithm",
+      "year": 2022,
+      "doi": "https://doi.org/10.1007/s10660-021-09521-9",
+      "cited_by_count": 42
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1007/s10479-017-2683-0",
+      "title": "Worm optimization for the multiple level warehouse layout problem",
+      "year": 2017,
+      "doi": "https://doi.org/10.1007/s10479-017-2683-0",
+      "cited_by_count": 9
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ejor.2022.05.045",
+      "title": "An extensible multi-block layout warehouse routing optimization model",
+      "year": 2023,
+      "doi": "https://doi.org/10.1016/j.ejor.2022.05.045",
+      "cited_by_count": 19
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.1016/j.ifacol.2015.06.240",
+      "title": "Layout Optimization of a Three Dimensional Order Picking Warehouse",
+      "year": 2015,
+      "doi": "https://doi.org/10.1016/j.ifacol.2015.06.240",
+      "cited_by_count": 21
+    },
+    {
+      "query": "warehouse layout design optimization",
+      "source": "crossref",
+      "openalex_id": "crossref:10.9744/jti.24.2.141-150",
+      "title": "A Simulation-based Optimization Approached to Design a Proposed Warehouse Layout on Bicycle Industry",
+      "year": 2022,
+      "doi": "https://doi.org/10.9744/jti.24.2.141-150",
       "cited_by_count": 1
     }
-  ]
+  ],
+  "note": "OpenAlex records via scripts/scrape_problems.py; Crossref fallback records (source=crossref) added 2026-12-21 after OpenAlex returned HTTP 429 on first deepening query and was not retried. Titles as published, DOI provenance per record."
 }

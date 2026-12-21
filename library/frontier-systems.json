@@ -1,1 +1,336 @@
-{"architectures":[{"examples":["Symbotic","Amazon Robotics","WITRON","Dematic","Vanderlande"],"id":"fixed-high-throughput","name":"Fixed high-throughput automation","tradeoff":"Extraordinary throughput, layout fixed for years, capex tens to hundreds of millions per site"},{"examples":["AutoStore","Exotec Skypod","Geek+","Hai Robotics HaiPick","Kardex"],"id":"goods-to-person","name":"Goods-to-person / cube storage","tradeoff":"Density and pick-rate gain, reconfigurable, still significant capex"},{"examples":["Locus Robotics","6 River Chuck (Ocado)","Fetch (Zebra)","Solwr Grab"],"id":"amr-cobot","name":"AMR alongside people","tradeoff":"Retrofit-friendly, phased, lower peak throughput than fixed sortation"}],"note":"Every entry carries a source. Vendor numbers are vendor/reported claims, labelled as such, not measured here.","schema":"frontier-systems/v1","systems":[{"architecture":"amr-cobot","company":"Solwr Robotics AS (WITRON group from 2026-11-17)","country":"Norway (Ålesund)","name":"Solwr Grab","reported":{"customers_named":["ASKO","Coop","James Hall & Co"],"environments":["ambient","fresh"],"payload_kg":30,"planned":"frozen version"},"source":"https://www.logisticsinnovation.org/en/logistics/intralogistics/3457-witron-takes-over-solwr-robotics","task":"autonomous case picking onto store-ready pallets"},{"architecture":"fixed-high-throughput","company":"Solwr Robotics AS","country":"Norway (Ålesund)","name":"Solwr Sort","reported":{"scalable_to":600,"throughput_pallets_per_hour":300},"source":"https://supplychaindigital.com/news/witron-expands-physical-ai-solutions-acquires-solwr-robotics","task":"empty-pallet sorting by type and quality"},{"architecture":"goods-to-person","company":"AutoStore","country":"Norway (Nedre Vats)","name":"AutoStore cube storage","reported":{"note":"cube utilisation claims up to 90% vs 25-40% conventional racking (industry reporting)"},"source":"https://roboticsbiz.com/warehouse-automation-after-the-boom-what-survives-the-hype-cycle/","task":"bin storage in aluminium grid, robots on top"},{"architecture":"goods-to-person","company":"Exotec","country":"France","name":"Exotec Skypod","reported":{},"source":"https://pdpspectra.com/blog/ai-warehouse-robotics-2026/","task":"rack-climbing robots retrieving totes to stations"},{"architecture":"fixed-high-throughput","company":"Symbotic","country":"USA","name":"Symbotic","reported":{},"source":"https://pdpspectra.com/blog/ai-warehouse-robotics-2026/","task":"case handling and palletising for grocery DCs (Walmart network)"},{"architecture":"amr-cobot","company":"Locus Robotics","country":"USA","name":"LocusBots","reported":{},"source":"https://pdpspectra.com/blog/ai-warehouse-robotics-2026/","task":"goods-to-worker picking assistance, RaaS model"},{"architecture":"goods-to-person","company":"Hai Robotics","country":"China","name":"HaiPick Climb","reported":{"note":"1,500+ robots planned at LPP Logistics Tczew, >24,000 bins/hour claimed, launch 2027 (trade reporting)"},"source":"https://www.thestateofplay.ai/practice/warehouse-robotics-navigation-storage-and-fulfilment","task":"rack-climbing bin retrieval"}],"updated":"2026-12-21"}
+{
+  "architectures": [
+    {
+      "examples": [
+        "Symbotic",
+        "Amazon Robotics",
+        "WITRON",
+        "Dematic",
+        "Vanderlande"
+      ],
+      "id": "fixed-high-throughput",
+      "name": "Fixed high-throughput automation",
+      "tradeoff": "Extraordinary throughput, layout fixed for years, capex tens to hundreds of millions per site"
+    },
+    {
+      "examples": [
+        "AutoStore",
+        "Exotec Skypod",
+        "Geek+",
+        "Hai Robotics HaiPick",
+        "Kardex"
+      ],
+      "id": "goods-to-person",
+      "name": "Goods-to-person / cube storage",
+      "tradeoff": "Density and pick-rate gain, reconfigurable, still significant capex"
+    },
+    {
+      "examples": [
+        "Locus Robotics",
+        "6 River Chuck (Ocado)",
+        "Fetch (Zebra)",
+        "Solwr Grab"
+      ],
+      "id": "amr-cobot",
+      "name": "AMR alongside people",
+      "tradeoff": "Retrofit-friendly, phased, lower peak throughput than fixed sortation"
+    },
+    {
+      "id": "mobile-manipulator",
+      "name": "Mobile manipulator / picking arm on mobile base",
+      "tradeoff": "Reaches into trailers and aisles fixed arms cannot, but grasp generality and cycle time remain the constraint",
+      "examples": [
+        "Boston Dynamics Stretch",
+        "Brightpick Autopicker",
+        "Dexterity Mech"
+      ]
+    },
+    {
+      "id": "humanoid",
+      "name": "Humanoid tote handling",
+      "tradeoff": "Fits human-shaped aisles and workstations without rebuilding, but payload, runtime and safety case are still pilot-grade",
+      "examples": [
+        "Agility Digit"
+      ]
+    },
+    {
+      "id": "sortation",
+      "name": "Mobile sortation robots",
+      "tradeoff": "Flexible parcel/item sortation to chutes without fixed sorter footprint, throughput scales with fleet and chute count",
+      "examples": [
+        "Libiao sorting robots",
+        "Geek+ S-series"
+      ]
+    }
+  ],
+  "note": "Every entry carries a source. Vendor numbers are vendor/reported claims, labelled as such, not measured here.",
+  "schema": "frontier-systems/v1",
+  "systems": [
+    {
+      "architecture": "amr-cobot",
+      "company": "Solwr Robotics AS (WITRON group from 2026-11-17)",
+      "country": "Norway (\u00c5lesund)",
+      "name": "Solwr Grab",
+      "reported": {
+        "customers_named": [
+          "ASKO",
+          "Coop",
+          "James Hall & Co"
+        ],
+        "environments": [
+          "ambient",
+          "fresh"
+        ],
+        "payload_kg": 30,
+        "planned": "frozen version"
+      },
+      "source": "https://www.logisticsinnovation.org/en/logistics/intralogistics/3457-witron-takes-over-solwr-robotics",
+      "task": "autonomous case picking onto store-ready pallets"
+    },
+    {
+      "architecture": "fixed-high-throughput",
+      "company": "Solwr Robotics AS",
+      "country": "Norway (\u00c5lesund)",
+      "name": "Solwr Sort",
+      "reported": {
+        "scalable_to": 600,
+        "throughput_pallets_per_hour": 300
+      },
+      "source": "https://supplychaindigital.com/news/witron-expands-physical-ai-solutions-acquires-solwr-robotics",
+      "task": "empty-pallet sorting by type and quality"
+    },
+    {
+      "architecture": "goods-to-person",
+      "company": "AutoStore",
+      "country": "Norway (Nedre Vats)",
+      "name": "AutoStore cube storage",
+      "reported": {
+        "note": "cube utilisation claims up to 90% vs 25-40% conventional racking (industry reporting)"
+      },
+      "source": "https://roboticsbiz.com/warehouse-automation-after-the-boom-what-survives-the-hype-cycle/",
+      "task": "bin storage in aluminium grid, robots on top"
+    },
+    {
+      "architecture": "goods-to-person",
+      "company": "Exotec",
+      "country": "France",
+      "name": "Exotec Skypod",
+      "reported": {},
+      "source": "https://pdpspectra.com/blog/ai-warehouse-robotics-2026/",
+      "task": "rack-climbing robots retrieving totes to stations"
+    },
+    {
+      "architecture": "fixed-high-throughput",
+      "company": "Symbotic",
+      "country": "USA",
+      "name": "Symbotic",
+      "reported": {},
+      "source": "https://pdpspectra.com/blog/ai-warehouse-robotics-2026/",
+      "task": "case handling and palletising for grocery DCs (Walmart network)"
+    },
+    {
+      "architecture": "amr-cobot",
+      "company": "Locus Robotics",
+      "country": "USA",
+      "name": "LocusBots",
+      "reported": {},
+      "source": "https://pdpspectra.com/blog/ai-warehouse-robotics-2026/",
+      "task": "goods-to-worker picking assistance, RaaS model"
+    },
+    {
+      "architecture": "goods-to-person",
+      "company": "Hai Robotics",
+      "country": "China",
+      "name": "HaiPick Climb",
+      "reported": {
+        "note": "1,500+ robots planned at LPP Logistics Tczew, >24,000 bins/hour claimed, launch 2027 (trade reporting)"
+      },
+      "source": "https://www.thestateofplay.ai/practice/warehouse-robotics-navigation-storage-and-fulfilment",
+      "task": "rack-climbing bin retrieval"
+    },
+    {
+      "name": "Ocado Hive grid",
+      "company": "Ocado",
+      "country": "UK",
+      "architecture": "goods-to-person",
+      "task": "grid retrieval bots in automated grocery customer fulfilment centres",
+      "reported": {
+        "note": "bots communicate 10x/second and travel up to 4 m/s (Ocado via trade guide)"
+      },
+      "source": "https://robostx.com/articles/warehouse-robots/"
+    },
+    {
+      "name": "Amazon Robotics fleet",
+      "company": "Amazon Robotics",
+      "country": "US",
+      "architecture": "fixed-high-throughput",
+      "task": "drive units, Proteus AMR, Sparrow picking arm and sortation inside Amazon fulfilment",
+      "reported": {
+        "note": "1 millionth robot deployed reported 30 June 2025, cumulative across operations"
+      },
+      "source": "https://robostx.com/articles/warehouse-robots/"
+    },
+    {
+      "name": "Boston Dynamics Stretch",
+      "company": "Boston Dynamics",
+      "country": "unspecified in cited source",
+      "architecture": "mobile-manipulator",
+      "task": "mobile arm unloading mixed cases from trailers onto conveyor",
+      "reported": {
+        "note": "Stretch Gen 2 up to 1,000 cases/hour reported Nov 2026; varies by cargo"
+      },
+      "source": "https://robostx.com/articles/warehouse-robots/"
+    },
+    {
+      "name": "Geek+ shelf/tote-to-person",
+      "company": "Geek+",
+      "country": "China",
+      "architecture": "goods-to-person",
+      "task": "shelf, tote and pallet-to-person AMRs plus sorting robots and warehouse software",
+      "reported": {},
+      "source": "https://www.deliecn.com/blog/top-10-tote-four-way-shuttle-robot-factory-in-china-5375221.html"
+    },
+    {
+      "name": "Quicktron AMR fleet",
+      "company": "Quicktron Robotics",
+      "country": "China",
+      "architecture": "goods-to-person",
+      "task": "shelf-to-person and pallet-to-person AMR fleets with WES/RCS software",
+      "reported": {},
+      "source": "https://www.deliecn.com/blog/top-10-tote-four-way-shuttle-robot-factory-in-china-5375221.html"
+    },
+    {
+      "name": "Libiao sorting robots",
+      "company": "Libiao Robotics",
+      "country": "China",
+      "architecture": "sortation",
+      "task": "small robot-based parcel sortation dropping parcels into chutes",
+      "reported": {},
+      "source": "https://reusablerobots.com/directory/?country=cn"
+    },
+    {
+      "name": "Kardex Shuttle / vertical lift",
+      "company": "Kardex",
+      "country": "Switzerland (CH in cited ranking)",
+      "architecture": "goods-to-person",
+      "task": "vertical lift modules and shuttle storage for small-parts picking",
+      "reported": {},
+      "source": "https://www.marketresearch.com/Prof-Research-v4036/Automotive-Automated-Storage-Retrieval-System-43318887/"
+    },
+    {
+      "name": "KNAPP OSR Shuttle Evo",
+      "company": "KNAPP",
+      "country": "Austria (AT in cited ranking)",
+      "architecture": "goods-to-person",
+      "task": "modular shuttle system for scalable e-commerce and multi-channel fulfilment",
+      "reported": {},
+      "source": "https://www.inceptionai.uk/en-UK/electronics-computers/drones-robotics/service-robots/logistics-robots/autonomous-mobile-robots/warehouse-robots/automated-storage-retrieval-systems/mini-load-asrs"
+    },
+    {
+      "name": "Vanderlande ADAPTO",
+      "company": "Vanderlande",
+      "country": "unspecified in cited source",
+      "architecture": "goods-to-person",
+      "task": "rack-based shuttle lanes handling varied box sizes and throughput profiles",
+      "reported": {},
+      "source": "https://www.inceptionai.uk/en-UK/electronics-computers/drones-robotics/service-robots/logistics-robots/autonomous-mobile-robots/warehouse-robots/automated-storage-retrieval-systems/mini-load-asrs"
+    },
+    {
+      "name": "Dematic Multishuttle / integrated automation",
+      "company": "Dematic (KION)",
+      "country": "unspecified in cited source",
+      "architecture": "fixed-high-throughput",
+      "task": "pallet and mini-load AS/RS, shuttles, conveyor and sortation, palletising, AGVs and software",
+      "reported": {},
+      "source": "https://company.maxfreights.com/2022/10/26/top-20-warehouse-automation-suppliers-worldwide/"
+    },
+    {
+      "name": "Swisslog goods-to-person / AutoStore integration",
+      "company": "Swisslog (KUKA Group)",
+      "country": "Switzerland",
+      "architecture": "goods-to-person",
+      "task": "AutoStore integration, shuttle AS/RS, pallet systems, robotic case/pallet handling, SynQ software",
+      "reported": {},
+      "source": "https://supplychaindigital.com/top10/top-10-warehouse-automation-vendors"
+    },
+    {
+      "name": "TGW shuttle fulfilment",
+      "company": "TGW Logistics Group",
+      "country": "Austria",
+      "architecture": "fixed-high-throughput",
+      "task": "high-bay AS/RS, mini-load, conveyors and goods-to-person workstations with own software stack",
+      "reported": {},
+      "source": "https://supplychaindigital.com/top10/top-10-warehouse-automation-vendors"
+    },
+    {
+      "name": "Daifuku AS/RS and sortation",
+      "company": "Daifuku",
+      "country": "Japan",
+      "architecture": "fixed-high-throughput",
+      "task": "high-bay AS/RS, shuttle and mini-load warehouses, conveyors, sorters and controls software",
+      "reported": {},
+      "source": "https://supplychaindigital.com/top10/top-10-warehouse-automation-vendors"
+    },
+    {
+      "name": "MiR AMR platform",
+      "company": "Mobile Industrial Robots (MiR)",
+      "country": "Denmark (Odense)",
+      "architecture": "amr-cobot",
+      "task": "open-platform AMRs for cart, tote and pallet internal transport with fleet software",
+      "reported": {},
+      "source": "https://brighterrobots.com/blog/top-ten-robots-for-warehouses"
+    },
+    {
+      "name": "Brightpick Autopicker",
+      "company": "Brightpick",
+      "country": "Slovakia / US (Erlanger, KY / Bratislava in cited directory)",
+      "architecture": "mobile-manipulator",
+      "task": "AMR that picks, replenishes, buffers, consolidates and dispatches goods in existing aisles",
+      "reported": {},
+      "source": "https://brighterrobots.com/blog/top-ten-robots-for-warehouses"
+    },
+    {
+      "name": "Dexterity Mech",
+      "company": "Dexterity",
+      "country": "US (Redwood City, CA)",
+      "architecture": "mobile-manipulator",
+      "task": "dual-arm mobile robot packing and unpacking mixed-SKU freight trailers",
+      "reported": {},
+      "source": "https://humanoids.org/sectors/warehouse-and-amr"
+    },
+    {
+      "name": "Agility Digit",
+      "company": "Agility Robotics",
+      "country": "US (Salem, Oregon)",
+      "architecture": "humanoid",
+      "task": "humanoid tote handling between AMRs, conveyors and workstations",
+      "reported": {
+        "note": "GXO pilot Dec 2023 converted to multiyear RaaS agreement June 2024; Digit moved totes from mobile robots to conveyors"
+      },
+      "source": "https://roboticsledger.com/research/warehouse-robot-repeat-orders"
+    },
+    {
+      "name": "Element Logic AutoStore integration (Norway)",
+      "company": "Element Logic",
+      "country": "Norway",
+      "architecture": "goods-to-person",
+      "task": "AutoStore system integration with conveyors, robotic palletising, sorting and eManager software; MEKO Vestby case",
+      "reported": {
+        "note": "MEKO Vestby: 110,000 bins, 60 R5 robots, 34 ports, up to 1,660 bin presentations/hour (Element Logic case page)"
+      },
+      "source": "https://www.elementlogic.net/au/news/element-logic-delivers-its-most-advanced-warehouse-automation-in-norway-for-meko/"
+    },
+    {
+      "name": "WITRON OPM",
+      "company": "WITRON",
+      "country": "Germany (Parkstein)",
+      "architecture": "fixed-high-throughput",
+      "task": "fully automated case picking building store-friendly order pallets with Case Order Machine stacking algorithm",
+      "reported": {
+        "note": "almost 100 OPM systems supplying 35,000+ stores reported by WITRON in 2023; vendor claim"
+      },
+      "source": "https://witron.de/en/news/20-years-of-opm-automation-for-100-million-consumers"
+    }
+  ],
+  "updated": "2026-12-21"
+}

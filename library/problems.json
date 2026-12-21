@@ -1,1 +1,175 @@
-{"note":"Curated problem seeds. Each links a logistics pain to the mechanical/software design question it creates. Scraped literature lands in problems-scraped.json via scripts/scrape_problems.py.","problems":[{"design_question":"Grip + lift a 30 kg case at rack height without tipping a mobile base","id":"heavy-case-ergonomics","pain":"Manual picking of cases up to 30 kg injures staff and limits labour supply","robot_class":"case-picking AMR","seen_at":"grocery DCs (Solwr Grab's stated problem)"},{"design_question":"Sequence picks so heavy/stable cases form the base, fragile on top","id":"store-friendly-sequence","pain":"Pallet built in pick order is wrong in store-unload order","robot_class":"case-picking AMR + slotting software","seen_at":"grocery retail replenishment"},{"design_question":"Vision-grade and sort 300-600 pallets/hour in compact footprint","id":"empty-pallet-flow","pain":"Returned empty pallets mix types and quality, blocking outbound","robot_class":"pallet sorter","seen_at":"grocery DCs (Solwr Sort's stated problem)"},{"design_question":"Traffic rules, aisle reservation and deadlock recovery at fleet scale","id":"amr-congestion","pain":"Fleet throughput collapses when AMRs block each other in aisles","robot_class":"fleet software","seen_at":"AMR fleets generally"},{"design_question":"Grasp planning and compliant end-effectors that generalise","id":"piece-picking-dexterity","pain":"Individual SKUs vary in shape, packaging and deformability","robot_class":"mobile manipulator","seen_at":"e-commerce fulfilment"},{"design_question":"Cold-rated drive, sensing through frost, thermal budget","id":"cold-and-frozen","pain":"Batteries, lubricants, condensation and brittle plastics at -25 C","robot_class":"case-picking AMR, cold variant","seen_at":"frozen food DCs; Solwr frozen Grab planned"},{"design_question":"Robots that work in human aisles, existing racking, phased rollout","id":"brownfield-retrofit","pain":"Existing DCs cannot stop for a fixed-automation rebuild","robot_class":"AMR","seen_at":"most operating warehouses"},{"design_question":"Open fleet/WMS interfaces, simulation before deployment","id":"wms-orchestration-gap","pain":"Robots work, the WMS cannot orchestrate them; integration stalls go-live","robot_class":"software / digital twin","seen_at":"reported as top go-live delay cause"},{"design_question":"Measure-at-induction and self-correcting SKU data","id":"sku-metadata-quality","pain":"Wrong dimensions/weights in master data break slotting and grasping","robot_class":"perception + data","seen_at":"AMR case studies"},{"design_question":"Fleet scaling, RaaS, reconfigurable storage density","id":"peak-seasonality","pain":"Volume swings beyond fixed capacity strand capex or miss peak","robot_class":"AMR fleet","seen_at":"retail/e-commerce"},{"design_question":"Fast, gentle case handling in chilled/wet environments","id":"seafood-cold-chain-no","pain":"Norwegian seafood export: cold chain, short shelf life, variable catch","robot_class":"case-picking AMR, wet/cold variant","seen_at":"Norway coastal logistics"},{"design_question":"Speed limits, safety-rated sensing, stability under load (ISO 3691-4 thinking)","id":"safety-around-people","pain":"Mobile robots share aisles with staff; stopping and perception must be provable","robot_class":"all mobile","seen_at":"every collaborative deployment"}],"schema":"warehouse-problems/v1","updated":"2026-12-21"}
+{
+  "note": "Curated problem seeds. Each links a logistics pain to the mechanical/software design question it creates. Scraped literature lands in problems-scraped.json via scripts/scrape_problems.py.",
+  "problems": [
+    {
+      "design_question": "Grip + lift a 30 kg case at rack height without tipping a mobile base",
+      "id": "heavy-case-ergonomics",
+      "pain": "Manual picking of cases up to 30 kg injures staff and limits labour supply",
+      "robot_class": "case-picking AMR",
+      "seen_at": "grocery DCs (Solwr Grab's stated problem)"
+    },
+    {
+      "design_question": "Sequence picks so heavy/stable cases form the base, fragile on top",
+      "id": "store-friendly-sequence",
+      "pain": "Pallet built in pick order is wrong in store-unload order",
+      "robot_class": "case-picking AMR + slotting software",
+      "seen_at": "grocery retail replenishment"
+    },
+    {
+      "design_question": "Vision-grade and sort 300-600 pallets/hour in compact footprint",
+      "id": "empty-pallet-flow",
+      "pain": "Returned empty pallets mix types and quality, blocking outbound",
+      "robot_class": "pallet sorter",
+      "seen_at": "grocery DCs (Solwr Sort's stated problem)"
+    },
+    {
+      "design_question": "Traffic rules, aisle reservation and deadlock recovery at fleet scale",
+      "id": "amr-congestion",
+      "pain": "Fleet throughput collapses when AMRs block each other in aisles",
+      "robot_class": "fleet software",
+      "seen_at": "AMR fleets generally"
+    },
+    {
+      "design_question": "Grasp planning and compliant end-effectors that generalise",
+      "id": "piece-picking-dexterity",
+      "pain": "Individual SKUs vary in shape, packaging and deformability",
+      "robot_class": "mobile manipulator",
+      "seen_at": "e-commerce fulfilment"
+    },
+    {
+      "design_question": "Cold-rated drive, sensing through frost, thermal budget",
+      "id": "cold-and-frozen",
+      "pain": "Batteries, lubricants, condensation and brittle plastics at -25 C",
+      "robot_class": "case-picking AMR, cold variant",
+      "seen_at": "frozen food DCs; Solwr frozen Grab planned"
+    },
+    {
+      "design_question": "Robots that work in human aisles, existing racking, phased rollout",
+      "id": "brownfield-retrofit",
+      "pain": "Existing DCs cannot stop for a fixed-automation rebuild",
+      "robot_class": "AMR",
+      "seen_at": "most operating warehouses"
+    },
+    {
+      "design_question": "Open fleet/WMS interfaces, simulation before deployment",
+      "id": "wms-orchestration-gap",
+      "pain": "Robots work, the WMS cannot orchestrate them; integration stalls go-live",
+      "robot_class": "software / digital twin",
+      "seen_at": "reported as top go-live delay cause"
+    },
+    {
+      "design_question": "Measure-at-induction and self-correcting SKU data",
+      "id": "sku-metadata-quality",
+      "pain": "Wrong dimensions/weights in master data break slotting and grasping",
+      "robot_class": "perception + data",
+      "seen_at": "AMR case studies"
+    },
+    {
+      "design_question": "Fleet scaling, RaaS, reconfigurable storage density",
+      "id": "peak-seasonality",
+      "pain": "Volume swings beyond fixed capacity strand capex or miss peak",
+      "robot_class": "AMR fleet",
+      "seen_at": "retail/e-commerce"
+    },
+    {
+      "design_question": "Fast, gentle case handling in chilled/wet environments",
+      "id": "seafood-cold-chain-no",
+      "pain": "Norwegian seafood export: cold chain, short shelf life, variable catch",
+      "robot_class": "case-picking AMR, wet/cold variant",
+      "seen_at": "Norway coastal logistics"
+    },
+    {
+      "design_question": "Speed limits, safety-rated sensing, stability under load (ISO 3691-4 thinking)",
+      "id": "safety-around-people",
+      "pain": "Mobile robots share aisles with staff; stopping and perception must be provable",
+      "robot_class": "all mobile",
+      "seen_at": "every collaborative deployment"
+    },
+    {
+      "id": "trailer-unloading",
+      "pain": "Floor-loaded trailers arrive as unstructured walls of mixed cases, time-pressured at the dock",
+      "design_question": "Perceive and pull mixed cases from inside a trailer without prior SKU data",
+      "seen_at": "dock operations; Stretch/Dexterity problem space",
+      "robot_class": "mobile manipulator"
+    },
+    {
+      "id": "decanting-induction",
+      "pain": "Goods-to-person systems starve if decanting into totes/bins stays manual and slow",
+      "design_question": "Automate case opening, item transfer and tote induction at station rate",
+      "seen_at": "AutoStore/shuttle sites",
+      "robot_class": "induction station + arm"
+    },
+    {
+      "id": "inventory-accuracy",
+      "pain": "Stock records drift from reality, causing failed picks and emergency counts",
+      "design_question": "Continuous cycle counting by scanning robots/drones without stopping operations",
+      "seen_at": "large DCs and stores",
+      "robot_class": "scanning AMR/drone"
+    },
+    {
+      "id": "charging-downtime",
+      "pain": "Fleet availability collapses around charging windows and battery degradation",
+      "design_question": "Opportunity charging, battery sizing and charge scheduling against peak profile",
+      "seen_at": "AMR fleets generally",
+      "robot_class": "fleet software + power design"
+    },
+    {
+      "id": "floor-quality",
+      "pain": "Cracked, sloped or jointed floors break AMR localisation, ride quality and load stability",
+      "design_question": "Suspension, wheel choice and floor-spec limits stated before deployment",
+      "seen_at": "brownfield sites",
+      "robot_class": "AMR chassis"
+    },
+    {
+      "id": "network-dead-zones",
+      "pain": "Wi-Fi drops in racking canyons stall robots mid-aisle",
+      "design_question": "Onboard autonomy that degrades gracefully offline, plus radio survey in site design",
+      "seen_at": "AMR case studies",
+      "robot_class": "AMR software + infrastructure"
+    },
+    {
+      "id": "cartonisation-packaging",
+      "pain": "Wrong carton size wastes cube, fill material and carrier cost on every order",
+      "design_question": "Right-size packaging selection tied to pick sequence and fragility",
+      "seen_at": "e-commerce fulfilment",
+      "robot_class": "pack station automation"
+    },
+    {
+      "id": "labour-transition",
+      "pain": "Automation projects fail on role redesign and training more than on robot choice",
+      "design_question": "Design human-robot task split, exception handling roles and training into the system",
+      "seen_at": "reported implementation failure point",
+      "robot_class": "system design / operations"
+    },
+    {
+      "id": "battery-fire-safety",
+      "pain": "Lithium fleets concentrate fire load and thermal-runaway risk in charging areas",
+      "design_question": "Charging-zone layout, detection, isolation and insurer-acceptable procedures",
+      "seen_at": "AMR/humanoid fleets",
+      "robot_class": "facility + safety design"
+    },
+    {
+      "id": "maintenance-spares",
+      "pain": "A robot down for a proprietary part stops a zone; service networks lag deployments",
+      "design_question": "Modular design, diagnosability, spares strategy and MTBF/MTTR targets in spec",
+      "seen_at": "all deployed fleets",
+      "robot_class": "product design / service"
+    },
+    {
+      "id": "multi-vendor-interoperability",
+      "pain": "Sites accumulate robots from several vendors that cannot share traffic or task queues",
+      "design_question": "Common fleet interfaces (e.g. VDA 5050 style) and a neutral orchestration layer",
+      "seen_at": "large multi-system DCs",
+      "robot_class": "fleet software"
+    },
+    {
+      "id": "exception-handling",
+      "pain": "Damaged, leaking, mislabelled or fallen goods break automated flow and need human judgement",
+      "design_question": "Detect, isolate and route exceptions without stopping the main flow",
+      "seen_at": "grocery and e-commerce DCs",
+      "robot_class": "perception + exception station"
+    }
+  ],
+  "schema": "warehouse-problems/v1",
+  "updated": "2026-12-21"
+}

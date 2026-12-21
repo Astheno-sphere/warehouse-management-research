@@ -11,10 +11,12 @@ both sides, and automate the loop between them, designs better products.
 
 ## The two goals
 
-1. **Library** (`library/`) — frontier systems, open problems and open-source
-   repos, machine-readable JSON with a source on every entry. Problems are
-   scraped from OpenAlex (keyless) by `scripts/scrape_problems.py`, never
-   invented. Diagrams/models are fetched as *metadata only* from permissively
+1. **Library** (`library/`) — 26 frontier systems across 6 architectures,
+   24 curated problems, 119 scraped problem records (117 with DOI) and
+   open-source repos, machine-readable JSON with a source on every entry.
+   Problems are scraped by `scripts/scrape_problems.py` (OpenAlex keyless;
+   Crossref fallback when OpenAlex rate-limited, tagged per record in
+   `docs/library-method.md`), never invented. Diagrams/models are fetched as *metadata only* from permissively
    licensed repos; patented or proprietary designs (e.g. a vendor's picking
    mechanism) are studied as problems, never copied as geometry.
 2. **Frontier MCP** (`warehouse_mcp/`) — problem → validated robot spec → engineering
