@@ -197,33 +197,42 @@ End Sub
 
 
 def ansys_apdl(spec: RobotSpec) -> str:
+    """Static structural APDL from the shared part list: one BLOCK per box part.
+
+    Load case: payload weight down on the top face of the load part
+    (case_30kg, or the tallest part). Fixed: nodes at floor level (casters).
+    Cylinders are not meshed. Blocks touch or overlap, so glue/contact and
+    mesh quality must be checked in Ansys before stress values are trusted.
+    """
     force_n = round(spec.payload_kg * 9.81)
-    return f"""! Generated Ansys APDL for "{spec.name}" - static structural design study.
-! Status: generated, fires with an Ansys licence. Payload load {force_n} N at carriage.
-! Units: m, kg, N. Steel mast, fixed wheel contact patches (simplified).
-/PREP7
-ET,1,SOLID186
-MP,EX,1,2.0E11
-MP,PRXY,1,0.3
-MP,DENS,1,7850
-BLOCK,-{spec.base_length_m/2},{spec.base_length_m/2},-{spec.base_width_m/2},{spec.base_width_m/2},0,{spec.base_height_m}
-BLOCK,-{spec.base_length_m/2},{-spec.base_length_m/2+0.24},-{spec.base_width_m*0.35},{spec.base_width_m*0.35},{spec.base_height_m},{spec.lift_height_m}
-ESIZE,0.05
-VMESH,ALL
-NSEL,S,LOC,Z,0
-D,ALL,ALL,0
-ALLSEL
-NSEL,S,LOC,Z,{spec.lift_height_m}
-F,ALL,FZ,-{force_n}
-ALLSEL
-FINISH
-/SOLU
-ANTYPE,STATIC
-SOLVE
-FINISH
-/POST1
-PLNSOL,S,EQV
-"""
+    boxes = [p for p in parts(spec) if p["kind"] == "box"]
+    load = next((p for p in boxes if p["name"] == "case_30kg"),
+                max(boxes, key=lambda p: p["centre"][2] + p["size"][2] / 2))
+    cx, cy, cz = load["centre"]
+    sx, sy, sz = load["size"]
+    z_top = cz + sz / 2
+    lines = [
+        f"! Generated Ansys APDL for \"{spec.name}\" - static structural design study.",
+        f"! Status: generated, fires with an Ansys licence. Payload load {force_n} N on top of {load['name']}.",
+        f"! {len(boxes)} box parts from the shared part list (cylinders not meshed). Units: m, kg, N.",
+        "! Blocks touch or overlap; glue/contact and mesh quality must be checked before trusting stress.",
+        "/PREP7", "ET,1,SOLID186", "MP,EX,1,2.0E11", "MP,PRXY,1,0.3", "MP,DENS,1,7850",
+    ]
+    for p in boxes:
+        px, py, pz = p["centre"]
+        ax, ay, az = p["size"]
+        lines.append(f"BLOCK,{px-ax/2:.3f},{px+ax/2:.3f},{py-ay/2:.3f},{py+ay/2:.3f},{pz-az/2:.3f},{pz+az/2:.3f}")
+    lines += [
+        "ESIZE,0.05", "VGLUE,ALL", "VMESH,ALL",
+        "NSEL,S,LOC,Z,-0.01,0.01", "D,ALL,ALL,0", "ALLSEL",
+        f"NSEL,S,LOC,Z,{z_top-0.005:.3f},{z_top+0.005:.3f}",
+        f"NSEL,R,LOC,X,{cx-sx/2:.3f},{cx+sx/2:.3f}",
+        f"NSEL,R,LOC,Y,{cy-sy/2:.3f},{cy+sy/2:.3f}",
+        f"F,ALL,FZ,-{force_n}", "ALLSEL",
+        "FINISH", "/SOLU", "ANTYPE,STATIC", "SOLVE", "FINISH",
+        "/POST1", "PLNSOL,S,EQV", "",
+    ]
+    return "\n".join(lines)
 
 
 def cadquery_script(spec: RobotSpec) -> str:
@@ -294,12 +303,14 @@ def build_rhino_3dm(spec: RobotSpec, out_path: str) -> dict:
     """Fire headless Rhino authoring via rhino3dm; re-read to verify."""
     import rhino3dm as r3
     model = r3.File3dm()
+    # rhino3dm 9.x renamed CreateFromBoundingBox to CreateFromBox; support both.
+    make_box = getattr(r3.Brep, "CreateFromBox", None) or r3.Brep.CreateFromBoundingBox
     for p in parts(spec):
         cx, cy, cz = p["centre"]; sx, sy, sz = p["size"]
         if p["kind"] == "box":
             bbox = r3.BoundingBox(r3.Point3d(cx - sx/2, cy - sy/2, cz - sz/2),
                                   r3.Point3d(cx + sx/2, cy + sy/2, cz + sz/2))
-            model.Objects.AddBrep(r3.Brep.CreateFromBoundingBox(bbox))
+            model.Objects.AddBrep(make_box(bbox))
         else:
             cyl = r3.Cylinder(r3.Circle(r3.Point3d(cx, cy, cz - sy / 2), sx / 2), sy)
             brep = r3.Brep.CreateFromCylinder(cyl, True, True)

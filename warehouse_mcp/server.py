@@ -2,7 +2,8 @@
 
 Tools: library_search, problem_search, adapter_status, spec_gate,
 generate_cad, suggest_improvements, sweep_parameter, sensitivity,
-system_health, theory_lookup. Run: python3 -m warehouse_mcp.server
+system_health, theory_lookup, analyze_design, improve_design,
+pareto_front. Run: python3 -m warehouse_mcp.server
 Requires the `mcp` SDK (pip install mcp). Library/spec logic is stdlib.
 """
 from __future__ import annotations
@@ -15,13 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
+from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 try:
-    from mcp.server.fastmcp import FastMCP
-except ImportError:  # clear failure, not a silent stub
-    raise SystemExit("mcp SDK missing: pip install mcp")
+    from mcp.server.fastmcp import FastMCP  # mcp 1.x
+except ImportError:
+    try:
+        from mcp.server.mcpserver import MCPServer as FastMCP  # mcp 2.x
+    except ImportError:  # clear failure, not a silent stub
+        raise SystemExit("mcp SDK missing: pip install mcp")
 
 mcp = FastMCP("warehouse-frontier")
 
@@ -118,6 +123,26 @@ def theory_lookup(query: str) -> str:
     q = query.lower()
     hits = [t for t in _load("theory.json")["theory"] if q in json.dumps(t).lower()]
     return json.dumps(hits, indent=2)
+
+
+@mcp.tool(name="analyze_design")
+def analyze_design_tool(spec_json: str, demand_per_hour: float = 0.0) -> str:
+    """Closed-loop diagnosis: margins, cost proxy, production view (cycle,
+    bottleneck, takt, Little's law), axiomatic coupling and TRIZ contradictions."""
+    return json.dumps(analyze_design(RobotSpec.from_json(spec_json), demand_per_hour), indent=2)
+
+
+@mcp.tool(name="improve_design")
+def improve_design_tool(spec_json: str, goal: str = "balanced", max_steps: int = 25) -> str:
+    """Run the closed improvement loop and return improved spec JSON plus a
+    change trace. goal: balanced|cost|throughput|runtime|safety|mass"""
+    return json.dumps(improve_design(RobotSpec.from_json(spec_json), goal, max_steps), indent=2)
+
+
+@mcp.tool(name="pareto_front")
+def pareto_front_tool(spec_json: str) -> str:
+    """Gate-passing one-lever variants on the cost vs throughput Pareto front."""
+    return json.dumps(pareto_front(RobotSpec.from_json(spec_json)), indent=2)
 
 
 if __name__ == "__main__":
