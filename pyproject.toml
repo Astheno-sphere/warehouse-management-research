@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frontier-warehouse"
+version = "0.1.0"
+description = "Warehouse innovation library and Frontier MCP for building warehouses and robots in CAD"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2"]
+
+[project.optional-dependencies]
+rhino = ["rhino3dm>=8.0"]
+ansys = ["ansys-mapdl-core>=0.68"]
+solidworks = ["pywin32>=306; sys_platform == 'win32'"]
+
+[project.scripts]
+warehouse-library = "warehouse_library.cli:main"
+frontier-mcp = "frontier_mcp.server:main"
+
+[tool.setuptools]
+packages = ["warehouse_library", "frontier_mcp", "frontier_mcp.cad"]
