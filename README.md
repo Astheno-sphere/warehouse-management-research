@@ -80,3 +80,5 @@ with rack/pallet context.
 - `tests/` — spec validation and generator gates
 
 - Tools and images: `library/tools.json` (21 tools: WMS, fleet, robot software, modelling, simulation, vision) and `library/images.json` (8 licence-recorded Commons images, fetch via `scripts/fetch_images.py`). See `docs/tools-and-images.md`.
+
+- Dynamic layer: `warehouse_mcp/solvers.py` + MCP tools suggest_improvements, sweep_parameter, sensitivity, system_health, theory_lookup. Design and production theory wired to levers in `library/theory.json`. Reader journey for improving the pallet robot in `docs/theory-and-solvers.md`; second example at `examples/pallet-robot/spec.json`.

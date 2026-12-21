@@ -1,0 +1,50 @@
+{
+  "name": "pallet-robot-v1",
+  "robot_class": "pallet handler / empty-pallet sorter study",
+  "payload_kg": 120,
+  "base_length_m": 1.6,
+  "base_width_m": 1.2,
+  "base_height_m": 0.5,
+  "mass_kg": 650,
+  "lift_height_m": 1.2,
+  "reach_m": 0.4,
+  "wheel_radius_m": 0.14,
+  "drive_motors": 2,
+  "battery_kwh": 6.0,
+  "max_speed_mps": 1.2,
+  "accel_mps2": 0.4,
+  "case_m": {
+    "l": 1.2,
+    "w": 1.0,
+    "h": 0.15
+  },
+  "environment": "ambient",
+  "gripper": {
+    "type": "fork primary + clamp, vacuum assist on top board",
+    "clamp_force_n": 4000,
+    "friction_coeff": 0.35,
+    "vacuum_cups": 8,
+    "cup_diameter_m": 0.15,
+    "vacuum_kpa": 40,
+    "carriage_mass_kg": 40
+  },
+  "mast": {
+    "section_depth_m": 0.24,
+    "section_width_m": 0.16,
+    "wall_m": 0.008,
+    "youngs_pa": 200000000000.0,
+    "lift_speed_mps": 0.35
+  },
+  "drive": {
+    "layout": "differential drive + 4 casters",
+    "casters": 4,
+    "wheelbase_m": 1.15,
+    "track_m": 1.0,
+    "suspension_travel_m": 0.03
+  },
+  "safety": {
+    "scanner_range_m": 6.0,
+    "speed_near_people_mps": 0.5,
+    "estop_count": 2
+  }
+}

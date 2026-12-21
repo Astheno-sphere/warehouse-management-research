@@ -1,7 +1,8 @@
 """Frontier warehouse MCP server (stdio, FastMCP).
 
-Tools: library_search, problem_search, adapter_status,
-spec_gate, generate_cad. Run: python3 -m warehouse_mcp.server
+Tools: library_search, problem_search, adapter_status, spec_gate,
+generate_cad, suggest_improvements, sweep_parameter, sensitivity,
+system_health, theory_lookup. Run: python3 -m warehouse_mcp.server
 Requires the `mcp` SDK (pip install mcp). Library/spec logic is stdlib.
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
+from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 try:
@@ -87,6 +89,35 @@ def generate_cad(spec_json: str, target: str, out_dir: str) -> str:
     path = out / EXT[target]
     path.write_text(GENERATORS[target](spec))
     return json.dumps({"gate": report, "generated": str(path)}, indent=2)
+
+
+@mcp.tool(name="suggest_improvements")
+def suggest_improvements_tool(spec_json: str, goal: str = "balanced") -> str:
+    """Ranked single-lever improvements, computed by re-running the gate.
+    goal: throughput|runtime|safety|balanced"""
+    return json.dumps(suggest_improvements(RobotSpec.from_json(spec_json), goal), indent=2)
+
+@mcp.tool()
+def sweep_parameter(spec_json: str, path: str, values_json: str) -> str:
+    """Sweep one spec lever over values; pass/fail and checks per row."""
+    return json.dumps(sweep(RobotSpec.from_json(spec_json), path, json.loads(values_json)), indent=2)
+
+@mcp.tool(name="sensitivity")
+def sensitivity_tool(spec_json: str) -> str:
+    """Plus-10-percent on every lever: which checks move (TOC view)."""
+    return json.dumps(sensitivity(RobotSpec.from_json(spec_json)), indent=2)
+
+@mcp.tool(name="system_health")
+def system_health_tool(spec_json: str) -> str:
+    """Self-observation: gate state, margins, weakest checks, loop."""
+    return json.dumps(system_health(RobotSpec.from_json(spec_json)), indent=2)
+
+@mcp.tool()
+def theory_lookup(query: str) -> str:
+    """Design/production theory wired to the lever and check it decides."""
+    q = query.lower()
+    hits = [t for t in _load("theory.json")["theory"] if q in json.dumps(t).lower()]
+    return json.dumps(hits, indent=2)
 
 
 if __name__ == "__main__":

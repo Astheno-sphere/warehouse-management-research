@@ -1,0 +1,21 @@
+{"generated":"2026-12-21","note":"Theory wired to spec levers and gate checks, not decoration. Each entry: what it decides, which lever/check it touches.",
+"theory":[
+ {"id":"QFD","name":"Quality Function Deployment","decides":"customer pain -> engineering target","touches":["payload_kg","picks_per_hour_est"]},
+ {"id":"axiomatic-design","name":"Axiomatic Design","decides":"one function, one lever; no coupled adjustments","touches":["reach_m","tip_over_factor"]},
+ {"id":"DFM","name":"Design for Manufacture","decides":"section sizes, wall thickness, pad material a factory can repeat","touches":["mast.wall_m","mast.section_depth_m","gripper.friction_coeff"]},
+ {"id":"DFA","name":"Design for Assembly","decides":"part count and subsystem boundaries","touches":["36 parts, 6 subsystems"]},
+ {"id":"FMEA","name":"Failure Mode and Effects Analysis","decides":"what drops the case, what catches it","touches":["clamp_hold_sf","vacuum_assist_sf","fork plate"]},
+ {"id":"poka-yoke","name":"Poka-yoke","decides":"error-proofing by geometry, not by warning label","touches":["gripper.clamp_force_n","safety scanners"]},
+ {"id":"TRIZ","name":"TRIZ","decides":"contradictions: grip hard vs crush cardboard, solved by clamp+vacuum+fork","touches":["gripper"]},
+ {"id":"tolerance","name":"Tolerance and metrology","decides":"mast deflection budget L/200, pad compression, case variation","touches":["mast_deflection_mm"]},
+ {"id":"stiffness","name":"Stiffness before strength","decides":"deflection usually sizes the mast, not stress","touches":["mast.section_depth_m","mast_bending_stress_mpa"]},
+ {"id":"takt","name":"Takt time","decides":"cycle time the customer rhythm demands","touches":["mast.lift_speed_mps","picks_per_hour_est"]},
+ {"id":"OEE","name":"Overall Equipment Effectiveness","decides":"availability x performance x quality losses","touches":["battery_runtime_h","max_speed_mps"]},
+ {"id":"TOC","name":"Theory of Constraints","decides":"the bottleneck lever, not every lever","touches":["drive_motors","sensitivity ranking"]},
+ {"id":"lean","name":"Lean / waste","decides":"travel, waiting, over-processing in the pick cycle","touches":["cycle model 6 m travel + 4 s grip"]},
+ {"id":"SMED","name":"SMED","decides":"battery swap and gripper changeover time","touches":["battery drawer","carriage"]},
+ {"id":"SPC","name":"Statistical Process Control","decides":"variation in case size, friction, floor","touches":["friction_coeff derate","vacuum 0.5 derate"]},
+ {"id":"reliability","name":"Reliability / MTBF","decides":"motor count, derating, spare parts","touches":["drive_motors","torque_per_motor_nm"]},
+ {"id":"safety-ISO3691","name":"ISO 3691-4 / EN ISO 12100","decides":"stopping distance, speed near people, risk assessment","touches":["stopping_distance_m","safety.speed_near_people_mps"]},
+ {"id":"cost","name":"Design to cost","decides":"wall thickness and mass where stress allows","touches":["mast.wall_m","mass_kg"]}
+]}

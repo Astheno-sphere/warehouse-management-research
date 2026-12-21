@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from generators.generate import GENERATORS, build_cadquery_step, grasshopper_datatree, parts  # noqa: E402
+from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 SPEC = RobotSpec.from_json(
@@ -69,6 +70,23 @@ class TestGenerators(unittest.TestCase):
         self.assertTrue(r["fired"], r)
         self.assertEqual(r["parts_written"], len(parts(SPEC)))
         self.assertEqual(r["solids_reread"], len(parts(SPEC)))
+
+    def test_solver_suggestions_pass_gate(self):
+        out = suggest_improvements(SPEC, "throughput")
+        self.assertTrue(out["suggestions"])
+        self.assertTrue(all(x["gate_pass_after"] for x in out["suggestions"]))
+        self.assertTrue(all(x["theory"] for x in out["suggestions"]))
+
+    def test_sweep_and_sensitivity(self):
+        rows = sweep(SPEC, "mast.lift_speed_mps", [0.3, 0.5, 0.8])["rows"]
+        picks = [r["checks"]["picks_per_hour_est"] for r in rows]
+        self.assertEqual(picks, sorted(picks))
+        self.assertIn("gripper.clamp_force_n", sensitivity(SPEC)["sensitivity"])
+
+    def test_pallet_robot_example_gates(self):
+        pallet = RobotSpec.from_json(
+            (ROOT / "examples/pallet-robot/spec.json").read_text())
+        self.assertTrue(gate(pallet)["pass"], gate(pallet))
 
     def test_library_entries_have_sources(self):
         systems = json.loads((ROOT / "library/frontier-systems.json").read_text())
