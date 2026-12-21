@@ -1,58 +1,334 @@
 {
-  "spec": "case-picker-30kg",
+  "spec": "case-picker-30kg-v2",
   "tree": {
     "{0}": [
       {
-        "name": "base",
+        "name": "base_shell",
+        "subsystem": "base",
         "kind": "box",
         "centre": [
           0,
           0,
-          0.225
+          0.265
         ],
         "size": [
           1.4,
           0.9,
-          0.45
+          0.37
+        ]
+      },
+      {
+        "name": "top_deck",
+        "subsystem": "base",
+        "kind": "box",
+        "centre": [
+          0.08,
+          0,
+          0.47
+        ],
+        "size": [
+          1.05,
+          0.8,
+          0.04
+        ]
+      },
+      {
+        "name": "battery_drawer",
+        "subsystem": "base",
+        "kind": "box",
+        "centre": [
+          0.48,
+          0,
+          0.2
+        ],
+        "size": [
+          0.4,
+          0.66,
+          0.3
+        ]
+      },
+      {
+        "name": "pallet_interface",
+        "subsystem": "base",
+        "kind": "box",
+        "centre": [
+          0.25,
+          0,
+          0.51
+        ],
+        "size": [
+          0.7,
+          0.7,
+          0.04
         ]
       }
     ],
     "{1}": [
       {
-        "name": "mast",
+        "name": "mast_rail_1",
+        "subsystem": "mast",
         "kind": "box",
         "centre": [
-          -0.58,
-          0,
-          1.125
+          -0.54,
+          0.27,
+          1.35
         ],
         "size": [
           0.18,
-          0.63,
+          0.12,
           1.8
         ]
       },
       {
-        "name": "carriage",
+        "name": "mast_rail_-1",
+        "subsystem": "mast",
         "kind": "box",
         "centre": [
-          -0.25499999999999995,
-          0,
-          1.625
+          -0.54,
+          -0.27,
+          1.35
         ],
         "size": [
-          0.65,
-          0.5,
-          0.06
+          0.18,
+          0.12,
+          1.8
+        ]
+      },
+      {
+        "name": "mast_brace_0",
+        "subsystem": "mast",
+        "kind": "box",
+        "centre": [
+          -0.54,
+          0,
+          0.7
+        ],
+        "size": [
+          0.1,
+          0.54,
+          0.08
+        ]
+      },
+      {
+        "name": "mast_brace_1",
+        "subsystem": "mast",
+        "kind": "box",
+        "centre": [
+          -0.54,
+          0,
+          1.44
+        ],
+        "size": [
+          0.1,
+          0.54,
+          0.08
+        ]
+      },
+      {
+        "name": "mast_brace_2",
+        "subsystem": "mast",
+        "kind": "box",
+        "centre": [
+          -0.54,
+          0,
+          2.17
+        ],
+        "size": [
+          0.1,
+          0.54,
+          0.08
+        ]
+      },
+      {
+        "name": "lift_drive_housing",
+        "subsystem": "mast",
+        "kind": "box",
+        "centre": [
+          -0.54,
+          0,
+          0.57
+        ],
+        "size": [
+          0.26,
+          0.34,
+          0.24
         ]
       }
     ],
     "{2}": [
       {
-        "name": "case_30kg",
+        "name": "carriage",
+        "subsystem": "gripper",
         "kind": "box",
         "centre": [
-          -0.25499999999999995,
+          -0.4,
+          0,
+          1.8
+        ],
+        "size": [
+          0.08,
+          0.594,
+          0.5
+        ]
+      },
+      {
+        "name": "fork_plate",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          0,
+          1.595
+        ],
+        "size": [
+          0.75,
+          0.48,
+          0.05
+        ]
+      },
+      {
+        "name": "clamp_arm_1",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          0.245,
+          1.8
+        ],
+        "size": [
+          0.48,
+          0.05,
+          0.28
+        ]
+      },
+      {
+        "name": "clamp_pad_1",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          0.212,
+          1.8
+        ],
+        "size": [
+          0.42,
+          0.025,
+          0.245
+        ]
+      },
+      {
+        "name": "clamp_arm_-1",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          -0.245,
+          1.8
+        ],
+        "size": [
+          0.48,
+          0.05,
+          0.28
+        ]
+      },
+      {
+        "name": "clamp_pad_-1",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          -0.212,
+          1.8
+        ],
+        "size": [
+          0.42,
+          0.025,
+          0.245
+        ]
+      },
+      {
+        "name": "vacuum_bar",
+        "subsystem": "gripper",
+        "kind": "box",
+        "centre": [
+          -0.095,
+          0,
+          2.025
+        ],
+        "size": [
+          0.42,
+          0.1,
+          0.05
+        ]
+      },
+      {
+        "name": "vacuum_cup_0",
+        "subsystem": "gripper",
+        "kind": "cylinder",
+        "centre": [
+          -0.245,
+          -0.1,
+          1.99
+        ],
+        "size": [
+          0.08,
+          0.03,
+          0.08
+        ]
+      },
+      {
+        "name": "vacuum_cup_1",
+        "subsystem": "gripper",
+        "kind": "cylinder",
+        "centre": [
+          -0.245,
+          0.1,
+          1.99
+        ],
+        "size": [
+          0.08,
+          0.03,
+          0.08
+        ]
+      },
+      {
+        "name": "vacuum_cup_2",
+        "subsystem": "gripper",
+        "kind": "cylinder",
+        "centre": [
+          0.055,
+          -0.1,
+          1.99
+        ],
+        "size": [
+          0.08,
+          0.03,
+          0.08
+        ]
+      },
+      {
+        "name": "vacuum_cup_3",
+        "subsystem": "gripper",
+        "kind": "cylinder",
+        "centre": [
+          0.055,
+          0.1,
+          1.99
+        ],
+        "size": [
+          0.08,
+          0.03,
+          0.08
+        ]
+      }
+    ],
+    "{3}": [
+      {
+        "name": "case_30kg",
+        "subsystem": "case",
+        "kind": "box",
+        "centre": [
+          -0.095,
           0,
           1.8
         ],
@@ -63,77 +339,217 @@
         ]
       }
     ],
-    "{3}": [
+    "{4}": [
       {
         "name": "lidar",
+        "subsystem": "sensing",
         "kind": "cylinder",
         "centre": [
-          0.6,
+          0.58,
           0,
-          0.51
+          0.57
         ],
         "size": [
           0.09,
-          0.09,
+          0.12,
+          0.09
+        ]
+      },
+      {
+        "name": "safety_scanner_1",
+        "subsystem": "sensing",
+        "kind": "box",
+        "centre": [
+          0.67,
+          0,
+          0.18
+        ],
+        "size": [
+          0.06,
+          0.16,
           0.12
+        ]
+      },
+      {
+        "name": "estop_1",
+        "subsystem": "sensing",
+        "kind": "cylinder",
+        "centre": [
+          0.65,
+          0.37,
+          0.5
+        ],
+        "size": [
+          0.05,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "name": "safety_scanner_-1",
+        "subsystem": "sensing",
+        "kind": "box",
+        "centre": [
+          -0.67,
+          0,
+          0.18
+        ],
+        "size": [
+          0.06,
+          0.16,
+          0.12
+        ]
+      },
+      {
+        "name": "estop_-1",
+        "subsystem": "sensing",
+        "kind": "cylinder",
+        "centre": [
+          -0.65,
+          0.37,
+          0.5
+        ],
+        "size": [
+          0.05,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "name": "status_light_tower",
+        "subsystem": "sensing",
+        "kind": "cylinder",
+        "centre": [
+          -0.62,
+          -0.37,
+          0.8
+        ],
+        "size": [
+          0.045,
+          0.3,
+          0.045
         ]
       }
     ],
-    "{4}": [
+    "{5}": [
       {
-        "name": "wheel_0",
+        "name": "drive_wheel_1",
+        "subsystem": "drive",
         "kind": "cylinder",
         "centre": [
-          0.48,
-          0.45,
+          0,
+          0.43,
           0.11
         ],
         "size": [
           0.22,
-          0.08,
+          0.09,
           0.22
         ]
       },
       {
-        "name": "wheel_1",
+        "name": "motor_housing_1",
+        "subsystem": "drive",
+        "kind": "box",
+        "centre": [
+          0,
+          0.31,
+          0.16
+        ],
+        "size": [
+          0.3,
+          0.14,
+          0.24
+        ]
+      },
+      {
+        "name": "drive_wheel_-1",
+        "subsystem": "drive",
         "kind": "cylinder",
         "centre": [
-          0.48,
-          -0.45,
+          0,
+          -0.43,
           0.11
         ],
         "size": [
           0.22,
-          0.08,
+          0.09,
           0.22
         ]
       },
       {
-        "name": "wheel_2",
-        "kind": "cylinder",
+        "name": "motor_housing_-1",
+        "subsystem": "drive",
+        "kind": "box",
         "centre": [
-          -0.48,
-          0.45,
-          0.11
+          0,
+          -0.31,
+          0.16
         ],
         "size": [
-          0.22,
-          0.08,
-          0.22
+          0.3,
+          0.14,
+          0.24
         ]
       },
       {
-        "name": "wheel_3",
+        "name": "caster_0",
+        "subsystem": "drive",
         "kind": "cylinder",
         "centre": [
-          -0.48,
-          -0.45,
-          0.11
+          0.475,
+          0.39,
+          0.06
         ],
         "size": [
-          0.22,
-          0.08,
-          0.22
+          0.12,
+          0.05,
+          0.12
+        ]
+      },
+      {
+        "name": "caster_1",
+        "subsystem": "drive",
+        "kind": "cylinder",
+        "centre": [
+          0.475,
+          -0.39,
+          0.06
+        ],
+        "size": [
+          0.12,
+          0.05,
+          0.12
+        ]
+      },
+      {
+        "name": "caster_2",
+        "subsystem": "drive",
+        "kind": "cylinder",
+        "centre": [
+          -0.475,
+          0.39,
+          0.06
+        ],
+        "size": [
+          0.12,
+          0.05,
+          0.12
+        ]
+      },
+      {
+        "name": "caster_3",
+        "subsystem": "drive",
+        "kind": "cylinder",
+        "centre": [
+          -0.475,
+          -0.39,
+          0.06
+        ],
+        "size": [
+          0.12,
+          0.05,
+          0.12
         ]
       }
     ]

@@ -23,6 +23,19 @@ class TestGate(unittest.TestCase):
         bad.mass_kg, bad.reach_m, bad.lift_height_m = 80, 1.6, 3.0
         self.assertFalse(gate(bad)["pass"])
 
+    def test_v2_checks_present_and_pass(self):
+        checks = gate(SPEC)["checks"]
+        for key in ("clamp_hold_sf", "vacuum_assist_sf", "mast_deflection_mm",
+                    "mast_bending_stress_mpa", "lift_power_w",
+                    "drive_wheel_load_kg", "picks_per_hour_est"):
+            self.assertIn(key, checks)
+            self.assertTrue(checks[key]["pass"], (key, checks[key]))
+
+    def test_weak_clamp_fails_gate(self):
+        bad = RobotSpec.from_json(SPEC.to_json())
+        bad.gripper = {**bad.gripper, "clamp_force_n": 200}
+        self.assertFalse(gate(bad)["pass"])
+
     def test_unknown_field_rejected(self):
         with self.assertRaises(ValueError):
             RobotSpec.from_json('{"name": "x", "warp_drive": true}')
@@ -37,7 +50,7 @@ class TestGenerators(unittest.TestCase):
 
     def test_datatree_branches(self):
         tree = json.loads(grasshopper_datatree(SPEC))["tree"]
-        self.assertEqual(set(tree), {"{0}", "{1}", "{2}", "{3}", "{4}"})
+        self.assertEqual(set(tree), {"{0}", "{1}", "{2}", "{3}", "{4}", "{5}"})
         self.assertEqual(sum(len(v) for v in tree.values()), len(parts(SPEC)))
 
     def test_library_entries_have_sources(self):

@@ -62,6 +62,11 @@ python3 -m warehouse_mcp.server   # stdio MCP server (needs `mcp` SDK)
 Example: `examples/case-picker-30kg/` — a generic 30 kg case-picking AMR
 spec (original parametric design, not any vendor's mechanism), its
 engineering checks, and the generated script for every CAD target.
+Robot v2 (`docs/robot-v2.md`): 36 parts, side-clamp + vacuum-assist gripper
+(clamp hold SF 3.26), twin-rail mast (deflection 0.10 mm, honestly
+over-designed on stress), differential drive + casters, safety scanners and
+e-stops as geometry. Rhino fired 36/36 objects re-read, Blender rendered
+with rack/pallet context.
 
 ## Layout
 

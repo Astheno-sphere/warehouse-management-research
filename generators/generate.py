@@ -15,27 +15,72 @@ from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
 
 def parts(spec: RobotSpec) -> list[dict]:
-    """Shared parametric part list: name, kind, centre (m), size (m)."""
+    """Shared parametric part list v2: name, subsystem, kind, centre, size (m).
+
+    Subsystems map to Grasshopper data-tree branches: base {0}, mast {1},
+    gripper {2}, case {3}, sensing/safety {4}, drive {5}.
+    """
     L, W, H = spec.base_length_m, spec.base_width_m, spec.base_height_m
     c = spec.case_m
-    return [
-        {"name": "base", "kind": "box", "centre": [0, 0, H / 2], "size": [L, W, H]},
-        {"name": "mast", "kind": "box", "centre": [-L / 2 + 0.12, 0, spec.lift_height_m / 2 + H / 2],
-         "size": [0.18, W * 0.7, spec.lift_height_m]},
-        {"name": "carriage", "kind": "box",
-         "centre": [-L / 2 + 0.12 + spec.reach_m / 2, 0, spec.lift_height_m - c["h"] / 2],
-         "size": [spec.reach_m, c["w"] + 0.1, 0.06]},
-        {"name": "case_30kg", "kind": "box",
-         "centre": [-L / 2 + 0.12 + spec.reach_m / 2, 0, spec.lift_height_m],
-         "size": [c["l"], c["w"], c["h"]]},
-        {"name": "lidar", "kind": "cylinder", "centre": [L / 2 - 0.1, 0, H + 0.06],
-         "size": [0.09, 0.09, 0.12]},
-    ] + [
-        {"name": f"wheel_{i}", "kind": "cylinder",
-         "centre": [sx * (L / 2 - 0.22), sy * (W / 2), spec.wheel_radius_m],
-         "size": [spec.wheel_radius_m * 2, 0.08, spec.wheel_radius_m * 2]}
-        for i, (sx, sy) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)])
-    ]
+    mast_x = -L / 2 + 0.16
+    case_x = mast_x + 0.12 + spec.reach_m / 2
+    lift_z = spec.lift_height_m
+    P = []
+    def add(name, sub, kind, centre, size):
+        P.append({"name": name, "subsystem": sub, "kind": kind,
+                  "centre": [round(v, 4) for v in centre],
+                  "size": [round(v, 4) for v in size]})
+    # base: shell, deck, battery drawer, pallet interface
+    add("base_shell", "base", "box", [0, 0, H / 2 + 0.04], [L, W, H - 0.08])
+    add("top_deck", "base", "box", [0.08, 0, H + 0.02], [L - 0.35, W - 0.1, 0.04])
+    add("battery_drawer", "base", "box", [L / 2 - 0.22, 0, 0.2], [0.4, W - 0.24, 0.3])
+    add("pallet_interface", "base", "box", [0.25, 0, H + 0.06], [0.7, 0.7, 0.04])
+    # mast: twin rails, cross braces, lift screw housing
+    for sy in (1, -1):
+        add(f"mast_rail_{sy}", "mast", "box",
+            [mast_x, sy * W * 0.3, H + lift_z / 2],
+            [spec.mast["section_depth_m"], spec.mast["section_width_m"], lift_z])
+    for i, z in enumerate((H + 0.25, H + lift_z * 0.55, H + lift_z - 0.08)):
+        add(f"mast_brace_{i}", "mast", "box", [mast_x, 0, z], [0.1, W * 0.6, 0.08])
+    add("lift_drive_housing", "mast", "box", [mast_x, 0, H + 0.12], [0.26, 0.34, 0.24])
+    # gripper: carriage, clamp arms + pads, vacuum bar + cups, fork plate
+    add("carriage", "gripper", "box", [mast_x + 0.14, 0, lift_z], [0.08, W * 0.66, 0.5])
+    add("fork_plate", "gripper", "box",
+        [case_x, 0, lift_z - c["h"] / 2 - 0.03], [spec.reach_m + 0.1, c["w"] + 0.08, 0.05])
+    for sy in (1, -1):
+        add(f"clamp_arm_{sy}", "gripper", "box",
+            [case_x, sy * (c["w"] / 2 + 0.045), lift_z], [c["l"] * 0.8, 0.05, c["h"] * 0.8])
+        add(f"clamp_pad_{sy}", "gripper", "box",
+            [case_x, sy * (c["w"] / 2 + 0.012), lift_z], [c["l"] * 0.7, 0.025, c["h"] * 0.7])
+    add("vacuum_bar", "gripper", "box",
+        [case_x, 0, lift_z + c["h"] / 2 + 0.05], [c["l"] * 0.7, 0.1, 0.05])
+    for i, (dx, dy) in enumerate([(-0.15, -0.1), (-0.15, 0.1), (0.15, -0.1), (0.15, 0.1)]):
+        add(f"vacuum_cup_{i}", "gripper", "cylinder",
+            [case_x + dx, dy, lift_z + c["h"] / 2 + 0.015],
+            [spec.gripper["cup_diameter_m"], 0.03, spec.gripper["cup_diameter_m"]])
+    # case
+    add("case_30kg", "case", "box", [case_x, 0, lift_z], [c["l"], c["w"], c["h"]])
+    # sensing / safety: lidar, scanners, light tower, e-stops
+    add("lidar", "sensing", "cylinder", [L / 2 - 0.12, 0, H + 0.12], [0.09, 0.12, 0.09])
+    for sx in (1, -1):
+        add(f"safety_scanner_{sx}", "sensing", "box",
+            [sx * (L / 2 - 0.03), 0, 0.18], [0.06, 0.16, 0.12])
+        add(f"estop_{sx}", "sensing", "cylinder",
+            [sx * (L / 2 - 0.05), W / 2 - 0.08, H + 0.05], [0.05, 0.05, 0.05])
+    add("status_light_tower", "sensing", "cylinder",
+        [-L / 2 + 0.08, -W / 2 + 0.08, H + 0.35], [0.045, 0.3, 0.045])
+    # drive: 2 driven wheels + motor housings, 4 casters
+    for sy in (1, -1):
+        add(f"drive_wheel_{sy}", "drive", "cylinder",
+            [0, sy * (W / 2 - 0.02), spec.wheel_radius_m],
+            [spec.wheel_radius_m * 2, 0.09, spec.wheel_radius_m * 2])
+        add(f"motor_housing_{sy}", "drive", "box",
+            [0, sy * (W / 2 - 0.14), spec.wheel_radius_m + 0.05], [0.3, 0.14, 0.24])
+    for i, (sx, sy) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)]):
+        add(f"caster_{i}", "drive", "cylinder",
+            [sx * spec.drive["wheelbase_m"] / 2, sy * spec.drive["track_m"] / 2, 0.06],
+            [0.12, 0.05, 0.12])
+    return P
 
 
 def blender_script(spec: RobotSpec) -> str:
@@ -44,7 +89,7 @@ import bpy, sys, math
 bpy.ops.wm.read_factory_settings(use_empty=True)
 PARTS = {json.dumps(parts(spec))}
 mats = {{}}
-for name, rgb in [("body", (0.75, 0.72, 0.68)), ("accent", (0.85, 0.55, 0.1)), ("dark", (0.12, 0.12, 0.13))]:
+for name, rgb in [("body", (0.16, 0.28, 0.32)), ("mast", (0.35, 0.38, 0.4)), ("accent", (0.9, 0.55, 0.12)), ("dark", (0.1, 0.1, 0.11)), ("rack", (0.25, 0.35, 0.55)), ("beam", (0.85, 0.45, 0.1)), ("pallet", (0.62, 0.48, 0.32))]:
     m = bpy.data.materials.new(name); m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs[0].default_value = (*rgb, 1)
     mats[name] = m
@@ -53,17 +98,33 @@ for p in PARTS:
         bpy.ops.mesh.primitive_cube_add(location=p["centre"])
         o = bpy.context.object; o.dimensions = p["size"]
     else:
-        rot = (math.radians(90), 0, 0) if p["name"].startswith("wheel") else (0, 0, 0)
+        rot = (math.radians(90), 0, 0) if p["name"].startswith(("drive_wheel", "caster")) else (0, 0, 0)
         bpy.ops.mesh.primitive_cylinder_add(radius=p["size"][0]/2, depth=p["size"][1],
                                             location=p["centre"], rotation=rot)
         o = bpy.context.object
     o.name = p["name"]
-    o.data.materials.append(mats["accent" if p["name"] == "case_30kg" else
-                                 "dark" if p["name"].startswith("wheel") else "body"])
-bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
+    o.data.materials.append(mats["accent" if p["subsystem"] == "case" else
+                                 "dark" if p["subsystem"] == "drive" else
+                                 "mast" if p["subsystem"] in ("mast", "gripper") else "body"])
+# warehouse context: rack bay behind, pallet with cases beside (context only, not robot)
+for x in (-1.6, 1.6):
+    bpy.ops.mesh.primitive_cube_add(location=(x, 1.35, 1.5)); o = bpy.context.object
+    o.dimensions = (0.12, 0.12, 3.0); o.data.materials.append(mats["rack"])
+for z in (0.55, 1.45, 2.35):
+    bpy.ops.mesh.primitive_cube_add(location=(0, 1.35, z)); o = bpy.context.object
+    o.dimensions = (3.3, 0.1, 0.12); o.data.materials.append(mats["beam"])
+    for x in (-1.05, 0, 1.05):
+        bpy.ops.mesh.primitive_cube_add(location=(x, 1.35, z + 0.28)); o = bpy.context.object
+        o.dimensions = (0.85, 0.7, 0.45); o.data.materials.append(mats["pallet"])
+bpy.ops.mesh.primitive_cube_add(location=(1.55, -0.55, 0.07)); o = bpy.context.object
+o.dimensions = (1.2, 1.0, 0.14); o.data.materials.append(mats["pallet"])
+for i, (dx, dy, dz) in enumerate([(-0.3,-0.22,0.32),(0.3,-0.22,0.32),(-0.3,0.24,0.32),(0.3,0.24,0.32),(0,0,0.68)]):
+    bpy.ops.mesh.primitive_cube_add(location=(1.55+dx, -0.55+dy, dz)); o = bpy.context.object
+    o.dimensions = (0.55, 0.42, 0.36); o.data.materials.append(mats["accent"])
+bpy.ops.mesh.primitive_plane_add(size=10, location=(0, 0, 0))
 bpy.ops.object.light_add(type="SUN", location=(3, -3, 5)); bpy.context.object.data.energy = 4
 w = bpy.data.worlds.new("W"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.9, 0.88, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.7; bpy.context.scene.world = w
-bpy.ops.object.camera_add(location=(3.6, -4.2, 2.6), rotation=(math.radians(72), 0, math.radians(40)))
+bpy.ops.object.camera_add(location=(4.9, -5.6, 3.4), rotation=(math.radians(71), 0, math.radians(41)))
 bpy.context.scene.camera = bpy.context.object
 s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 16; s.cycles.device = "CPU"
 s.render.resolution_x, s.render.resolution_y = 960, 720
@@ -76,11 +137,11 @@ print("RENDERED", s.render.filepath)
 def grasshopper_datatree(spec: RobotSpec) -> str:
     """Spec as a Grasshopper data tree: one branch per subsystem.
     Branch path {{subsystem}} ; item index = part within subsystem."""
+    branch_of = {"base": "{0}", "mast": "{1}", "gripper": "{2}",
+                 "case": "{3}", "sensing": "{4}", "drive": "{5}"}
     tree = {}
     for p in parts(spec):
-        branch = {"base": "{0}", "mast": "{1}", "carriage": "{1}",
-                  "case_30kg": "{2}", "lidar": "{3}"}.get(p["name"], "{4}")
-        tree.setdefault(branch, []).append(p)
+        tree.setdefault(branch_of[p["subsystem"]], []).append(p)
     return json.dumps({"spec": spec.name, "tree": tree,
                        "note": "Feed to a Grasshopper Python component; graft/flatten per subsystem."},
                       indent=2)
@@ -184,7 +245,7 @@ def build_rhino_3dm(spec: RobotSpec, out_path: str) -> dict:
         else:
             cyl = r3.Cylinder(r3.Circle(r3.Point3d(cx, cy, cz - sy / 2), sx / 2), sy)
             brep = r3.Brep.CreateFromCylinder(cyl, True, True)
-            if p["name"].startswith("wheel"):  # axle across width (Y axis)
+            if p["name"].startswith(("drive_wheel", "caster")):  # axle across width (Y axis)
                 import math
                 brep.Transform(r3.Transform.Rotation(
                     math.pi / 2, r3.Vector3d(1, 0, 0), r3.Point3d(cx, cy, cz)))

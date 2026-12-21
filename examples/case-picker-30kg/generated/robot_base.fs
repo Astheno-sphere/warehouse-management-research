@@ -1,4 +1,4 @@
-// Generated FeatureScript for "case-picker-30kg" - paste into a Feature Studio.
+// Generated FeatureScript for "case-picker-30kg-v2" - paste into a Feature Studio.
 // Status: generated, not yet fired against a live Onshape document.
 FeatureScript 2856;
 import(path : "onshape/std/geometry.fs", version : "2856.0");
