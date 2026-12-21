@@ -1,4 +1,9 @@
 __pycache__/
-*.pyc
-*.3dm
-*.png
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+assets/cache/
+builds/
+.DS_Store
