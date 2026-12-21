@@ -1,0 +1,25 @@
+! Generated Ansys APDL for "case-picker-30kg" - static structural design study.
+! Status: generated, fires with an Ansys licence. Payload load 294 N at carriage.
+! Units: m, kg, N. Steel mast, fixed wheel contact patches (simplified).
+/PREP7
+ET,1,SOLID186
+MP,EX,1,2.0E11
+MP,PRXY,1,0.3
+MP,DENS,1,7850
+BLOCK,-0.7,0.7,-0.45,0.45,0,0.45
+BLOCK,-0.7,-0.45999999999999996,-0.315,0.315,0.45,1.8
+ESIZE,0.05
+VMESH,ALL
+NSEL,S,LOC,Z,0
+D,ALL,ALL,0
+ALLSEL
+NSEL,S,LOC,Z,1.8
+F,ALL,FZ,-294
+ALLSEL
+FINISH
+/SOLU
+ANTYPE,STATIC
+SOLVE
+FINISH
+/POST1
+PLNSOL,S,EQV

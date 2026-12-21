@@ -1,0 +1,73 @@
+# Warehouse Innovation Library + Frontier Robot MCP
+
+A working library of frontier warehousing, and an MCP server that turns a
+warehouse problem into a parametric robot spec and generates build scripts
+for Rhino, Grasshopper (data trees), Blender, Onshape, SolidWorks and Ansys.
+
+Built by Arshad Abbasia — mechanical engineer, MSc Sustainable Energy
+Logistics (HiMolde). The thesis of this repo: warehouse robots fail at the
+seam between logistics pain and mechanical design. One person who can read
+both sides, and automate the loop between them, designs better products.
+
+## The two goals
+
+1. **Library** (`library/`) — frontier systems, open problems and open-source
+   repos, machine-readable JSON with a source on every entry. Problems are
+   scraped from OpenAlex (keyless) by `scripts/scrape_problems.py`, never
+   invented. Diagrams/models are fetched as *metadata only* from permissively
+   licensed repos; patented or proprietary designs (e.g. a vendor's picking
+   mechanism) are studied as problems, never copied as geometry.
+2. **Frontier MCP** (`warehouse_mcp/`) — problem → validated robot spec → engineering
+   checks (tip-over, drive torque, battery) → generated build script per CAD
+   tool → gate report stating what actually fired and what still needs a
+   licence or a live machine.
+
+## Case study that anchors the library: Solwr Robotics, Ålesund
+
+Solwr (founded 2016, ~50 people, Ålesund/Trondheim/Oslo/Gothenburg) makes
+**Grab**, a patented autonomous case-picking robot handling cases up to
+30 kg in ambient and fresh-food grocery distribution, and **Sort**, an
+empty-pallet sorter at 300 pallets/hour standard, scalable to 600+.
+Customers named in reporting include ASKO and Coop. On 17 November 2026
+WITRON acquired Solwr Robotics (Solwr Software AS excluded), pairing Grab
+and Sort with its high-bay crane and conveyor systems for hybrid facilities.
+Sources: `library/SOURCES.md`.
+
+That is the exact intersection this repo works: case picking is a logistics
+problem (slotting, store-friendly pallet sequence, ergonomics of 30 kg cases)
+that becomes a mechanical problem (reach, grip, stability, drive, safety
+around people) that becomes a software problem (fleet, WMS, perception).
+
+## What actually fires today (honest status)
+
+| Target | Path | Status |
+|---|---|---|
+| Rhino | headless `rhino3dm` authoring of `.3dm` | **fired** — example robot generated and re-read |
+| Grasshopper | data-tree spec JSON + Python component script | **generated** — live run needs Rhino 8 bridge on a real machine |
+| Blender | headless Python build + render script | **fired** — example rendered headless |
+| Onshape | FeatureScript generator + REST client (env keys) | **generated** — live run needs Onshape API keys |
+| SolidWorks | VBA macro generator (COM API) | **generated** — live run needs Windows + SolidWorks licence |
+| Ansys | APDL + PyAnsys script generator | **generated** — live run needs Ansys licence |
+
+No status is claimed beyond its evidence. See `docs/cad-adapters.md`.
+
+## Quick start
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/scrape_problems.py --query "warehouse robot congestion" --limit 5
+python3 -m warehouse_mcp.server   # stdio MCP server (needs `mcp` SDK)
+```
+
+Example: `examples/case-picker-30kg/` — a generic 30 kg case-picking AMR
+spec (original parametric design, not any vendor's mechanism), its
+engineering checks, and the generated script for every CAD target.
+
+## Layout
+
+- `library/` — frontier systems, problems, open-source repos (JSON + sources)
+- `warehouse_mcp/` — MCP server, robot spec, engineering checks
+- `generators/` — one generator per CAD/CAE target, spec in, script out
+- `scripts/` — OpenAlex problem scraper, GitHub open-repo fetcher (metadata)
+- `docs/` — architecture, adapter status, IP and safety rules
+- `tests/` — spec validation and generator gates

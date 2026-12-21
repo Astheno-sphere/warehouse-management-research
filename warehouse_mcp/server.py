@@ -1,0 +1,89 @@
+"""Frontier warehouse MCP server (stdio, FastMCP).
+
+Tools: library_search, problem_search, adapter_status,
+spec_gate, generate_cad. Run: python3 -m warehouse_mcp.server
+Requires the `mcp` SDK (pip install mcp). Library/spec logic is stdlib.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from generators.generate import EXT, GENERATORS, build_rhino_3dm  # noqa: E402
+from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
+
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:  # clear failure, not a silent stub
+    raise SystemExit("mcp SDK missing: pip install mcp")
+
+mcp = FastMCP("warehouse-frontier")
+
+
+def _load(name: str) -> dict:
+    return json.loads((ROOT / "library" / name).read_text())
+
+
+@mcp.tool()
+def library_search(query: str) -> str:
+    """Search frontier warehouse systems by name, company or task."""
+    q = query.lower()
+    hits = [s for s in _load("frontier-systems.json")["systems"]
+            if q in json.dumps(s).lower()]
+    return json.dumps(hits, indent=2)
+
+
+@mcp.tool()
+def problem_search(query: str) -> str:
+    """Search curated warehouse problems; each maps pain to design question."""
+    q = query.lower()
+    hits = [p for p in _load("problems.json")["problems"]
+            if q in json.dumps(p).lower()]
+    return json.dumps(hits, indent=2)
+
+
+@mcp.tool()
+def adapter_status() -> str:
+    """Honest per-tool status: fired here vs generated, needs licence/machine."""
+    return json.dumps({
+        "rhino": "fired: headless rhino3dm .3dm authoring + re-read",
+        "blender": "fired: headless build + render script",
+        "grasshopper": "generated: data-tree JSON + component; live run needs Rhino 8 bridge",
+        "onshape": "generated: FeatureScript; live run needs Onshape API keys",
+        "solidworks": "generated: VBA macro; live run needs Windows + licence",
+        "ansys": "generated: APDL; live run needs Ansys licence"}, indent=2)
+
+
+@mcp.tool()
+def spec_gate(spec_json: str) -> str:
+    """Validate a robot spec and run engineering checks before any CAD."""
+    return json.dumps(gate(RobotSpec.from_json(spec_json)), indent=2)
+
+
+@mcp.tool()
+def generate_cad(spec_json: str, target: str, out_dir: str) -> str:
+    """Generate the native artefact for one target from a gated spec.
+    target: rhino|grasshopper|blender|onshape|solidworks|ansys"""
+    spec = RobotSpec.from_json(spec_json)
+    report = gate(spec)
+    if not report["pass"]:
+        return json.dumps({"gate": report, "generated": None,
+                           "note": "gate failed, nothing generated"}, indent=2)
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    if target == "rhino":
+        result = build_rhino_3dm(spec, str(out / f"{spec.name}.3dm"))
+        return json.dumps({"gate": report, "rhino": result}, indent=2)
+    if target not in GENERATORS:
+        return json.dumps({"error": f"unknown target {target}",
+                           "targets": ["rhino", *GENERATORS]})
+    path = out / EXT[target]
+    path.write_text(GENERATORS[target](spec))
+    return json.dumps({"gate": report, "generated": str(path)}, indent=2)
+
+
+if __name__ == "__main__":
+    mcp.run()

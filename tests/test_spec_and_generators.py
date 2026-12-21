@@ -1,0 +1,50 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from generators.generate import GENERATORS, grasshopper_datatree, parts  # noqa: E402
+from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
+
+SPEC = RobotSpec.from_json(
+    (ROOT / "examples/case-picker-30kg/spec.json").read_text())
+
+
+class TestGate(unittest.TestCase):
+    def test_example_passes_gate(self):
+        report = gate(SPEC)
+        self.assertTrue(report["pass"], report)
+
+    def test_tippy_spec_fails(self):
+        bad = RobotSpec.from_json(SPEC.to_json())
+        bad.mass_kg, bad.reach_m, bad.lift_height_m = 80, 1.6, 3.0
+        self.assertFalse(gate(bad)["pass"])
+
+    def test_unknown_field_rejected(self):
+        with self.assertRaises(ValueError):
+            RobotSpec.from_json('{"name": "x", "warp_drive": true}')
+
+
+class TestGenerators(unittest.TestCase):
+    def test_every_generator_emits_spec_numbers(self):
+        for target, fn in GENERATORS.items():
+            text = fn(SPEC)
+            self.assertIn("case-picker-30kg", text, target)
+            self.assertGreater(len(text), 200, target)
+
+    def test_datatree_branches(self):
+        tree = json.loads(grasshopper_datatree(SPEC))["tree"]
+        self.assertEqual(set(tree), {"{0}", "{1}", "{2}", "{3}", "{4}"})
+        self.assertEqual(sum(len(v) for v in tree.values()), len(parts(SPEC)))
+
+    def test_library_entries_have_sources(self):
+        systems = json.loads((ROOT / "library/frontier-systems.json").read_text())
+        for s in systems["systems"]:
+            self.assertTrue(s["source"].startswith("http"), s["name"])
+
+
+if __name__ == "__main__":
+    unittest.main()

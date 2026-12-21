@@ -1,0 +1,84 @@
+{
+  "records": [
+    {
+      "query": "warehouse robot congestion",
+      "openalex_id": "https://openalex.org/W4410428180",
+      "title": "Reinforcement Learning-Based Multi-Robot Path Planning and Congestion Management in Warehouse Order Picking",
+      "year": 2024,
+      "doi": "https://doi.org/10.1109/inmic64792.2024.11004328",
+      "cited_by_count": 2
+    },
+    {
+      "query": "warehouse robot congestion",
+      "openalex_id": "https://openalex.org/W7214773431",
+      "title": "Predictive congestion externality aware online scheduling for multi-robot warehouses under execution uncertainty",
+      "year": 2026,
+      "doi": "https://doi.org/10.21203/rs.3.rs-11188548/v1",
+      "cited_by_count": 0
+    },
+    {
+      "query": "warehouse robot congestion",
+      "openalex_id": "https://openalex.org/W4312851800",
+      "title": "Simulation Aided Anticipatory Congestion Avoidance for Warehouses",
+      "year": 2022,
+      "doi": "https://doi.org/10.1109/case49997.2022.9926624",
+      "cited_by_count": 4
+    },
+    {
+      "query": "warehouse robot congestion",
+      "openalex_id": "https://openalex.org/W4385767831",
+      "title": "Multi-Robot Coordination and Layout Design for Automated Warehousing",
+      "year": 2023,
+      "doi": "https://doi.org/10.24963/ijcai.2023/611",
+      "cited_by_count": 61
+    },
+    {
+      "query": "warehouse robot congestion",
+      "openalex_id": "https://openalex.org/W1966626487",
+      "title": "Ensemble modeling and control for congestion management in automated warehouses",
+      "year": 2012,
+      "doi": "https://doi.org/10.1109/coase.2012.6386498",
+      "cited_by_count": 8
+    },
+    {
+      "query": "autonomous case picking grocery warehouse ergonomics",
+      "openalex_id": "https://openalex.org/W2888729493",
+      "title": "Warehousing in the e-commerce era: A survey",
+      "year": 2018,
+      "doi": "https://doi.org/10.1016/j.ejor.2018.08.023",
+      "cited_by_count": 1023
+    },
+    {
+      "query": "autonomous case picking grocery warehouse ergonomics",
+      "openalex_id": "https://openalex.org/W2952367389",
+      "title": "Robotized and Automated Warehouse Systems: Review and Recent Developments",
+      "year": 2019,
+      "doi": "https://doi.org/10.1287/trsc.2018.0873",
+      "cited_by_count": 832
+    },
+    {
+      "query": "autonomous case picking grocery warehouse ergonomics",
+      "openalex_id": "https://openalex.org/W4407829647",
+      "title": "Adoption of AI-based order picking in warehouse: benefits, challenges, and critical success factors",
+      "year": 2025,
+      "doi": "https://doi.org/10.1007/s11846-025-00858-1",
+      "cited_by_count": 34
+    },
+    {
+      "query": "autonomous case picking grocery warehouse ergonomics",
+      "openalex_id": "https://openalex.org/W7250496185",
+      "title": "Bridging the Gap in Warehouse Automation: A Comparative Analysis of Autonomous Case-handling Mobile Robots (ACMRs), AMRs, and AGVs",
+      "year": 2024,
+      "doi": null,
+      "cited_by_count": 0
+    },
+    {
+      "query": "autonomous case picking grocery warehouse ergonomics",
+      "openalex_id": "https://openalex.org/W3027685729",
+      "title": "Mixed Reality Displays in Warehouse Management : A study revealing new possibilities for Warehouse Management and Tangar",
+      "year": 2019,
+      "doi": null,
+      "cited_by_count": 1
+    }
+  ]
+}
