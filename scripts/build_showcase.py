@@ -12,14 +12,15 @@ d.rectangle([0,0,W,210], fill=MAROON); d.rectangle([0,210,W,218], fill=GOLD)
 d.text((64,44), "WAREHOUSE INNOVATION", font=font(64,True), fill=INK)
 d.text((64,128), "One spec. Engineering gate. Robots built by code.", font=font(34), fill=GOLD)
 render = Image.open(ROOT/"examples/case-picker-30kg/render-showcase.png").convert("RGB")
-render = render.crop((380,0,1280,700)).resize((1472,1145))
-img.paste(render,(64,240)); d.rectangle([64,240,1536,1385], outline=GOLD, width=3)
+render = render.crop((280,180,1180,855)).resize((1472,1104))
+img.paste(render,(64,240)); d.rectangle([64,240,1536,1344], outline=GOLD, width=3)
 # callouts: label, anchor plate coords, label xy; pill sized to text
 for label,(ax,ay),(lx,ly) in [
-    ("clamp + vacuum + fork plate",(820,430),(900,330)),
-    ("twin-rail mast, 1.8 m lift",(600,700),(110,640)),
-    ("lidar + safety scanners",(1010,1010),(1090,930)),
-    ("differential drive wheel",(690,1140),(110,1080)),
+    ("clamp + vacuum + fork plate",(661,620),(950,560)),
+    ("twin-rail mast, 1.8 m lift",(545,769),(110,740)),
+    ("lidar",(945,1045),(1090,1040)),
+    ("safety scanner",(965,1205),(1090,1190)),
+    ("differential drive wheel",(640,1215),(110,1190)),
 ]:
     tw = d.textlength(label, font=font(27,True))
     d.ellipse([ax-9,ay-9,ax+9,ay+9], fill=GOLD, outline=(0,0,0), width=2)
@@ -27,7 +28,7 @@ for label,(ax,ay),(lx,ly) in [
     d.line([ax,ay,edge,ly+18], fill=GOLD, width=3)
     d.rounded_rectangle([lx-12,ly-8,lx+tw+12,ly+48], radius=10, fill=(20,16,18), outline=GOLD, width=2)
     d.text((lx,ly), label, font=font(27,True), fill=INK)
-d.text((84,1330), "Generic 30 kg case-picker design study v2. Not vendor IP.", font=font(27,True), fill=INK)
+d.text((84,1285), "Generic 30 kg case-picker design study v2. Not vendor IP.", font=font(27,True), fill=INK)
 rows=[
  ("FIRED: Rhino .3dm 36/36 · Blender render · CadQuery STEP 36/36",
   "Grasshopper, Onshape, SolidWorks, Ansys generated for their own seats"),
