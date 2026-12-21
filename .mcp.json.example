@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "frontier-warehouse": {
+      "command": "python3",
+      "args": ["-m", "frontier_mcp.server"],
+      "env": {
+        "PYTHONPATH": "/absolute/path/to/warehouse-management-research",
+        "GITHUB_TOKEN": "optional-github-token-for-higher-rate-limits"
+      }
+    }
+  }
+}
