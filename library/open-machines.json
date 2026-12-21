@@ -1,0 +1,237 @@
+{
+  "schema": "open-machines/v1",
+  "generated": "2026-12-21",
+  "generated_by": "Buffy (Freebuff) chat 6be8a8f9752cc3ca6f32c788 for issue #1",
+  "purpose": "World-class open-source machines, models and libraries closest to the Solwr Robotics story (Grab 30 kg case picker, Sort empty-pallet sorter), for study and prototyping.",
+  "license_rule": "Metadata and permissively licensed assets only. Each asset has its SPDX licence on the parent machine (mixed-licence repos note the per-path map). Grab and Sort are patented/proprietary: study them as problems, never copy their geometry. No binaries are committed; pinned URL + size + sha256 go in this manifest and scripts/fetch_open_machines.py downloads them.",
+  "solwr_story": {
+    "Grab": "Autonomous case-picking robot for ambient and fresh grocery distribution, cases up to 30 kg (Solwr Robotics, Alesund; WITRON acquired Solwr Robotics 17 Nov 2026).",
+    "Sort": "Empty-pallet sorter, 300 pallets/hour standard, scalable to 600+."
+  },
+  "machines": [
+    {
+      "id": "openamrobot-hw",
+      "repo": "openAMRobot/openamr-platform-hw",
+      "url": "https://github.com/openAMRobot/openamr-platform-hw",
+      "role": "amr-base-hardware",
+      "license": {
+        "spdx": "CERN-OHL-P-2.0",
+        "note": "CERN Open Hardware Licence v2 - Permissive (LICENSE file checked). NOTICE.md adds attribution rules for third-party parts."
+      },
+      "stars": 47,
+      "last_push": "2026-12-14",
+      "commit": "00381494630dd5dd376c02b277d33ac600e379d1",
+      "description": "OpenAMRobot mobile-base hardware: mechanical and electrical designs, CAD, BOMs, wiring, manufacturing and assembly assets.",
+      "contents": "99 STEP, 46 STL, 46 images (printed parts + vendor datasheets)",
+      "solwr_mapping": "Open AMR base for moving totes, cases or pallet carriers between picking and sort areas. Closest open starting point for a mobile platform that carries a manipulator or a shelf. It is a base, not a case picker and not a pallet sorter.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 8855, "sha256": "eeecc593866fa1c3b80189c7e3dc0ceb77740557fa92f81771f891cc54c579cb"},
+        {"path": "NOTICE.md", "kind": "license", "size_bytes": 2074, "sha256": "e129161d5bd98eee626d631dbeeaf73dd64ced7cbf71160620f8b6fbe4cf024d"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 12794, "sha256": "18ba32f2f2d77ec05983eed2b5193502649534e6565a54e7ca012e6101612a38"},
+        {"path": "assets/images/AMR_open_top_view.jpg", "kind": "image", "size_bytes": 955541, "sha256": "90bb46b20e4659fdf351d42428806055f714e416aeff78c7e9798ad48a6ef773"},
+        {"path": "mechanical/cad/OpenAMRobot_2.0_rev23/02_Printed_parts/STEP/LWP-02_rev_A_Thor_clamp_rev_A.step", "kind": "cad", "size_bytes": 19311, "sha256": "0681c11dfaf5bd3a4aeb8f40bf82a999e4438d91a08e1693d4593aff2066ad27"}
+      ]
+    },
+    {
+      "id": "openamrobot-sw",
+      "repo": "openAMRobot/openamr-platform-sw",
+      "url": "https://github.com/openAMRobot/openamr-platform-sw",
+      "role": "amr-software-stack",
+      "license": {"spdx": "MIT", "note": "MIT (LICENSE file checked). NOTICE.md lists third-party notices."},
+      "stars": 225,
+      "last_push": "2026-12-14",
+      "commit": "19c62eb7dc374c442bcc93a541002bb460cce206",
+      "description": "ROS 2 Jazzy software for the OpenAMRobot mobile base: simulation, Nav2, SLAM, docking, control, drivers and bringup.",
+      "contents": "ROS2 packages, 6 URDF/xacro files, 22 visual STL meshes, 23 images",
+      "solwr_mapping": "Navigation, docking and bringup layer for the OpenAMRobot base. Pairs with Open-RMF for fleet level dispatch. Reference for making a Grab-like mobile picker or Sort pallet carrier find its docking station.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 1088, "sha256": "3b255148b447030828e24e478cd1ee2cc711155abc1c50cf6985fbe3611e7737"},
+        {"path": "NOTICE.md", "kind": "license", "size_bytes": 16455, "sha256": "e2dbdff2b5c55daf55095c6baba3265fd0cb1a92bdc1de58e9fdffc907501d"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 23679, "sha256": "a2b51db16f0e5501f5b62b51930bb21af9b168a6810fcd9154fd1facc4e216e8"},
+        {"path": "ros2/src/openamrobot_description/urdf/robo_urdf.urdf.xacro", "kind": "urdf", "size_bytes": 21334, "sha256": "7d0cd660ff7267bdba481632fdddfce9acb879ce8ad154028d5552caa71a139d"},
+        {"path": "ros2/src/openamrobot_description/meshes/visual/base_equipment.stl", "kind": "mesh", "size_bytes": 153884, "sha256": "2cfe6d6b973e68cda68e36901a607703153335a653ab66e58d4cd5d7e80c267d"},
+        {"path": "docs/evidence/2026-10-25-base-model/docs_robot_page_orbit.png", "kind": "image", "size_bytes": 903056, "sha256": "15080e4c4c48680e9cdc931bbe41c27e1909125c319f0ac388b1e0bc9b21f247"}
+      ]
+    },
+    {
+      "id": "stretch-urdf",
+      "repo": "hello-robot/stretch_urdf",
+      "url": "https://github.com/hello-robot/stretch_urdf",
+      "role": "mobile-manipulator-urdf",
+      "license": {"spdx": "Clear-BSD", "note": "Clear BSD License (LICENSE.md checked; GitHub API reports NOASSERTION because Clear BSD is not in its list)."},
+      "stars": 16,
+      "last_push": "2026-06-05",
+      "commit": "c8c6e27e1f87db126118049f22611399253cbe2b",
+      "description": "URDF descriptions and meshes for Hello Robot Stretch mobile manipulators (RE1V0, tool variants).",
+      "contents": "81 URDF/xacro files, 251 STL/DAE meshes, 0 images",
+      "solwr_mapping": "World-class mobile manipulator with a prismatic lift arm and gripper. Closest open analogue to the posture of a mobile case handler, but payload is about 2 kg against Grab's 30 kg cases. Use its URDF/joint layout for reach and workspace study; the 30 kg load path must be designed separately.",
+      "assets": [
+        {"path": "LICENSE.md", "kind": "license", "size_bytes": 1928, "sha256": "2e911e85c745952b29cfe73ad4bbbff96920437113576ff694eb5c4ae8934c06"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 935, "sha256": "5cb3996f9b0722226b279c8a7534900625740bc03c0e0367daacfdde038f7f54"},
+        {"path": "stretch_urdf/RE1V0/stretch_description_RE1V0_tool_stretch_gripper.urdf", "kind": "urdf", "size_bytes": 34066, "sha256": "692d8e7e1ea29300501d04255232c4c03e842546ccd30a535a9ce36d45d5635c"},
+        {"path": "stretch_urdf/RE1V0/stretch_description_RE1V0_tool_stretch_dex_wrist.urdf", "kind": "urdf", "size_bytes": 36156, "sha256": "cfda3e808d9e4c65615f3fa139c72d525233899fcbfec2862eb97576857447fc"}
+      ]
+    },
+    {
+      "id": "ur-ros2-description",
+      "repo": "UniversalRobots/Universal_Robots_ROS2_Description",
+      "url": "https://github.com/UniversalRobots/Universal_Robots_ROS2_Description",
+      "role": "robot-arm-urdf",
+      "license": {"spdx": "BSD-3-Clause", "note": "BSD-3-Clause (LICENSE file checked). Some vendor mesh folders have their own LICENSE.txt files."},
+      "stars": 383,
+      "last_push": "2026-12-08",
+      "commit": "d2d53bb3dd80ff343852c01464474fd2aee18453",
+      "description": "Official ROS 2 URDF description for Universal Robots arms (UR3e to UR20/UR30 class).",
+      "contents": "8 URDF/xacro files, 76 STL meshes, 8 doc images/PDF",
+      "solwr_mapping": "Industrial cobot arm side of a case-picking cell. UR20/UR30 class arms carry the payload class near a 30 kg case. Use with Robotiq Hand-E URDF and a mast/base to prototype Grab-like reach studies in MoveIt, Rhino or ANSYS.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 1459, "sha256": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 3935, "sha256": "e6024bda974c08b6746098c452dbe88fe029790b393081d40a8e8b6366a90960"},
+        {"path": "urdf/ur.urdf.xacro", "kind": "urdf", "size_bytes": 2362, "sha256": "f5a9d09b8962401fd57f11eccdd18311b7b4da761ba5cbe576791f7ba9c1ea3e"},
+        {"path": "doc/structure.svg", "kind": "image", "size_bytes": 142204, "sha256": "d58da0f37ae59a881800864bd74aefe7f9b47b0cdc4b643c266902198754a99e"}
+      ]
+    },
+    {
+      "id": "tiago-robot",
+      "repo": "pal-robotics/tiago_robot",
+      "url": "https://github.com/pal-robotics/tiago_robot",
+      "role": "mobile-manipulator-urdf",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE file checked)."},
+      "stars": 74,
+      "last_push": "2026-11-18",
+      "commit": "734095ca1844d989c50033833b90c44f6a9264b1",
+      "description": "PAL Robotics TIAGo mobile manipulator ROS 2 description package (torso lift, arm, base).",
+      "contents": "14 URDF/xacro files, 41 STL meshes",
+      "solwr_mapping": "Reference architecture for a mobile base + torso lift + arm + sensor head in one ROS 2 description. Good for studying packaging, sensor placement and safety zoning around a mobile case handler.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 11357, "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 717, "sha256": "46750e2b6583a9517ab80c04c3b61610bc376efeee17a6defc3a2d9fd37c37d1"},
+        {"path": "tiago_description/robots/tiago.urdf.xacro", "kind": "urdf", "size_bytes": 8324, "sha256": "bda69e0683d99a693a304f3f7799546f39bf8348266998248358b41053d9e968"},
+        {"path": "tiago_description/urdf/arm/arm.urdf.xacro", "kind": "urdf", "size_bytes": 11632, "sha256": "8585f3dd8fa98ef7a320c7478347179100f48dbc428fbb746a7a07fbfb8b42d4"}
+      ]
+    },
+    {
+      "id": "robotiq-hande",
+      "repo": "macmacal/robotiq_hande_description",
+      "url": "https://github.com/macmacal/robotiq_hande_description",
+      "role": "gripper-urdf-cad",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE file checked). Community description repo for Robotiq Hand-E, meshes and FreeCAD models; not a Robotiq release."},
+      "stars": 33,
+      "last_push": "2025-08-25",
+      "commit": "5ae8b97068f8a1136d37dd476b72bafc2b1cdfb0",
+      "description": "Meshes, URDF and FreeCAD models of the Robotiq Hand-E electric parallel gripper.",
+      "contents": "4 URDF/xacro files, DAE mesh, FreeCAD model with STEP import (4.5 MB)",
+      "solwr_mapping": "Small electric parallel gripper to attach to UR/TIAGo models for grasp simulation and end-effector mounting study. Hand-E is far below 30 kg case payload, so it is a kinematic and mounting reference, not a clamp or vacuum design for Grab.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 10274, "sha256": "3d2fa5e03b0a1caac6083b64ec7ed71c263b0021742a29774e79e63562acf509"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 3375, "sha256": "80397cb93aafea26b4e62a37a0238fc2ebd4b542daa6e1979edfa863a7d4dfcf"},
+        {"path": "urdf/robotiq_hande_gripper.urdf.xacro", "kind": "urdf", "size_bytes": 1514, "sha256": "b825164a880d2e337dc809ff86ebbf3809e31653525b238ed8e9ba1e332a25fb"},
+        {"path": "meshes/hande.dae", "kind": "mesh", "size_bytes": 4875997, "sha256": "5d5ed4d659d3e7196c0e7d22fc3ebe759d4f87641094cb558122960c5d867358"},
+        {"path": "cad_models/hande_step.FCStd", "kind": "cad", "size_bytes": 4503206, "sha256": "a1e4935f535b791639d0a6704abf38574e441cf8f4bcb9048e987eed2e737e61"}
+      ]
+    },
+    {
+      "id": "so-arm102",
+      "repo": "roboninecom/SO-ARM102",
+      "url": "https://github.com/roboninecom/SO-ARM102",
+      "role": "low-cost-arm-hardware",
+      "license": {"spdx": "CC-BY-4.0", "note": "Mixed per-path licence map in LICENSING.md: HARDWARE-LICENSE.txt is CERN-OHL-P-2.0; design files are CC-BY-4.0 per GitHub API; software under SOFTWARE-LICENSE.txt. Check the map before reusing a file."},
+      "stars": 453,
+      "last_push": "2026-12-20",
+      "commit": "c5acaa513d1543d25c241ab6d157e25309b7f916",
+      "description": "Open-source SO-ARM 102 small robot arm (successor of SO-ARM100/101): 3D-printable, step and STL hardware files.",
+      "contents": "7 URDF files, 44 STEP, 53 STL, 48 images",
+      "solwr_mapping": "Low-cost learning and test platform for arm control, teach/record and gripper experiments. Not industrial; no path to a 30 kg case. Useful for cheap prototypes of the pick motion before spending on industrial arms.",
+      "assets": [
+        {"path": "LICENSING.md", "kind": "license", "size_bytes": 3002, "sha256": "444e297fd3a4a378bca784dce94bdce9a778d2eed4b4a9643817f193b3ce4a1b"},
+        {"path": "HARDWARE-LICENSE.txt", "kind": "license", "size_bytes": 8852, "sha256": "6e471d647db50527d0c75ee5f1a55a74012ab177c73282bef0bdc7f6562b7ded"},
+        {"path": "NOTICE", "kind": "license", "size_bytes": 1472, "sha256": "4a561f6a36c0207141f6ddb34523f20419063746c295a288d8e830c9113b70b5"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 14161, "sha256": "5d311650a54c3d518c11c0381ed21de034e6c04a96432806f96e7bf8164ee68a"}
+      ]
+    },
+    {
+      "id": "sick-safetyscanners2",
+      "repo": "SICKAG/sick_safetyscanners2",
+      "url": "https://github.com/SICKAG/sick_safetyscanners2",
+      "role": "safety-sensing",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE.txt checked). Official SICK repository."},
+      "stars": 45,
+      "last_push": "2026-11-17",
+      "commit": "dc30114a5d17e8ab291b187d80705a89d6e735a5",
+      "description": "ROS 2 driver and description for SICK safety laser scanners (microScan3, nanoScan3, outdoorScan3).",
+      "contents": "4 URDF/xacro files, 2 STL, 1 DAE mesh, docs",
+      "solwr_mapping": "Safety sensing layer for people near a picking cell or pallet sorter. Verified driver and machine model (nanoScan3) for a safety-zone prototype around Grab-like or Sort-like equipment, plus field-set logic in ROS 2.",
+      "assets": [
+        {"path": "LICENSE.txt", "kind": "license", "size_bytes": 10146, "sha256": "fde704969142b7bbc84958e6f96777ca6d7e862a7cb2a3dbb2d7670c8c5e3876"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 9756, "sha256": "5e6ae6b67a8e34c6395641f47455c8480c77ac055d5d71d708a43403c95ff5ca"},
+        {"path": "description/urdf/nanoscan3.urdf.xacro", "kind": "urdf", "size_bytes": 1005, "sha256": "56559ec28a5c69c0d250d623e266186928066389f7f640ec615bfdac99f0b2da"},
+        {"path": "description/urdf/nanoscan3/nanoscan3_macro.xacro", "kind": "urdf", "size_bytes": 3928, "sha256": "30bb2c1fdeb03f40976549d04bbd86a44dc3118d86879e19e79732761a44dc28"},
+        {"path": "description/meshes/NANS3.dae", "kind": "mesh", "size_bytes": 157641, "sha256": "4d898d8016d91c9b7affda2cad4e3367814e4e7e6ce2d16ad8ac12ce700191f5"}
+      ]
+    },
+    {
+      "id": "rmf",
+      "repo": "open-rmf/rmf",
+      "url": "https://github.com/open-rmf/rmf",
+      "role": "fleet-orchestration",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE file checked)."},
+      "stars": 475,
+      "last_push": "2026-11-12",
+      "commit": "146c053b61bc6d8db77ed37f6bb6a4a7d448f12f",
+      "description": "Open-RMF root repository: Robotics Middleware Framework for multi-robot fleet coordination, traffic and task dispatch.",
+      "contents": "Meta repository (docs, Dockerfiles, CI, banner image). Code lives in sibling open-rmf repositories.",
+      "solwr_mapping": "Fleet coordination layer that turns WMS tasks into robot jobs and manages traffic between AMRs and fixed cells. For Solwr story: the software seam where WMS orders meet robots that move cases to Grab or empty pallets to Sort.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 11357, "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 9761, "sha256": "b7623721a7c50f641ddfbcb8c0f21a444ce3d6737e27808432c6ff8f14830240"}
+      ]
+    },
+    {
+      "id": "openwms",
+      "repo": "openwms/org.openwms",
+      "url": "https://github.com/openwms/org.openwms",
+      "role": "wms",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE file checked)."},
+      "stars": 779,
+      "last_push": "2026-07-13",
+      "commit": "9d263bf65ec75301e0302539ae7bf581412742b8",
+      "description": "OpenWMS.org: open Warehouse Management System microservices (WMS, TMS, material flow, core).",
+      "contents": "Java/Spring Boot microservices, docs, 36 images",
+      "solwr_mapping": "Serious microservice WMS reference for the order, slotting and material-flow logic that drives case picking and pallet sorting. Pair with Open-RMF to study the WMS-to-fleet interface.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 11356, "sha256": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 14930, "sha256": "096c7fd547b8f91486b66142530c99e44f1fbd8d85e8e97c47bab257b33a1093"},
+        {"path": "doc/images/05_building_blocks_L1-EN.png", "kind": "image", "size_bytes": 663071, "sha256": "01a0f91d735a1321678696f0e8a16dd75e71d982779803bc1ae3f9b608df6454"}
+      ]
+    },
+    {
+      "id": "modernwms",
+      "repo": "fjykTec/ModernWMS",
+      "url": "https://github.com/fjykTec/ModernWMS",
+      "role": "wms",
+      "license": {"spdx": "Apache-2.0", "note": "Apache-2.0 (LICENSE file checked)."},
+      "stars": 1834,
+      "last_push": "2025-06-22",
+      "commit": "1837e17e6017f3cb6aea93437d2370659ee9392b",
+      "description": "Simple, complete open-source WMS (inventory, inbound, outbound, stock) with web frontend and backend.",
+      "contents": "Vue frontend + .NET backend; 22 images in source tree (mostly UI logos)",
+      "solwr_mapping": "Lighter WMS reference for a small grocery or 3PL site: outbound order flow and stock moves that a case picker or pallet sorter would serve. Not real-time robot control; good for data model and workflow study.",
+      "assets": [
+        {"path": "LICENSE", "kind": "license", "size_bytes": 11357, "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+        {"path": "README.md", "kind": "doc", "size_bytes": 10490, "sha256": "e7909c7561ab322122fb7a67e1218b35ca9e9e273aaf778f38928fd795e936ce"}
+      ]
+    }
+  ],
+  "excluded_or_unverified": [
+    {"repo": "aws-robotics/aws-robomaker-small-warehouse-world", "reason": "Archived repository (AWS RoboMaker end of support 10 Sep 2025), README says do not use in production; no LICENSE file found in the checked tree. Not included."},
+    {"repo": "small vacuum / clamp gripper CAD repos (e.g. Senki16/pneumatic-vacuum-gripper)", "reason": "No licence file and 0 to 2 stars; not world-class. Gap noted below."},
+    {"repo": "zchiotis/machine-vision-pi (Condor Palletizing studio)", "reason": "GPL-3.0 and 0 stars; too weak for the world-class list."},
+    {"repo": "doujichao/palletizer", "reason": "Apache-2.0 but 0 stars and no CAD/image assets verified; unproven."}
+  ],
+  "gaps": [
+    "No open-source 30 kg case-picking robot and no open-source empty-pallet sorter were found. Grab and Sort are patented/proprietary; nothing here copies their mechanisms.",
+    "No permissively licensed industrial clamp or vacuum gripper for 30 kg cases was found. The Robotiq Hand-E model is a small parallel gripper (mounting/kinematics reference only); SO-ARM 102 is hobby class.",
+    "OpenAMRobot (2026) and SO-ARM 102 are active but young. Treat them as prototypes to verify, not series-production designs.",
+    "Only the Robotiq Hand-E description is third-party (community repo); Universal Robots, PAL Robotics, SICK and Open-RMF repositories are official organisation repos."
+  ]
+}
