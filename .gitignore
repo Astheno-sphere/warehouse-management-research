@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.3dm
 *.png
+
+# Fetched open-machine assets (manifest in git, binaries not)
+assets/open-machines/
+library/assets/
