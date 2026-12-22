@@ -96,6 +96,14 @@ textarea{width:100%;background:#0c1016;color:var(--text);border:1px solid var(--
 .fracas .rec b{font:700 11px/1.3 var(--mono);color:var(--teal)}
 .fracas .rec p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .fracas .rec .d{font:10px/1.4 var(--mono);color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:7px 0 6px}
+.scen{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 9px;border-radius:9px;border:1px solid #2d4a5c;background:#101a24;color:var(--text);cursor:pointer;font:inherit;font-size:12px;line-height:1.3}
+.scen b{font-weight:700}
+.scen span{font:10px/1.2 var(--mono);color:var(--muted)}
+.scen:hover{border-color:var(--gold);background:#18222c}
+.scen.sort{border-color:#3d4a68;background:#131826}
+.scen.sort:hover{border-color:#8b97d6}
+.timeline .k.SCENARIO{color:#8b97d6}.timeline .k.REPAIR_BLOCKED{color:var(--amber)}
 footer{width:min(1260px,calc(100% - 36px));margin:0 auto;border-top:1px solid var(--line);padding:16px 0 30px;color:var(--muted);font-size:12px}
 @keyframes chip{0%,100%{opacity:1}50%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
