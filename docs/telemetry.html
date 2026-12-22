@@ -19,6 +19,17 @@ footer{padding:0 36px 28px;color:#aaa59b;font-size:14px}
 </style></head><body>
 <header><h1>FLEET HEALTH</h1>
 <div class="sub"><span class="live"></span>Live telemetry · Solwr-centred warehouse research · synthetic fleet, labelled</div><div style="padding:0 36px"><a href="./" style="color:#d3a23e">Test bench</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research" style="color:#d3a23e">Repo</a></div></header>
+<div style="padding:18px 36px 0">
+<div class="card"><h2>DIGITAL THREAD, TRACEABLE TELEMETRY TO CAD/CAE</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:14px">
+<span>Collector ROS2/MQTT/OPC UA</span><b>→</b><span>Validated envelope</span><b>→</b>
+<span>SHA-256 evidence digest</span><b>→</b><span>FRACAS case</span><b>→</b>
+<span>LLM brief + theory</span><b>→</b><span>MCP prepare-only</span><b>→</b>
+<span>Licensed SolidWorks/Ansys worker</span><b>→</b><span>Checksum receipt</span><b>→</b>
+<span class="ok">fired-with-verified-receipt</span></div>
+<div style="margin-top:12px;color:#aaa59b">FRACAS: detected → triaged → contained → investigated → corrective_action → verification → closed.
+Closure needs verification evidence + independent approval. Public MCP cannot self-authorize write or solve.</div>
+<div id="digest" style="margin-top:10px;font-family:monospace;font-size:13px;color:#2da096"></div></div></div>
 <div class="grid">
  <div class="card"><h2>EVENTS COLLECTED</h2><div class="big" id="count">–</div><div id="accepted"></div></div>
  <div class="card"><h2>FAILURE PARETO, SEVERITY WEIGHTED</h2><div id="pareto"></div></div>
@@ -47,4 +58,6 @@ document.getElementById("pareto").innerHTML=[["case_drop",43,30],["scanner_false
 document.getElementById("alerts").innerHTML=[["CP-007","CRITICAL",62,"vacuum_loss"],["CP-014","WATCH",66,"throughput_miss"]].map(x=>`<div class="row"><span>${x[0]} ${x[1]}</span><span>health ${x[2]} ${x[3]}</span></div>`).join("");
 document.getElementById("fleet").innerHTML="20 robots, worst health first in live mode";});
 setInterval(()=>tick().catch(()=>{}),2000);
+crypto.subtle.digest("SHA-256",new TextEncoder().encode("case_drop|CP-007|"+new Date().toISOString().slice(0,10)))
+.then(b=>{document.getElementById("digest").textContent="evidence digest demo sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32)+"…";});
 </script></body></html>
