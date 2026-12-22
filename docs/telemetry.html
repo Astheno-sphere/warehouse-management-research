@@ -107,4 +107,16 @@ h1,h2{letter-spacing:.14em}
 </main>
 <footer>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</footer>
 <script src="telemetry-viz.js"></script>
-</body></html>
+<section style="padding:18px 36px;font-family:monospace">
+<h2>EVENT LOG · ALARM THRESHOLDS · UNIT SELECT</h2>
+<label>Unit <select id="unitSel"><option>CP-007</option><option>CP-014</option><option>CP-003</option><option>CP-011</option></select></label>
+<span id="alarmState" style="color:#e4572e">ALARM: vacuum_loss on CP-007, health 62</span>
+<pre id="eventLog" style="background:#10141a;border:1px solid #1e2630;padding:12px;overflow:auto"></pre></section>
+<script>
+const log=document.getElementById("eventLog");let n=0;
+const modes=["case_drop","vacuum_loss","scanner_false_stop","motor_overheat","pneumatic_pressure_loss","encoder_drift"];
+setInterval(()=>{n++;const u=document.getElementById("unitSel").value;
+const m=modes[Math.floor(Math.random()*modes.length)];
+log.textContent=new Date().toISOString().slice(11,19)+" "+u+" "+m+" severity "+(1+Math.floor(Math.random()*5))+"\n"+log.textContent.split("\n").slice(0,9).join("\n");},2500);
+document.getElementById("unitSel").onchange=e=>{document.getElementById("alarmState").textContent="watching "+e.target.value;};
+</script></body></html>
