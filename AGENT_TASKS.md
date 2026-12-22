@@ -18,3 +18,4 @@ messenger between agents.
 - [x] Open machines PR #2 merged dca2691
 - [x] Design loop PR #3 merged 0d7a3e6
 - [x] Rhino CreateFromBox fault fixed 1aa8b05
+- [x] Rhino .3dm regression test PR #4 merged 415533e
