@@ -33,6 +33,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);f
   <nav class="nav"><a href="./">Test bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a><a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a></nav>
 </header>
 <main>
+<div style="padding:18px 36px 0"><div class="card">
+<h2>LIVE SIGNALS, TELEPLOT PATTERN</h2>
+<canvas id="liveChart" width="1100" height="220" style="width:100%;height:220px"></canvas>
+<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px">
+<span>clamp force <b id="gClamp">1200 N</b></span><span>motor temp <b id="gTemp">61 C</b></span>
+<span>battery <b id="gBatt">78%</b></span><span>picks/h <b id="gPick">232</b></span></div>
+<div style="color:#aaa59b;margin-top:8px">UDP/serial pattern after nesnes/teleplot, ROS2 pattern after openAMRobot UI.
+Production path: collector envelope to digital thread, this page is the operator face.</div></div></div>
 <div class="grid">
   <section class="card span12 explain">
     <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
@@ -102,5 +110,20 @@ async function tick(){
 }
 render(fallback,false);tick();setInterval(tick,2000);
 if(globalThis.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode("browser-demo|CP-007|case_drop|synthetic")).then(b=>{document.getElementById("digest").textContent="Digest demonstration only · sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");});}
+const cv=document.getElementById("liveChart"),cx=cv.getContext("2d");
+let t=0;const hist={clamp:[],temp:[],batt:[]};
+setInterval(()=>{t+=0.2;
+const clamp=1200+Math.sin(t)*90+Math.random()*40, temp=61+Math.sin(t/3)*6, batt=78-t*0.02;
+hist.clamp.push(clamp);hist.temp.push(temp);hist.batt.push(batt);
+for(const k in hist) if(hist[k].length>120)hist[k].shift();
+gClamp.textContent=Math.round(clamp)+" N";gTemp.textContent=temp.toFixed(0)+" C";
+gBatt.textContent=batt.toFixed(0)+"%";gPick.textContent=Math.round(232+Math.sin(t/2)*18);
+cx.clearRect(0,0,1100,220);
+const draw=(a,min,max,col)=>{cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();
+a.forEach((v,i)=>{const x=i/119*1080+10,y=210-(v-min)/(max-min)*190;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke()};
+draw(hist.clamp,1000,1400,"#d3a23e");draw(hist.temp,40,85,"#e4572e");draw(hist.batt,60,90,"#2da096");
+cx.fillStyle="#aaa59b";cx.font="13px sans-serif";
+cx.fillText("clamp N",14,18);cx.fillStyle="#e4572e";cx.fillText("motor C",90,18);
+cx.fillStyle="#2da096";cx.fillText("battery %",160,18);},200);
 </script>
 </body></html>

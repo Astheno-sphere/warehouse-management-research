@@ -190,6 +190,41 @@
    "licence": "BSD-3-Clause",
    "what": "Grasp planning research code and datasets",
    "solwr_story": "Why vacuum-plus-clamp beats vacuum alone on cardboard"
+  },
+  {
+   "name": "Teleplot",
+   "category": "telemetry",
+   "repo": "https://github.com/nesnes/teleplot",
+   "licence": "check LICENSE.txt",
+   "solwr": "UDP/serial live curves, gauges, 3D shapes, tune parameters from page; robot commissioning"
+  },
+  {
+   "name": "Web Serial Plotter",
+   "category": "telemetry",
+   "repo": "https://github.com/atomic14/web-serial-plotter",
+   "licence": "check repo",
+   "solwr": "zero-install browser serial plotting, CSV export; gripper/motor bench tests"
+  },
+  {
+   "name": "OpenAMRobot UI",
+   "category": "telemetry",
+   "repo": "https://github.com/openAMRobot/openamrobot-ui",
+   "licence": "check repo",
+   "solwr": "ROS2 joint states, URDF 3D, battery, diagnostics; fleet operator view"
+  },
+  {
+   "name": "ros-opentelemetry",
+   "category": "telemetry",
+   "repo": "https://github.com/szobov/ros-opentelemetry",
+   "licence": "check repo",
+   "solwr": "ROS2 traces to Grafana; digital thread observability"
+  },
+  {
+   "name": "ArrowPoint Telemetry",
+   "category": "telemetry",
+   "repo": "https://github.com/Prohelion/ArrowPoint-Telemetry",
+   "licence": "check repo",
+   "solwr": "CAN bus collection server viewer; drive and battery telemetry pattern"
   }
  ]
 }
