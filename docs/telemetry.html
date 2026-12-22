@@ -7,37 +7,68 @@
 <meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data, a live signal console and a local live API mode.">
 <title>Fleet reliability | Warehouse engineering system</title>
 <link rel="stylesheet" href="telemetry-viz.css">
-<style>
-body{background:#0b0e11!important;color:#c9d1d9!important;font-family:ui-monospace,Menlo,monospace!important}
-.card,.panel{background:#10141a!important;border:1px solid #1e2630!important;border-radius:0!important;box-shadow:none!important}
-button{background:#161c24!important;color:#c9d1d9!important;border:1px solid #1e2630!important;border-radius:0!important}
-h1,h2{letter-spacing:.14em}
-</style></head>
+</head>
 <body>
-<header>
-  <div class="eyebrow">Warehouse engineering system</div>
+<div class="backdrop" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="eyebrow">Warehouse engineering system · Solwr-centred study</div>
   <div class="hero">
-    <div><h1>Fleet reliability sandbox</h1><p>This page explains the feedback loop from warehouse evidence to a controlled engineering decision. Static GitHub Pages shows a labelled synthetic snapshot. Serve it through the local telemetry API to poll stored events.</p></div>
-    <div id="mode" class="mode"><span class="dot"></span><span id="modeText">Browser demo data</span></div>
+    <div>
+      <h1>Fleet reliability sandbox</h1>
+      <p>One case picker, four live signals, one traceable loop from evidence to decision. Static GitHub Pages shows a labelled synthetic snapshot. Serve this page through the local telemetry API to poll stored events. <strong>No production telemetry is connected.</strong></p>
+    </div>
+    <div class="mode-wrap">
+      <div id="mode" class="mode"><span class="dot"></span><span id="modeText">Browser demo data</span></div>
+      <div id="feedMeta" class="mode-sub">synthetic feed · 5 Hz</div>
+    </div>
   </div>
-  <nav class="nav"><a href="./">Test bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a><a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a></nav>
+  <nav class="nav" aria-label="Site links">
+    <a href="./">Test bench</a>
+    <a href="console.html">Merged console</a>
+    <a href="preview-merged.html">View-in-view preview</a>
+    <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a>
+    <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a>
+  </nav>
 </header>
 <main>
-<section class="card viz" id="operatorPanel" aria-labelledby="vizTitle">
-  <div class="viz-head">
+<section class="card console" id="operatorPanel" aria-labelledby="vizTitle">
+  <div class="console-top">
     <div>
-      <h2 id="vizTitle" style="margin-bottom:6px">Live signals, operator view</h2>
+      <div class="kicker">Live signals · operator view</div>
+      <h2 id="vizTitle">Case picker mission console</h2>
       <p class="small">Labelled synthetic signal generator. Frozen, pan, zoom, inspect values, read statistics and export. Feed a real line in the console below: Teleplot text (<code>clamp_n:1230</code>) or CSV after a <code># clamp,temp,batt,picks</code> header. No production telemetry is connected.</p>
     </div>
     <div class="viz-actions" role="group" aria-label="Telemetry view controls">
       <button type="button" class="btn" id="btnFreeze" aria-pressed="false">Freeze</button>
       <button type="button" class="btn" id="btnAuto" aria-pressed="true">Autoscale Y</button>
       <button type="button" class="btn" id="btnLive">Live</button>
+      <button type="button" class="btn" id="btnReset">Reset view</button>
       <button type="button" class="btn" id="btnCsv">Export CSV</button>
       <button type="button" class="btn" id="btnPng">Save PNG</button>
-      <button type="button" class="btn" id="btnReset">Reset view</button>
+      <button type="button" class="btn danger" id="btnFault" aria-pressed="false">Inject vacuum loss</button>
     </div>
   </div>
+
+  <div class="mission" id="mission" aria-label="Mission state">
+    <div class="mission-head">
+      <label class="unit-pick" for="unitSel">Demo unit
+        <select id="unitSel">
+          <option>CP-007</option><option>CP-014</option><option>CP-003</option><option>CP-011</option>
+        </select>
+      </label>
+      <span id="alarmState" class="alarm-chip ok">OK: nominal</span>
+      <span id="unitNote" class="unit-note"></span>
+    </div>
+    <ol class="phase-list" id="phaseList" aria-label="Mission phases"></ol>
+    <div class="cycle-track" aria-hidden="true"><i id="cycleFill"></i></div>
+    <div class="mission-facts">
+      <div><span>Cycle time</span><b id="cycleTime">–</b></div>
+      <div><span>Picks this session</span><b id="pickTotal">0</b></div>
+      <div><span>Last pick</span><b id="lastPick">–</b></div>
+      <div><span>Battery</span><b id="battMeta">–</b></div>
+    </div>
+  </div>
+
   <div class="gauges" id="gauges" aria-label="Current signal gauges"></div>
   <div class="chart-wrap">
     <canvas id="liveChart" tabindex="0" role="img" aria-label="Four stacked time-series tracks for clamp force, motor temperature, battery state and picks per hour. Use arrow keys to pan, plus and minus to zoom, Home to reset."></canvas>
@@ -61,6 +92,60 @@ h1,h2{letter-spacing:.14em}
     </div>
   </div>
 </section>
+
+<section class="card span12" aria-labelledby="wbTitle">
+  <div class="kicker">Engineer layer</div>
+  <h2 id="wbTitle">Engineer workbench: halt diagnosis and repair</h2>
+  <div id="haltState" class="halt-banner ok">No halt received. Inject from the test bench or the merged console.</div>
+  <div class="table-wrap"><table class="ref-table">
+    <thead><tr><th>Failure</th><th>Diagnosis</th><th>Theory</th><th>Repair now</th><th>Long-term assembly fix</th></tr></thead>
+    <tbody>
+      <tr><td>case_drop</td><td>clamp force or friction loss</td><td>FMEA, poka-yoke, tribology</td><td>raise clamp 1200 to 1500 N, inspect pads</td><td>pad material change, clamp sensor interlock in assembly</td></tr>
+      <tr><td>motor_overheat</td><td>thermal derating exceeded</td><td>Arrhenius, thermal derating</td><td>derate lift speed 0.50 to 0.35 m/s, clean fins</td><td>larger motor frame, thermal sensor in harness</td></tr>
+      <tr><td>vacuum_loss</td><td>cup seal or porous case</td><td>SPC, FMEA</td><td>replace cups, check ejector filter</td><td>dual-circuit vacuum, cup array redesign</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Loop: halt, diagnose, repair note, ECN draft, gate verify, CAD adapter fire, human release, fleet rollout. Write the note and draft the ECN in the <a href="console.html">merged console</a>.</p>
+</section>
+
+<div class="grid kpis">
+  <section class="card span3"><h2>Events stored</h2><div id="count" class="big value">237</div><div id="accepted" class="small">Labelled synthetic fallback snapshot</div></section>
+  <section class="card span3"><h2>Assets represented</h2><div id="assets" class="big value">20</div><div class="small">Case-picker study IDs, not production robots</div></section>
+  <section class="card span3"><h2>Telemetry parameters</h2><div class="big value">12</div><div class="small">Signals ready to map into the strict envelope</div></section>
+  <section class="card span3"><h2>Licensed workers</h2><div class="big value">0</div><div class="small">SolidWorks/Ansys execution intentionally not connected</div></section>
+</div>
+
+<div class="grid">
+  <section class="card span4"><h2>Failure Pareto, severity weighted</h2><div id="pareto"></div></section>
+  <section class="card span4"><h2>Health alerts</h2><div id="alerts"></div></section>
+  <section class="card span4"><h2>Fleet, worst health first</h2><div id="fleet"></div></section>
+</div>
+
+<div class="grid">
+  <section class="card span8">
+    <h2>Unit event log</h2>
+    <p class="small">Events from the synthetic mission model and, in live API mode, stored fleet alerts for the selected unit. This is a demonstration log, not a production audit trail.</p>
+    <div id="eventLog" class="event-log" role="log" aria-live="polite"></div>
+  </section>
+  <section class="card span4">
+    <h2>Signals the next collector should map</h2>
+    <div class="signals">
+      <div class="signal"><b>Clamp force</b><span>N · grip margin and crush risk</span></div>
+      <div class="signal"><b>Vacuum pressure</b><span>kPa · seal and cup performance</span></div>
+      <div class="signal"><b>Payload mass</b><span>kg · overload and stability context</span></div>
+      <div class="signal"><b>Lift current</b><span>A · stall and friction precursor</span></div>
+      <div class="signal"><b>Motor temperature</b><span>°C · thermal derating and wear</span></div>
+      <div class="signal"><b>Battery state</b><span>% · mission energy and downtime</span></div>
+      <div class="signal"><b>Cycle time</b><span>s · takt and throughput loss</span></div>
+      <div class="signal"><b>Vibration RMS</b><span>mm/s · bearing and imbalance cue</span></div>
+      <div class="signal"><b>Wheel slip</b><span>% · floor and traction condition</span></div>
+      <div class="signal"><b>Mast strain</b><span>µε · stiffness and fatigue evidence</span></div>
+      <div class="signal"><b>Scanner stops</b><span>events/h · safety nuisance rate</span></div>
+      <div class="signal"><b>Configuration</b><span>firmware + design revision + mission</span></div>
+    </div>
+  </section>
+</div>
+
 <div class="grid">
   <section class="card span12 explain">
     <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
@@ -81,69 +166,61 @@ h1,h2{letter-spacing:.14em}
     <div class="node"><b>6. Approve</b><span>Future authenticated worker and human release</span></div>
   </div><div id="digest" class="digest">Preparing a browser-only digest demonstration…</div></section>
 
-  <section class="card span3"><h2>Events stored</h2><div id="count" class="big value">237</div><div id="accepted" class="small">Labelled synthetic fallback snapshot</div></section>
-  <section class="card span3"><h2>Assets represented</h2><div id="assets" class="big value">20</div><div class="small">Case-picker study IDs, not production robots</div></section>
-  <section class="card span3"><h2>Telemetry parameters</h2><div class="big value">12</div><div class="small">Signals ready to map into the strict envelope</div></section>
-  <section class="card span3"><h2>Licensed workers</h2><div class="big value">0</div><div class="small">SolidWorks/Ansys execution intentionally not connected</div></section>
-
-  <section class="card span4"><h2>Failure Pareto, severity weighted</h2><div id="pareto"></div></section>
-  <section class="card span4"><h2>Health alerts</h2><div id="alerts"></div></section>
-  <section class="card span4"><h2>Fleet, worst health first</h2><div id="fleet"></div></section>
-
-  <section class="card span12"><h2>Signals the next collector should map</h2><div class="signals">
-    <div class="signal"><b>Clamp force</b><span>N · grip margin and crush risk</span></div><div class="signal"><b>Vacuum pressure</b><span>kPa · seal and cup performance</span></div><div class="signal"><b>Payload mass</b><span>kg · overload and stability context</span></div>
-    <div class="signal"><b>Lift current</b><span>A · stall and friction precursor</span></div><div class="signal"><b>Motor temperature</b><span>°C · thermal derating and wear</span></div><div class="signal"><b>Battery state</b><span>% · mission energy and downtime</span></div>
-    <div class="signal"><b>Cycle time</b><span>s · takt and throughput loss</span></div><div class="signal"><b>Vibration RMS</b><span>mm/s · bearing and imbalance cue</span></div><div class="signal"><b>Wheel slip</b><span>% · floor and traction condition</span></div>
-    <div class="signal"><b>Mast strain</b><span>µε · stiffness and fatigue evidence</span></div><div class="signal"><b>Scanner stops</b><span>events/h · safety nuisance rate</span></div><div class="signal"><b>Configuration</b><span>firmware + design revision + mission</span></div>
-  </div></section>
-
   <section class="card span12"><h2>What must be plugged in</h2><div class="needs">
     <div class="need"><strong>No secrets</strong><p>Browser demo, CadQuery, rhino3dm, Blender and local MCP logic.</p></div>
     <div class="need"><strong>Environment values</strong><p><code>TELEMETRY_TOKEN</code> and optional <code>ALERT_WEBHOOK_URL</code>.</p></div>
     <div class="need"><strong>Account worker</strong><p>Onshape OAuth/API credentials in a future isolated REST worker, never committed.</p></div>
     <div class="need"><strong>Licensed machines</strong><p>Windows + SolidWorks and an Ansys seat, behind authenticated approval.</p></div>
   </div><p class="small">Exact run commands and the complete integration matrix are in the <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team demo guide</a>. Signal views follow patterns from <a href="https://github.com/nesnes/teleplot">Teleplot</a> (MIT) and <a href="https://github.com/atomic14/web-serial-plotter">Web Serial Plotter</a> (GPL-3.0; ideas only, no code copied).</p></section>
+
+  <section class="card span12">
+    <h2>Solwr product parameters, reported</h2>
+    <div class="table-wrap"><table class="ref-table">
+      <thead><tr><th>Product</th><th>Function</th><th>Key parameters</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Grab</td><td>autonomous case picking</td><td>cases to 30 kg, existing racking, store-ready pallets, ambient + fresh, frozen planned, roll containers next</td><td>patented, studied as problem, never copied</td></tr>
+        <tr><td>Sort Compact</td><td>empty pallet sorting</td><td>360 degree 3D vision, type + quality class, 300 pallets/h, stability over 99%</td><td>product two</td></tr>
+        <tr><td>Sort Double</td><td>empty pallet sorting</td><td>two coordinated robots, about 600 pallets/h</td><td>scaled version</td></tr>
+        <tr><td>Company</td><td>Solwr Robotics AS</td><td>founded 2016, Alesund HQ, Trondheim Oslo Gothenburg, about 50 people, hardware + software in Norway</td><td>WITRON group since 17 Nov 2026, Software AS excluded</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Telemetry mapping</h3>
+    <p class="small">Grab signals: clamp force, vacuum, motor temp, battery, picks/h, scanner stops. Sort signals: vision classification confidence, pallet type, quality grade, cycle time, reject rate. Both feed envelope, digest, FRACAS, ECN.</p>
+  </section>
+
+  <section class="card span12"><h2>System architecture</h2><img src="assets/architecture.svg" class="arch" alt="Feedback to production architecture"></section>
 </div>
 </main>
-<footer>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</footer>
+<footer>
+  <p>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</p>
+  <p class="cite"><img src="assets/solwr-logo.svg" width="28" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</p>
+</footer>
+<script src="telemetry-data.js"></script>
+<script src="telemetry-chart.js"></script>
+<script src="telemetry-model.js"></script>
 <script src="telemetry-viz.js"></script>
-<section style="padding:18px 36px;font-family:monospace">
-<h2>EVENT LOG · ALARM THRESHOLDS · UNIT SELECT</h2>
-<label>Unit <select id="unitSel"><option>CP-007</option><option>CP-014</option><option>CP-003</option><option>CP-011</option></select></label>
-<span id="alarmState" style="color:#e4572e">ALARM: vacuum_loss on CP-007, health 62</span>
-<pre id="eventLog" style="background:#10141a;border:1px solid #1e2630;padding:12px;overflow:auto"></pre></section>
 <script>
-const log=document.getElementById("eventLog");let n=0;
-const modes=["case_drop","vacuum_loss","scanner_false_stop","motor_overheat","pneumatic_pressure_loss","encoder_drift"];
-setInterval(()=>{n++;const u=document.getElementById("unitSel").value;
-const m=modes[Math.floor(Math.random()*modes.length)];
-log.textContent=new Date().toISOString().slice(11,19)+" "+u+" "+m+" severity "+(1+Math.floor(Math.random()*5))+"\n"+log.textContent.split("\n").slice(0,9).join("\n");},2500);
-document.getElementById("unitSel").onchange=e=>{document.getElementById("alarmState").textContent="watching "+e.target.value;};
-</script><section style="padding:18px 36px;font-family:monospace">
-<h2>SOLWR PRODUCT PARAMETERS, REPORTED</h2>
-<table style="width:100%;border-collapse:collapse">
-<tr><th align="left">Product</th><th align="left">Function</th><th align="left">Key parameters</th><th align="left">Status</th></tr>
-<tr><td>Grab</td><td>autonomous case picking</td><td>cases to 30 kg, existing racking, store-ready pallets, ambient + fresh, frozen planned, roll containers next</td><td>patented, studied as problem, never copied</td></tr>
-<tr><td>Sort Compact</td><td>empty pallet sorting</td><td>360 degree 3D vision, type + quality class, 300 pallets/h, stability over 99%</td><td>product two</td></tr>
-<tr><td>Sort Double</td><td>empty pallet sorting</td><td>two coordinated robots, about 600 pallets/h</td><td>scaled version</td></tr>
-<tr><td>Company</td><td>Solwr Robotics AS</td><td>founded 2016, Alesund HQ, Trondheim Oslo Gothenburg, about 50 people, hardware + software in Norway</td><td>WITRON group since 17 Nov 2026, Software AS excluded</td></tr>
-</table>
-<h2>TELEMETRY MAPPING</h2>
-<p>Grab signals: clamp force, vacuum, motor temp, battery, picks/h, scanner stops.
-Sort signals: vision classification confidence, pallet type, quality grade, cycle time, reject rate.
-Both feed envelope, digest, FRACAS, ECN.</p></section><section style="padding:18px 36px"><h2>SYSTEM ARCHITECTURE</h2><img src="assets/architecture.svg" style="width:100%" alt="Feedback to production architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer><section style="padding:18px 36px;font-family:monospace">
-<h2>ENGINEER WORKBENCH, HALT DIAGNOSIS REPAIR</h2>
-<div id="haltState" style="color:#e4572e">No halt received. Inject from test bench.</div>
-<table style="width:100%;border-collapse:collapse">
-<tr><th align="left">Failure</th><th align="left">Diagnosis</th><th align="left">Theory</th><th align="left">Repair now</th><th align="left">Long-term assembly fix</th></tr>
-<tr><td>case_drop</td><td>clamp force / friction loss</td><td>FMEA, poka-yoke, tribology</td><td>raise clamp 1200 to 1500 N, inspect pads</td><td>pad material change, clamp sensor interlock in assembly</td></tr>
-<tr><td>motor_overheat</td><td>thermal derating exceeded</td><td>reliability, motor thermal</td><td>derate duty cycle, check cooling</td><td>larger motor frame, thermal sensor in harness</td></tr>
-<tr><td>vacuum_loss</td><td>cup seal / porous case</td><td>SPC, FMEA</td><td>replace cups, vacuum switch check</td><td>dual-circuit vacuum, cup array redesign</td></tr>
-</table>
-<p>Loop: halt, diagnose, repair note, ECN draft, gate verify, CAD adapter fire, human release, fleet rollout.</p></section>
-<script>
-(function(){try{const h=JSON.parse(localStorage.getItem("warehouse_halt")||"null");
-const m=(location.hash.match(/halt=([a-z_]+)/)||[])[1];
-if(h||m){document.getElementById("haltState").textContent=
-"SYSTEM HALT: "+(m||h.mode)+" on "+(h?h.unit:"CP-007")+" at "+(h?h.ts:"now")+" — unit stopped, engineer diagnosis below, repair note required before restart.";}}catch(e){}})();
-</script><p style="padding:10px 36px;font-family:monospace"><a href="console.html">Merged console: design and operations one system</a></p></body></html>
+(function () {
+  var el = document.getElementById("haltState");
+  if (!el) return;
+  var causes = { case_drop: "clamp force or friction loss", motor_overheat: "thermal derating exceeded", vacuum_loss: "cup seal or porous case" };
+  function paint() {
+    try {
+      var h = JSON.parse(localStorage.getItem("warehouse_halt") || "null");
+      var m = (location.hash.match(/halt=([a-z_]+)/) || [])[1];
+      if (h || m) {
+        var mode = m || h.mode, unit = h ? h.unit : "CP-007", ts = h ? h.ts : "now";
+        el.textContent = "SYSTEM HALT: " + mode + " on " + unit + " at " + ts + " — unit stopped, diagnosis ready (" + (causes[mode] || "see workbench") + "), repair note required before restart. Write the note and draft the ECN in the merged console.";
+        el.className = "halt-banner crit";
+      } else {
+        el.textContent = "No halt received. Inject from the test bench or the merged console.";
+        el.className = "halt-banner ok";
+      }
+    } catch (e) { }
+  }
+  paint();
+  window.addEventListener("storage", function (e) { if (!e.key || e.key === "warehouse_halt") paint(); });
+})();
+</script>
+</body>
+</html>
