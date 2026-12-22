@@ -7,7 +7,7 @@ and Sort studied in depth, not the boundary of the system.
 
 ## Click and play, two interconnected dashboards
 - **[1 · Test bench](https://astheno-sphere.github.io/warehouse-management-research/)** tune the robot, gate live, inject failures
-- **[2 · Telemetry console](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)** fleet health, Pareto, alarms, gauges, export
+- **[2 · Telemetry console](https://astheno-sphere.github.io/warehouse-management-research/console.html)** fleet health, Pareto, alarms, gauges, export
 
 Each dashboard links the other and this repo. Start on either.
 
