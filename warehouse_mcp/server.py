@@ -17,10 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
 from warehouse_mcp.feedback import aggregate, ecn_draft, ingest
-from warehouse_mcp.digital_thread import (
-    build_analysis_package, transition_fracas, validate_telemetry,
-    verify_execution_receipt,
-)
+from warehouse_mcp.digital_thread import build_analysis_package, validate_telemetry
 from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
@@ -172,32 +169,12 @@ def telemetry_validate_tool(envelope_json: str) -> str:
     return json.dumps(validate_telemetry(json.loads(envelope_json)), indent=2)
 
 
-@mcp.tool(name="fracas_transition")
-def fracas_transition_tool(record_json: str, to_state: str, actor: str,
-                           reason: str, approval_ref: str = "") -> str:
-    """Advance one controlled FRACAS state; closure needs evidence and approval."""
-    return json.dumps(transition_fracas(
-        json.loads(record_json), to_state, actor, reason, approval_ref or None
-    ), indent=2)
-
-
 @mcp.tool(name="analysis_package")
-def analysis_package_tool(telemetry_json: str, spec_json: str, target: str,
-                          requested_by: str, approval_ref: str = "") -> str:
-    """Build a traceable SolidWorks or Ansys worker package. Does not execute it."""
+def analysis_package_tool(telemetry_json: str, spec_json: str, target: str) -> str:
+    """Build deterministic read-only SolidWorks or prepare-only Ansys work."""
     return json.dumps(build_analysis_package(
-        json.loads(telemetry_json), json.loads(spec_json), target,
-        requested_by, approval_ref or None
+        json.loads(telemetry_json), json.loads(spec_json), target
     ), indent=2)
-
-
-@mcp.tool(name="execution_receipt_verify")
-def execution_receipt_verify_tool(package_json: str, receipt_json: str) -> str:
-    """Verify worker identity, package binding and output checksums."""
-    return json.dumps(verify_execution_receipt(
-        json.loads(package_json), json.loads(receipt_json)
-    ), indent=2)
-
 
 if __name__ == "__main__":
     mcp.run()

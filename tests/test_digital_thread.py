@@ -1,11 +1,11 @@
 import os
 import tempfile
+import threading
 import unittest
 
 from warehouse_mcp.digital_thread import (
-    ContractError, PACKAGE_VERSION, RECEIPT_VERSION, SCHEMA_VERSION,
-    TelemetryStore, build_analysis_package, transition_fracas, validate_telemetry,
-    verify_execution_receipt,
+    ContractError, PACKAGE_VERSION, SCHEMA_VERSION, TelemetryStore,
+    build_analysis_package, validate_telemetry,
 )
 
 
@@ -37,6 +37,8 @@ class DigitalThreadTests(unittest.TestCase):
     def test_bad_time_and_duplicate_sequence_are_rejected(self):
         bad = event(); bad["observed_at"] = "2026-12-22T09:59:00Z"
         with self.assertRaises(ContractError): validate_telemetry(bad)
+        bad = event(); bad["measurements"][0]["value"] = float("nan")
+        with self.assertRaises(ContractError): validate_telemetry(bad)
 
     def test_store_is_idempotent_and_hash_chained(self):
         fd, path = tempfile.mkstemp(suffix=".db"); os.close(fd)
@@ -49,61 +51,59 @@ class DigitalThreadTests(unittest.TestCase):
             self.assertEqual(store.verify_chain()["events"], 1)
             changed = event(); changed["measurements"][0]["value"] = 999
             with self.assertRaises(ContractError): store.add(changed)
+            store.db.execute("UPDATE telemetry_events SET payload='{}'")
+            store.db.commit()
+            self.assertFalse(store.verify_chain()["valid"])
         finally:
             os.unlink(path)
         bad = event(); bad["measurements"].append(dict(bad["measurements"][0]))
         with self.assertRaises(ContractError): validate_telemetry(bad)
 
+    def test_concurrent_writers_form_one_chain(self):
+        fd, path = tempfile.mkstemp(suffix=".db"); os.close(fd)
+        bootstrap = TelemetryStore(path)
+        bootstrap.db.close()
+        barrier = threading.Barrier(2)
+        errors = []
+
+        def write(number):
+            try:
+                barrier.wait()
+                store = TelemetryStore(path)
+                item = event()
+                item["event_id"] = f"evt-{number}"
+                item["measurements"][0]["sequence"] = number
+                store.add(item)
+                store.db.close()
+            except Exception as exc:  # captured for assertion in main thread
+                errors.append(exc)
+
+        threads = [threading.Thread(target=write, args=(n,)) for n in (2, 3)]
+        try:
+            for thread in threads: thread.start()
+            for thread in threads: thread.join()
+            self.assertEqual(errors, [])
+            store = TelemetryStore(path)
+            self.assertEqual(store.verify_chain()["events"], 2)
+            self.assertTrue(store.verify_chain()["valid"])
+            store.db.close()
+        finally:
+            os.unlink(path)
+
     def test_unapproved_jobs_cannot_mutate_or_solve(self):
-        sw = build_analysis_package(event(), {"name": "robot-v2"},
-                                    "solidworks", "codex")
-        ansys = build_analysis_package(event(), {"name": "robot-v2"},
-                                       "ansys", "codex")
+        sw = build_analysis_package(event(), {"name": "robot-v2"}, "solidworks")
+        ansys = build_analysis_package(event(), {"name": "robot-v2"}, "ansys")
         self.assertEqual(sw["package_version"], PACKAGE_VERSION)
         self.assertEqual(sw["operation"], "inspect_only")
         self.assertEqual(ansys["operation"], "prepare_only")
         self.assertEqual(sw["status"], "generated-not-executed")
 
-    def test_approval_reference_cannot_self_authorize_worker_operation(self):
-        job = build_analysis_package(event(), {"name": "robot-v2"},
-                                     "ansys", "codex", "ECR-2026-004")
-        self.assertEqual(job["operation"], "prepare_only")
-        self.assertEqual(job["authorization"]["required_scope"], "cae:prepare")
-        self.assertEqual(job["authorization"]["requested_scope"], "cae:solve")
-        self.assertFalse(job["approval"]["approved_for_execution"])
-        self.assertEqual(job["approval"]["status"], "pending-external-verification")
-
-    def test_receipt_must_bind_package_and_prove_artifact(self):
-        job = build_analysis_package(event(), {"name": "robot-v2"},
-                                     "ansys", "codex", "ECR-2026-004")
-        receipt = {
-            "receipt_version": RECEIPT_VERSION,
-            "package_digest": job["package_digest"],
-            "worker_id": "ansys-worker-01",
-            "worker_version": "2026R2-contract-1",
-            "started_at": "2026-12-22T10:01:00Z",
-            "finished_at": "2026-12-22T10:02:00Z",
-            "status": "succeeded",
-            "artifacts": [{"name": "results.json", "sha256": "a" * 64,
-                           "bytes": 2112}],
-        }
-        checked = verify_execution_receipt(job, receipt)
-        self.assertEqual(checked["execution_claim"], "fired-with-verified-receipt")
-        receipt["package_digest"] = "0" * 64
-        with self.assertRaises(ContractError): verify_execution_receipt(job, receipt)
-
-    def test_fracas_cannot_skip_states_or_close_without_evidence(self):
-        record = {"fracas_id": "F-1", "state": "detected", "history": []}
-        with self.assertRaises(ContractError):
-            transition_fracas(record, "investigated", "engineer", "skip")
-        triaged = transition_fracas(record, "triaged", "engineer", "classified")
-        self.assertEqual(triaged["state"], "triaged")
-        closing = {"fracas_id": "F-2", "state": "verification", "history": []}
-        with self.assertRaises(ContractError):
-            transition_fracas(closing, "closed", "approver", "done")
-        closing["verification_evidence"] = ["test-rig-run-19"]
-        closed = transition_fracas(closing, "closed", "approver", "verified", "QA-17")
-        self.assertEqual(closed["state"], "closed")
+    def test_job_identity_is_deterministic_across_retries(self):
+        first = build_analysis_package(event(), {"name": "robot-v2"}, "ansys")
+        second = build_analysis_package(event(), {"name": "robot-v2"}, "ansys")
+        self.assertEqual(first["job_id"], second["job_id"])
+        self.assertEqual(first["package_digest"], second["package_digest"])
+        self.assertIn("cannot authorize", first["authorization_note"])
 
 
 if __name__ == "__main__":

@@ -120,17 +120,15 @@ owns 33 percent of severity weight). Synthetic, not field data.
 
 ## Traceable telemetry to SolidWorks and Ansys
 
-`warehouse_mcp/digital_thread.py` adds a versioned telemetry envelope,
-idempotent append-only SQLite collection with a tamper-evident hash chain,
-controlled FRACAS state transitions, content-addressed CAD/CAE job packages,
-and verified worker receipts. MCP tools validate telemetry, move FRACAS state,
-prepare SolidWorks/Ansys work, and verify returned evidence.
+`warehouse_mcp/digital_thread.py` adds a strict versioned telemetry
+envelope, transaction-safe idempotent SQLite collection, payload re-hashing,
+a tamper-evident record chain and deterministic CAD/CAE job identity.
 
-No licensed tool execution is claimed: without human approval SolidWorks stays
-inspect-only and Ansys prepare-only. A job remains
-`generated-not-executed` until an isolated worker returns tool version,
-timestamps and artefact checksums bound to the exact package. Architecture,
-security boundary and official references:
+The public MCP exposes telemetry validation plus read-only SolidWorks or
+prepare-only Ansys packages. It cannot accept caller identity or approval and
+cannot authorize mutation or solve. Jobs remain `generated-not-executed`.
+Production approval, trusted-worker attestation and released-result claims are
+explicit future boundaries, documented with official references in
 `docs/digital-thread-deployment.md`.
 
 ## Design loop proof
