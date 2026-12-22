@@ -1,4 +1,7 @@
 # Start here
+
+- **Play live:** [Test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html) · [Repo](https://github.com/Astheno-sphere/warehouse-management-research)
+
 1. GPT_HANDOFF.md — requirements, done state, next steps
 2. README.md — Solwr-centred story and honest status
 3. AGENT_TASKS.md — Buffy queue, claim on Issue #1

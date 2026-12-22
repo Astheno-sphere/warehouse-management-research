@@ -1,5 +1,8 @@
 # Agent task queue — Buffy, read this every session
 
+- **Play live:** [Test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html) · [Repo](https://github.com/Astheno-sphere/warehouse-management-research)
+
+
 Protocol: claim a task on Issue #1 before editing, small PR or commit,
 tests green, report only what was run, mark untested as untested.
 Nordlys nudger checks this queue and Issue #1 every 2 hours, posts
