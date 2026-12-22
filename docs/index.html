@@ -37,7 +37,7 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 <header><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
 <div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">Browser design-study demo · labelled synthetic failures · simplified formulas ·
 <a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div><section style="padding:16px 36px;font-family:monospace;border-bottom:1px solid #1e2630">
-<h2>CONCORDANCE, WHOLE SYSTEM ON THIS PAGE</h2>
+<h2>CONCORDANCE, WHOLE SYSTEM ON THIS PAGE</h2><p><a href="telemetry.html" style="font-size:18px">OPEN TELEMETRY CONSOLE</a> · <a href="console.html">Console</a> · <a href="god.html">God view</a></p><h2>TELEMETRY, LIVE HERE</h2>
 <p><b>Design</b> sliders + gate below · <b>Operations</b> <span id="concHalt">CP-007 WATCH</span> ·
 <b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor ·
 <b>Test</b> 14-check gate · <b>Thread</b> envelope, digest, FRACAS, ECN</p>
@@ -46,7 +46,8 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 <button onclick="concScen('case_crush')">Case crush</button>
 <button onclick="concScen('pallet_reject')">Pallet reject</button>
 <a href="telemetry.html">Telemetry</a> · <a href="console.html">Console</a> · <a href="god.html">God view</a></p>
-<div id="concOut">Scenario state appears here and in telemetry, same bus.</div></section>
+<div id="concOut">Scenario state appears here and in telemetry, same bus.</div><table style="width:100%"><tr><td>Fleet 20</td><td>Running 18</td><td>Halted 1</td><td>Picks/h 241</td><td>Sort/h 312</td><td>OEE 81%</td></tr>
+<tr><td>CP-007 health 62 WATCH vacuum_loss</td><td colspan="5">Pareto case_drop cum 30%, scanner 50%, vacuum 65%</td></tr></table></section>
 <script>
 function concScen(n){document.getElementById("concHalt").textContent="HALT CP-007 "+n;
 document.getElementById("concOut").textContent=n+": engineer order issued, theory cited, repair and long-term assembly fix in telemetry workbench.";
