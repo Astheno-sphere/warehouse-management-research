@@ -3,25 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data and a local live API mode.">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data, a live signal console and a local live API mode.">
 <title>Fleet reliability | Warehouse engineering system</title>
-<style>
-:root{--bg:#111214;--panel:#1b1d20;--line:#34383e;--text:#f5f2eb;--muted:#a8adb5;--gold:#d3a23e;--teal:#42b8aa;--green:#67ce88;--red:#ef7469;--amber:#e3b751}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
-a{color:var(--gold)}header,main,footer{width:min(1180px,calc(100% - 40px));margin:auto}header{padding:34px 0 24px;border-bottom:1px solid var(--line)}
-.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.hero h1{font-size:clamp(32px,6vw,64px);line-height:.98;margin:8px 0 14px;letter-spacing:-.04em}.hero p{max-width:720px;color:var(--muted);margin:0}.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.nav a{text-decoration:none}
-.mode{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:9px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}.mode.live .dot{background:var(--green)}
-main{padding:24px 0 50px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.span3{grid-column:span 3}
-h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}h3{font-size:18px;margin:0 0 8px}.big{font-size:clamp(32px,5vw,54px);font-weight:900;color:var(--teal);line-height:1}.small{font-size:13px;color:var(--muted)}.value{font-variant-numeric:tabular-nums}
-.explain{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}.explain p{margin:0;color:var(--muted)}.status-list{display:grid;gap:9px}.status-list div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}.tag{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}.tag.plan{color:var(--amber)}.tag.off{color:var(--muted)}
-.thread{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.node{border:1px solid var(--line);border-radius:12px;padding:13px;position:relative}.node:not(:last-child):after{content:"→";position:absolute;right:-9px;top:50%;color:var(--gold);z-index:2}.node b{display:block;font-size:12px}.node span{font-size:11px;color:var(--muted)}
-.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.bar{height:8px;background:#2b2e33;border-radius:9px;margin:4px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}.crit{color:var(--red)}.watch{color:var(--amber)}.ok{color:var(--green)}
-.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.signal{border:1px solid var(--line);border-radius:10px;padding:12px}.signal b{display:block;font-size:13px}.signal span{font-size:12px;color:var(--muted)}
-.needs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.need{border:1px solid var(--line);border-radius:12px;padding:14px}.need strong{display:block;margin-bottom:5px}.need p{font-size:12px;color:var(--muted);margin:0}.digest{font:12px/1.5 ui-monospace,SFMono-Regular,monospace;color:var(--teal);overflow-wrap:anywhere;margin-top:12px}
-footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:13px}
-@media(max-width:900px){.span8,.span6,.span4,.span3{grid-column:span 12}.thread{grid-template-columns:repeat(2,1fr)}.node:nth-child(2n):after{display:none}.signals{grid-template-columns:repeat(2,1fr)}.needs{grid-template-columns:repeat(2,1fr)}.explain{grid-template-columns:1fr}}
-@media(max-width:560px){header,main,footer{width:min(100% - 24px,1180px)}.hero{align-items:flex-start;flex-direction:column}.thread,.signals,.needs{grid-template-columns:1fr}.node:after{display:none}.card{padding:16px}.row{align-items:flex-start;flex-direction:column;gap:2px}}
-</style>
+<link rel="stylesheet" href="telemetry-viz.css">
 </head>
 <body>
 <header>
@@ -33,14 +18,44 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);f
   <nav class="nav"><a href="./">Test bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a><a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a></nav>
 </header>
 <main>
-<div style="padding:18px 36px 0"><div class="card">
-<h2>LIVE SIGNALS, TELEPLOT PATTERN</h2>
-<canvas id="liveChart" width="1100" height="220" style="width:100%;height:220px"></canvas>
-<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px">
-<span>clamp force <b id="gClamp">1200 N</b></span><span>motor temp <b id="gTemp">61 C</b></span>
-<span>battery <b id="gBatt">78%</b></span><span>picks/h <b id="gPick">232</b></span></div>
-<div style="color:#aaa59b;margin-top:8px">UDP/serial pattern after nesnes/teleplot, ROS2 pattern after openAMRobot UI.
-Production path: collector envelope to digital thread, this page is the operator face.</div></div></div>
+<section class="card viz" id="operatorPanel" aria-labelledby="vizTitle">
+  <div class="viz-head">
+    <div>
+      <h2 id="vizTitle" style="margin-bottom:6px">Live signals, operator view</h2>
+      <p class="small">Labelled synthetic signal generator. Frozen, pan, zoom, inspect values, read statistics and export. Feed a real line in the console below: Teleplot text (<code>clamp_n:1230</code>) or CSV after a <code># clamp,temp,batt,picks</code> header. No production telemetry is connected.</p>
+    </div>
+    <div class="viz-actions" role="group" aria-label="Telemetry view controls">
+      <button type="button" class="btn" id="btnFreeze" aria-pressed="false">Freeze</button>
+      <button type="button" class="btn" id="btnAuto" aria-pressed="true">Autoscale Y</button>
+      <button type="button" class="btn" id="btnLive">Live</button>
+      <button type="button" class="btn" id="btnCsv">Export CSV</button>
+      <button type="button" class="btn" id="btnPng">Save PNG</button>
+      <button type="button" class="btn" id="btnReset">Reset view</button>
+    </div>
+  </div>
+  <div class="gauges" id="gauges" aria-label="Current signal gauges"></div>
+  <div class="chart-wrap">
+    <canvas id="liveChart" tabindex="0" role="img" aria-label="Four stacked time-series tracks for clamp force, motor temperature, battery state and picks per hour. Use arrow keys to pan, plus and minus to zoom, Home to reset."></canvas>
+    <div id="chartTip" hidden></div>
+  </div>
+  <div class="legend" id="legend" aria-label="Signal visibility"></div>
+  <div class="strip-wrap">
+    <canvas id="stateStrip" aria-label="Signal state timeline over the last 24 seconds"></canvas>
+    <div class="strip-labels"><span id="stripNote">State timeline, last 24 s</span><span>Drag to pan · wheel to zoom · double-click resets · keys: ← → + − Home</span></div>
+  </div>
+  <div class="viz-grid">
+    <div><h3>Statistics</h3><div id="stats"></div></div>
+    <div><h3>Distribution</h3><div id="hists"></div></div>
+    <div>
+      <h3>Signal console</h3>
+      <div id="console" aria-live="polite"></div>
+      <form id="sendForm" autocomplete="off">
+        <input id="sendLine" aria-label="Telemetry line or CSV row" placeholder="clamp_n:1230">
+        <button type="submit" class="btn">Send line</button>
+      </form>
+    </div>
+  </div>
+</section>
 <div class="grid">
   <section class="card span12 explain">
     <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
@@ -82,48 +97,9 @@ Production path: collector envelope to digital thread, this page is the operator
     <div class="need"><strong>Environment values</strong><p><code>TELEMETRY_TOKEN</code> and optional <code>ALERT_WEBHOOK_URL</code>.</p></div>
     <div class="need"><strong>Account worker</strong><p>Onshape OAuth/API credentials in a future isolated REST worker, never committed.</p></div>
     <div class="need"><strong>Licensed machines</strong><p>Windows + SolidWorks and an Ansys seat, behind authenticated approval.</p></div>
-  </div><p class="small">Exact run commands and the complete integration matrix are in the <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team demo guide</a>.</p></section>
+  </div><p class="small">Exact run commands and the complete integration matrix are in the <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team demo guide</a>. Signal views follow patterns from <a href="https://github.com/nesnes/teleplot">Teleplot</a> (MIT) and <a href="https://github.com/atomic14/web-serial-plotter">Web Serial Plotter</a> (GPL-3.0; ideas only, no code copied).</p></section>
 </div>
 </main>
 <footer>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</footer>
-<script>
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fallback={events:237,assets:20,pareto:[
- {mode:"case_drop",events:43,cumulative_share:.30},{mode:"scanner_false_stop",events:74,cumulative_share:.50},{mode:"vacuum_loss",events:35,cumulative_share:.65},{mode:"throughput_miss",events:33,cumulative_share:.78}],
- alerts:[{asset_id:"CP-007",status:"CRITICAL",health_score:62,rul_days_proxy:18,top_mode:"vacuum_loss"},{asset_id:"CP-014",status:"WATCH",health_score:66,rul_days_proxy:24,top_mode:"throughput_miss"}],
- fleet:[{asset_id:"CP-007",health_score:62,status:"CRITICAL",top_mode:"vacuum_loss"},{asset_id:"CP-014",health_score:66,status:"WATCH",top_mode:"throughput_miss"},{asset_id:"CP-003",health_score:83,status:"OK",top_mode:"case_drop"}]};
-function render(data,live){
- document.getElementById("mode").classList.toggle("live",live);document.getElementById("modeText").textContent=live?"Local API connected":"Browser demo data";
- document.getElementById("count").textContent=data.events;document.getElementById("assets").textContent=data.assets;
- document.getElementById("accepted").textContent=live?"Polling the local SQLite event API every 2 seconds":"Labelled synthetic fallback snapshot";
- document.getElementById("pareto").innerHTML=data.pareto.slice(0,6).map(x=>`<div class="row"><span>${esc(x.mode)}</span><b>${Number(x.events)||0} events · cum ${Math.round((Number(x.cumulative_share)||0)*100)}%</b></div><div class="bar"><i style="width:${Math.min(100,Math.max(0,(Number(x.cumulative_share)||0)*100))}%"></i></div>`).join("");
- document.getElementById("alerts").innerHTML=data.alerts.length?data.alerts.slice(0,8).map(x=>`<div class="row"><span class="${x.status==="CRITICAL"?"crit":"watch"}">${esc(x.asset_id)} · ${esc(x.status)}</span><span>health ${Number(x.health_score)||0} · ${esc(x.top_mode||"")}</span></div>`).join(""):"<div class='ok'>No current alerts</div>";
- document.getElementById("fleet").innerHTML=data.fleet.slice(0,10).map(x=>`<div class="row"><span>${esc(x.asset_id)}</span><span class="${x.status==="CRITICAL"?"crit":x.status==="WATCH"?"watch":"ok"}">${Number(x.health_score)||0} · ${esc(x.top_mode||"")}</span></div>`).join("");
-}
-async function tick(){
- try{
-  const responses=await Promise.all(["/health","/pareto","/fleet","/alerts"].map(u=>fetch(u,{cache:"no-store"})));
-  if(responses.some(r=>!r.ok||!(r.headers.get("content-type")||"").includes("application/json")))throw new Error("API unavailable");
-  const [h,p,f,a]=await Promise.all(responses.map(r=>r.json()));const fleet=Array.isArray(f.fleet)?f.fleet:[];
-  render({events:Number(h.events)||0,assets:new Set(fleet.map(x=>x.asset_id)).size,pareto:p.pareto||[],alerts:a.alerts||[],fleet},true);
- }catch(_){render(fallback,false)}
-}
-render(fallback,false);tick();setInterval(tick,2000);
-if(globalThis.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode("browser-demo|CP-007|case_drop|synthetic")).then(b=>{document.getElementById("digest").textContent="Digest demonstration only · sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");});}
-const cv=document.getElementById("liveChart"),cx=cv.getContext("2d");
-let t=0;const hist={clamp:[],temp:[],batt:[]};
-setInterval(()=>{t+=0.2;
-const clamp=1200+Math.sin(t)*90+Math.random()*40, temp=61+Math.sin(t/3)*6, batt=78-t*0.02;
-hist.clamp.push(clamp);hist.temp.push(temp);hist.batt.push(batt);
-for(const k in hist) if(hist[k].length>120)hist[k].shift();
-gClamp.textContent=Math.round(clamp)+" N";gTemp.textContent=temp.toFixed(0)+" C";
-gBatt.textContent=batt.toFixed(0)+"%";gPick.textContent=Math.round(232+Math.sin(t/2)*18);
-cx.clearRect(0,0,1100,220);
-const draw=(a,min,max,col)=>{cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();
-a.forEach((v,i)=>{const x=i/119*1080+10,y=210-(v-min)/(max-min)*190;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke()};
-draw(hist.clamp,1000,1400,"#d3a23e");draw(hist.temp,40,85,"#e4572e");draw(hist.batt,60,90,"#2da096");
-cx.fillStyle="#aaa59b";cx.font="13px sans-serif";
-cx.fillText("clamp N",14,18);cx.fillStyle="#e4572e";cx.fillText("motor C",90,18);
-cx.fillStyle="#2da096";cx.fillText("battery %",160,18);},200);
-</script>
+<script src="telemetry-viz.js"></script>
 </body></html>
