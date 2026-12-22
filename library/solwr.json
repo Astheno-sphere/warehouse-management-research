@@ -1,0 +1,47 @@
+{
+ "company": "Solwr Robotics AS",
+ "founded": 2016,
+ "hq": "Alesund",
+ "sites": [
+  "Alesund",
+  "Trondheim",
+  "Oslo",
+  "Gothenburg"
+ ],
+ "employees_reported": "about 50",
+ "owner": "WITRON Group since 2026-11-17",
+ "excluded": "Solwr Software AS",
+ "products": [
+  {
+   "name": "Grab",
+   "patented": true,
+   "function": "autonomous case picking",
+   "payload_kg": 30,
+   "environments": [
+    "ambient",
+    "fresh"
+   ],
+   "planned": [
+    "frozen",
+    "roll containers"
+   ]
+  },
+  {
+   "name": "Sort Compact",
+   "function": "empty pallet sorting",
+   "pallets_per_hour": 300,
+   "vision": "360 degree 3D",
+   "stability_reported": "over 99%"
+  },
+  {
+   "name": "Sort Double",
+   "function": "empty pallet sorting",
+   "pallets_per_hour": 600,
+   "robots": 2
+  }
+ ],
+ "sources": [
+  "https://witron.de/en/news/solwr-robotics-as-joins-the-witron-group",
+  "https://witron.de/en/solwr"
+ ]
+}

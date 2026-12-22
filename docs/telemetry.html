@@ -119,4 +119,16 @@ setInterval(()=>{n++;const u=document.getElementById("unitSel").value;
 const m=modes[Math.floor(Math.random()*modes.length)];
 log.textContent=new Date().toISOString().slice(11,19)+" "+u+" "+m+" severity "+(1+Math.floor(Math.random()*5))+"\n"+log.textContent.split("\n").slice(0,9).join("\n");},2500);
 document.getElementById("unitSel").onchange=e=>{document.getElementById("alarmState").textContent="watching "+e.target.value;};
-</script></body></html>
+</script><section style="padding:18px 36px;font-family:monospace">
+<h2>SOLWR PRODUCT PARAMETERS, REPORTED</h2>
+<table style="width:100%;border-collapse:collapse">
+<tr><th align="left">Product</th><th align="left">Function</th><th align="left">Key parameters</th><th align="left">Status</th></tr>
+<tr><td>Grab</td><td>autonomous case picking</td><td>cases to 30 kg, existing racking, store-ready pallets, ambient + fresh, frozen planned, roll containers next</td><td>patented, studied as problem, never copied</td></tr>
+<tr><td>Sort Compact</td><td>empty pallet sorting</td><td>360 degree 3D vision, type + quality class, 300 pallets/h, stability over 99%</td><td>product two</td></tr>
+<tr><td>Sort Double</td><td>empty pallet sorting</td><td>two coordinated robots, about 600 pallets/h</td><td>scaled version</td></tr>
+<tr><td>Company</td><td>Solwr Robotics AS</td><td>founded 2016, Alesund HQ, Trondheim Oslo Gothenburg, about 50 people, hardware + software in Norway</td><td>WITRON group since 17 Nov 2026, Software AS excluded</td></tr>
+</table>
+<h2>TELEMETRY MAPPING</h2>
+<p>Grab signals: clamp force, vacuum, motor temp, battery, picks/h, scanner stops.
+Sort signals: vision classification confidence, pallet type, quality grade, cycle time, reject rate.
+Both feed envelope, digest, FRACAS, ECN.</p></section></body></html>
