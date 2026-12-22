@@ -1,5 +1,8 @@
 # Handoff for GPT (and any next builder) — read this first
 
+- **Play live:** [Test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html) · [Repo](https://github.com/Astheno-sphere/warehouse-management-research)
+
+
 Owner: Arshad Abbasia, mechanical engineer, MSc Sustainable Energy
 Logistics HiMolde, Molde Norway. Applying to Solwr Robotics Ålesund
 (FINN 483066996, Mechanical Engineer, deadline snarest). This repo is

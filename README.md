@@ -1,5 +1,8 @@
 # Warehouse Innovation, centred on Solwr: Library, Frontier Robot MCP, Feedback Loop
 
+- **Play live:** [Test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html) · [Repo](https://github.com/Astheno-sphere/warehouse-management-research)
+
+
 Primary case: **Solwr Robotics, Ålesund** — Grab case picking and Sort
 pallet handling, now inside WITRON. Around that anchor, a working library
 of frontier warehousing research, and an MCP system that turns a warehouse
