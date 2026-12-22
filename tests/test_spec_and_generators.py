@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generators.generate import GENERATORS, build_cadquery_step, grasshopper_datatree, parts  # noqa: E402
+from generators.generate import GENERATORS, build_cadquery_step, build_rhino_3dm, grasshopper_datatree, parts  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
 
@@ -70,6 +70,17 @@ class TestGenerators(unittest.TestCase):
         self.assertTrue(r["fired"], r)
         self.assertEqual(r["parts_written"], len(parts(SPEC)))
         self.assertEqual(r["solids_reread"], len(parts(SPEC)))
+
+    def test_rhino_3dm_fires_and_rereads(self):
+        try:
+            import rhino3dm  # noqa: F401
+        except ImportError:
+            self.skipTest("rhino3dm not installed in this python")
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            r = build_rhino_3dm(SPEC, f"{td}/robot.3dm")
+        self.assertEqual(r["objects_written"], len(parts(SPEC)))
+        self.assertEqual(r["objects_reread"], len(parts(SPEC)))
 
     def test_solver_suggestions_pass_gate(self):
         out = suggest_improvements(SPEC, "throughput")
