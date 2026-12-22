@@ -1,3 +1,4 @@
+import pathlib
 """Ingestion API, stdlib only. POST /events, GET /pareto, GET /health.
 Run: python3 scripts/telemetry_server.py [port] [db]"""
 import json, sys
@@ -5,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, ".")
 from warehouse_mcp.event_store import EventStore
 from warehouse_mcp.feedback import aggregate, ecn_draft
+from warehouse_mcp.health import alerts, fleet_health
 store = EventStore(sys.argv[2] if len(sys.argv) > 2 else "events.db")
 class H(BaseHTTPRequestHandler):
     def _send(self, obj, code=200):
@@ -22,6 +24,13 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health": return self._send({"ok":True,"events":store.count()})
         if self.path == "/pareto": return self._send(aggregate(store.all()))
+        if self.path == "/fleet": return self._send({"fleet": fleet_health(store.all())})
+        if self.path == "/alerts": return self._send({"alerts": alerts(store.all())})
+        if self.path in ("/", "/dashboard"):
+            body = pathlib.Path("dashboard.html").read_bytes()
+            self.send_response(200); self.send_header("Content-Type","text/html")
+            self.send_header("Content-Length",str(len(body))); self.end_headers()
+            return self.wfile.write(body)
         if self.path == "/ecn":
             body = ecn_draft(store.all(), "case-picker-30kg-v2").encode()
             self.send_response(200); self.send_header("Content-Type","text/markdown")

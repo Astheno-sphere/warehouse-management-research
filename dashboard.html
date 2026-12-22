@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solwr-centred Fleet Health — Warehouse Innovation</title>
+<style>
+body{margin:0;background:#18181b;color:#f5f0e6;font-family:Inter,system-ui,sans-serif}
+header{padding:28px 36px;border-bottom:3px solid #d3a23e}
+h1{font-family:Anton,Impact,sans-serif;font-size:44px;margin:0;letter-spacing:1px}
+.sub{color:#d3a23e;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;padding:24px 36px}
+.card{background:#222226;border:1px solid #3a3a40;border-radius:16px;padding:20px}
+.card h2{margin:0 0 14px;font-size:18px;letter-spacing:2px;color:#aaa59b}
+.big{font-size:52px;font-weight:900;color:#2da096}
+.bar{height:22px;background:#333;border-radius:6px;margin:6px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;background:#d3a23e}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #333}
+.crit{color:#e05a4e}.watch{color:#d3a23e}.ok{color:#5ac878}
+footer{padding:0 36px 28px;color:#aaa59b;font-size:14px}
+.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5ac878;margin-right:8px}
+</style></head><body>
+<header><h1>FLEET HEALTH</h1>
+<div class="sub"><span class="live"></span>Live telemetry · Solwr-centred warehouse research · synthetic fleet, labelled</div></header>
+<div class="grid">
+ <div class="card"><h2>EVENTS COLLECTED</h2><div class="big" id="count">–</div><div id="accepted"></div></div>
+ <div class="card"><h2>FAILURE PARETO, SEVERITY WEIGHTED</h2><div id="pareto"></div></div>
+ <div class="card"><h2>ALERTS, SENSE AND PREDICT</h2><div id="alerts"></div></div>
+ <div class="card"><h2>FLEET, WORST HEALTH FIRST</h2><div id="fleet"></div></div>
+</div>
+<footer>Lockheed IVHM pattern at warehouse scale: health score, RUL proxy, anomaly alerts.
+Rules engine, not ML. Grab patented, studied as problem. Human approves every ECN.</footer>
+<script>
+async function tick(){
+ const [h,p,f,a]=await Promise.all(["/health","/pareto","/fleet","/alerts"].map(u=>fetch(u).then(r=>r.json())));
+ document.getElementById("count").textContent=h.events;
+ document.getElementById("accepted").textContent=p.accepted+" accepted into FRACAS store";
+ document.getElementById("pareto").innerHTML=p.pareto.slice(0,6).map(x=>
+  `<div class="row"><span>${x.mode}</span><b>${x.events} ev · cum ${Math.round(x.cumulative_share*100)}%</b></div>
+   <div class="bar"><i style="width:${x.cumulative_share*100}%"></i></div>`).join("");
+ document.getElementById("alerts").innerHTML=a.alerts.length?a.alerts.slice(0,8).map(x=>
+  `<div class="row"><span class="${x.status=="CRITICAL"?"crit":"watch"}">${x.asset_id} ${x.status}</span><span>health ${x.health_score} · RUL ${x.rul_days_proxy}d</span></div>`).join("")
+  :'<div class="ok">All assets healthy</div>';
+ document.getElementById("fleet").innerHTML=f.fleet.slice(0,10).map(x=>
+  `<div class="row"><span>${x.asset_id}</span><span class="${x.status=="CRITICAL"?"crit":x.status=="WATCH"?"watch":"ok"}">${x.health_score} · ${x.top_mode}</span></div>`).join("");
+}
+tick(); setInterval(tick,2000);
+</script></body></html>
