@@ -11,19 +11,26 @@ function paintMode(){const m=$("mode");m.classList.toggle("live",apiLive);$("mod
 /* ---------- signal model ---------- */
 const SIGNALS=[
  {key:"clamp",label:"Clamp force",unit:"N",color:"#d3a23e",alias:["clamp","clamp_n","clamp_force","grip_force"],gaugeMin:900,gaugeMax:1500,direction:"low",watch:1050,crit:950,decimals:0,valueId:"gClamp"},
- {key:"temp",label:"Motor temp",unit:"°C",color:"#ef7469",alias:["temp","motor_temp","temperature","motor_temperature"],gaugeMin:20,gaugeMax:110,direction:"high",watch:72,crit:85,decimals:1,valueId:"gTemp"},
+ {key:"temp",label:"Motor temp",unit:"°C",color:"#6fa8ff",alias:["temp","motor_temp","temperature","motor_temperature"],gaugeMin:20,gaugeMax:110,direction:"high",watch:72,crit:85,decimals:1,valueId:"gTemp"},
  {key:"batt",label:"Battery",unit:"%",color:"#42b8aa",alias:["batt","battery","battery_pct","soc","battery_state"],gaugeMin:0,gaugeMax:100,direction:"low",watch:30,crit:15,decimals:0,valueId:"gBatt"},
- {key:"picks",label:"Picks / h",unit:"/h",color:"#9d8df1",alias:["picks","picks_h","picks_per_h","throughput"],gaugeMin:0,gaugeMax:400,direction:"low",watch:150,crit:100,decimals:0,valueId:"gPick"}
+ {key:"picks",label:"Throughput",unit:"picks/h",color:"#9d8df1",alias:["picks","picks_h","picks_per_h","throughput"],gaugeMin:0,gaugeMax:400,direction:"low",watch:150,crit:100,decimals:0,valueId:"gPick"}
 ];
 const byKey=Object.fromEntries(SIGNALS.map(s=>[s.key,s]));
 SIGNALS.forEach(s=>{s.visible=true;s.current=NaN;s.currentT=null;s.lastState=null;});
 const ALIAS={};SIGNALS.forEach(s=>{ALIAS[s.key]=s.key;s.alias.forEach(a=>ALIAS[a]=s.key);ALIAS[s.label.toLowerCase().replace(/\s+/g,"_")]=s.key;});
 const EMPTY="off";
 const RANK={ok:0,watch:1,crit:2,off:-1};
-function stateOf(sig,v){
+function stateOf(sig,v,prev){
  if(!Number.isFinite(v))return EMPTY;
- if(sig.direction==="low"){if(v<=sig.crit)return "crit";if(v<=sig.watch)return "watch";return "ok";}
- if(v>=sig.crit)return "crit";if(v>=sig.watch)return "watch";return "ok";
+ const band=(sig.gaugeMax-sig.gaugeMin)*0.02;
+ if(sig.direction==="low"){
+  if(v<=sig.crit)return "crit";
+  if(prev==="crit"||prev==="watch")return v>sig.watch+band?"ok":"watch";
+  return v<=sig.watch?"watch":"ok";
+ }
+ if(v>=sig.crit)return "crit";
+ if(prev==="crit"||prev==="watch")return v<sig.watch-band?"ok":"watch";
+ return v>=sig.watch?"watch":"ok";
 }
 function fmt(v,d){return Number.isFinite(v)?Number(v).toFixed(d==null?1:d):"–";}
 function limitText(s){return (s.direction==="low"?"min":"max")+" "+s.watch+" "+s.unit}
@@ -47,7 +54,7 @@ function pushSample(key,v,t){
  const arr=buffers.get(key);
  arr.push({t,v});if(arr.length>MAX_POINTS)arr.shift();
  s.current=v;s.currentT=t;
- const st=stateOf(s,v);
+ const st=stateOf(s,v,s.lastState);
  if(st!==s.lastState){
   if(s.lastState!==null&&s.lastState!==EMPTY){
    if(st==="ok")log(`${s.label} back to OK (${fmt(v,s.decimals)} ${s.unit})`,"ok");
@@ -118,7 +125,7 @@ function buildGauges(){
 }
 function updateGauges(){
  for(const s of SIGNALS){
-  const g=gaugeEls[s.key],v=s.current,st=stateOf(s,v);
+  const g=gaugeEls[s.key],v=s.current,st=s.lastState||stateOf(s,v);
   const frac=Number.isFinite(v)?(v-s.gaugeMin)/(s.gaugeMax-s.gaugeMin):0;
   if(frac<=0.001){g.fill.setAttribute("d","M14 58");}
   else{const p=arcPoint(frac);g.fill.setAttribute("d",`M14 58 A46 46 0 ${frac>0.999?1:0} 1 ${p.x.toFixed(2)} ${p.y.toFixed(2)}`);}
@@ -160,6 +167,7 @@ function drawChart(){
  const t1=viewEnd,t0=t1-viewSpan;
  ctx.clearRect(0,0,w,h);ctx.fillStyle=C.panel;ctx.fillRect(0,0,w,h);
  const vis=SIGNALS.filter(s=>s.visible);
+ // vertical time grid across all tracks
  ctx.font="10px ui-sans-serif,system-ui,sans-serif";ctx.lineWidth=1;
  for(let k=0;k<=4;k++){
   const tt=t0+viewSpan*k/4,x=PAD_L+plotW*k/4;
@@ -188,18 +196,22 @@ function drawChart(){
   }else{lo=s.gaugeMin;hi=s.gaugeMax;}
   const yOf=v=>bot-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*rowH;
   const xOf=t=>PAD_L+(t-t0)/viewSpan*plotW;
+  // track separator + labels
   ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,PAD_T+idx*trackH);ctx.lineTo(w,PAD_T+idx*trackH);ctx.stroke();
   ctx.fillStyle=s.color;ctx.textAlign="left";ctx.font="700 11px ui-sans-serif,system-ui,sans-serif";
   ctx.fillText(s.label+" · "+s.unit,PAD_L+2,PAD_T+idx*trackH+11);
   ctx.fillStyle=C.muted;ctx.textAlign="right";ctx.font="10px ui-sans-serif,system-ui,sans-serif";
   ctx.fillText(fmt(s.current,s.decimals)+" "+s.unit,w-PAD_R,PAD_T+idx*trackH+11);
+  // y axis ticks
   ctx.textAlign="right";ctx.fillStyle=C.muted;
   ctx.fillText(fmt(hi,s.decimals),PAD_L-8,top+8);
   ctx.fillText(fmt(lo,s.decimals),PAD_L-8,bot);
+  // limit line
   if(s.watch>=lo&&s.watch<=hi){
    const ly=yOf(s.watch);
    ctx.save();ctx.strokeStyle=C.watch;ctx.globalAlpha=.55;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(PAD_L,ly);ctx.lineTo(w-PAD_R,ly);ctx.stroke();ctx.restore();
   }
+  // series
   const pts=[];
   for(const p of inView){if(p.t>t1)break;pts.push({x:xOf(p.t),y:yOf(p.v),t:p.t,v:p.v});}
   if(pts.length>1){
@@ -210,11 +222,6 @@ function drawChart(){
    ctx.globalAlpha=.08;ctx.fillStyle=s.color;ctx.fill();ctx.globalAlpha=1;
   }
   if(pts.length){const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();}
-  for(const m of markers){
-   if(m.t<t0||m.t>t1)continue;
-   const mx=xOf(m.t);
-   ctx.save();ctx.strokeStyle=m.state==="crit"?C.crit:C.watch;ctx.globalAlpha=.5;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(mx,PAD_T+4);ctx.lineTo(mx,PAD_T+plotH);ctx.stroke();ctx.restore();
-  }
   if(hover){
    const ht=hover.time;let pick=null;
    if(ht>=t0&&ht<=t1){
@@ -230,6 +237,11 @@ function drawChart(){
    }
   }
  });
+ const shownMarkers=markers.filter(m=>m.t>=t0&&m.t<=t1).slice(-6);
+ for(const m of shownMarkers){
+  const mx=PAD_L+(m.t-t0)/viewSpan*plotW;
+  ctx.save();ctx.strokeStyle=m.state==="crit"?C.crit:C.watch;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx,PAD_T);ctx.lineTo(mx,PAD_T+7);ctx.stroke();ctx.restore();
+ }
  if(hover&&tips.length){
   const hx=PAD_L+(hover.time-t0)/viewSpan*plotW;
   ctx.strokeStyle="#c9ccd1";ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(hx,PAD_T);ctx.lineTo(hx,PAD_T+plotH);ctx.stroke();ctx.globalAlpha=1;
