@@ -5,7 +5,7 @@ import unittest
 
 from warehouse_mcp.digital_thread import (
     ContractError, PACKAGE_VERSION, SCHEMA_VERSION, TelemetryStore,
-    build_analysis_package, validate_telemetry,
+    build_analysis_package, digest, validate_telemetry,
 )
 
 
@@ -102,7 +102,10 @@ class DigitalThreadTests(unittest.TestCase):
         first = build_analysis_package(event(), {"name": "robot-v2"}, "ansys")
         second = build_analysis_package(event(), {"name": "robot-v2"}, "ansys")
         self.assertEqual(first["job_id"], second["job_id"])
-        self.assertEqual(first["package_digest"], second["package_digest"])
+        unsigned = {k: v for k, v in first.items() if k != "package_digest"}
+        self.assertEqual(first["package_digest"], digest(unsigned))
+        self.assertEqual(first["worker_contract"]["expected_artifacts"],
+                         ["analysis-input.json", "model.apdl", "input-validation.json"])
         self.assertIn("cannot authorize", first["authorization_note"])
 
 

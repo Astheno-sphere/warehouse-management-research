@@ -1,8 +1,8 @@
 """Traceable telemetry and CAD/CAE deployment contracts.
 
-This module does not call SolidWorks or Ansys. It prepares a content-addressed
-job for an isolated, licensed worker and verifies the worker receipt. AI may
-propose a job; deterministic validation and human approval control execution.
+This module does not call SolidWorks or Ansys. It validates telemetry and
+prepares a deterministic read-only or prepare-only job. Mutation, solve,
+approval and worker attestation stay outside the public MCP trust boundary.
 """
 from __future__ import annotations
 
@@ -224,7 +224,7 @@ def build_analysis_package(telemetry: Mapping[str, Any], spec: Mapping[str, Any]
     else:
         operation = "prepare_only"
         required_scope = "cae:prepare"
-        expected = ["mesh-quality.json", "convergence.json", "results.json"]
+        expected = ["analysis-input.json", "model.apdl", "input-validation.json"]
     core = {
         "package_version": PACKAGE_VERSION,
         "target": target,
@@ -250,11 +250,11 @@ def build_analysis_package(telemetry: Mapping[str, Any], spec: Mapping[str, Any]
     }
     package = dict(core)
     package["job_id"] = digest(core)
-    package["package_digest"] = package["job_id"]
     package["created_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     package["status"] = "generated-not-executed"
     package["authorization_note"] = (
         "This public MCP cannot authorize CAD mutation or solver execution. "
         "An identity-aware approval service must create a separate promoted package."
     )
+    package["package_digest"] = digest(package)
     return package
