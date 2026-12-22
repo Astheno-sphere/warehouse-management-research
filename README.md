@@ -1,5 +1,7 @@
 # Warehouse Innovation, centred on Solwr: Library, Frontier Robot MCP, Feedback Loop
 
+> Company studied: [Solwr Robotics](https://www.solwr-robotics.com/company/about-us), part of [WITRON Group](https://witron.de/en/solwr). Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.
+
 ![Fleet telemetry console](docs/assets/telemetry-console.svg)
 
 ![Feedback to production architecture](docs/assets/architecture.svg)
