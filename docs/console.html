@@ -24,6 +24,17 @@ textarea{width:100%;background:#0b0e11;color:#c9d1d9;border:1px solid #1e2630}
 <button onclick="inject('motor_overheat')">Inject motor overheat</button>
 <button onclick="inject('vacuum_loss')">Inject vacuum loss</button>
 <button onclick="repair()">Repair + restart</button></p>
+<h2>SCENARIO ENGINE, GRAB AND SORT IN PRODUCTION</h2>
+<p>
+<button onclick="scenario('peak_surge')">Peak surge, grocery promo</button>
+<button onclick="scenario('frozen_condensation')">Frozen condensation</button>
+<button onclick="scenario('case_crush')">Case crush, weak carton</button>
+<button onclick="scenario('pallet_reject')">Sort pallet quality reject</button>
+<button onclick="scenario('scanner_occlusion')">Scanner occlusion</button>
+<button onclick="scenario('battery_swap')">Battery swap window</button>
+<button onclick="scenario('mixed_pallet')">Mixed pallet stream</button>
+<button onclick="scenario('fresh_chain_break')">Fresh chain temperature drift</button>
+</p><div id="scenarioOut"></div>
 <h2>EVENT BUS</h2><div id="bus"></div></section>
 <section class="panel"><h2>2 PREDICT IN OPERATIONS</h2>
 <p id="haltState" class="ok">Fleet running, 20 units</p>
@@ -64,5 +75,17 @@ $("s007").textContent="WATCH";$("h007").textContent="68";log("REPAIR","CP-007 re
 function highlight(id,mode){document.querySelectorAll("input").forEach(e=>e.classList.remove("hl"));
 $(id).classList.add("hl");$(id).focus();log("PARETO_CLICK",mode+" -> lever "+id);}
 function saveNote(){log("ENGINEER_NOTE",$("note").value.slice(0,70)||"empty");$("note").value="";}
+const SCEN={
+peak_surge:"<b>Peak surge:</b> promo volume 2x, Grab picks/h is TOC bottleneck. <b>Theory:</b> takt, TOC, OEE. <b>Action:</b> second Grab, lift speed lever, pre-stage pallets. <b>Long-term:</b> fleet sizing model, Sort Double 600/h.",
+frozen_condensation:"<b>Frozen condensation:</b> optics fog, gripper icing. <b>Theory:</b> reliability, poka-yoke. <b>Action:</b> heated scanner window, derate. <b>Long-term:</b> frozen variant sealing, IP rating, defrost cycle in assembly.",
+case_crush:"<b>Case crush:</b> weak carton collapses under clamp. <b>Theory:</b> tribology, FMEA, DFM. <b>Action:</b> clamp force down, fork plate primary. <b>Long-term:</b> pressure-sensing pads, case-strength library.",
+pallet_reject:"<b>Sort reject:</b> broken board, 360 vision grades quality. <b>Theory:</b> SPC, quality gates. <b>Action:</b> reject lane, supplier feedback. <b>Long-term:</b> pallet pool standards, reject-rate contract metric.",
+scanner_occlusion:"<b>Scanner occlusion:</b> shrink wrap glare, false stops. <b>Theory:</b> poka-yoke, ISO 3691-4. <b>Action:</b> speed near people down, clean optics. <b>Long-term:</b> dual scanner geometry, occlusion detection.",
+battery_swap:"<b>Battery swap:</b> runtime vs shift length. <b>Theory:</b> OEE, SMED. <b>Action:</b> swap in takt gap. <b>Long-term:</b> opportunity charging, drawer standardisation.",
+mixed_pallet:"<b>Mixed pallet stream:</b> EUR, CHEP, disposable mixed. <b>Theory:</b> axiomatic design, classification. <b>Action:</b> Sort type lanes. <b>Long-term:</b> vision model retrain loop, type library.",
+fresh_chain_break:"<b>Fresh chain drift:</b> chilled zone temperature rises. <b>Theory:</b> SPC, reliability. <b>Action:</b> Grab reroutes, alarm. <b>Long-term:</b> thermal telemetry in envelope, zone interlock."};
+function scenario(name){$("scenarioOut").innerHTML=SCEN[name];
+$("haltState").innerHTML="<span class='halt'>SCENARIO ACTIVE: "+name+" on CP-007</span>";
+log("SCENARIO",name);}
 log("CONSOLE","shared state live, design and operations one system");
 </script></body></html>
