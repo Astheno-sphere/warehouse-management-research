@@ -31,30 +31,51 @@ select:focus-visible,button:focus-visible,input[type=range]:focus-visible,a:focu
 a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);background:linear-gradient(90deg,#24231f,var(--panel) 360px)}.intro p{color:#c7c3bb;margin:6px 0}
 #fleet .row{animation:row-in .18s ease-out both}
 @keyframes row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.conc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.conc-tile{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.conc-tile h3{margin:0 0 4px;font-size:12px;letter-spacing:.09em;color:#d8d3c8}
+.conc-tile p{margin:2px 0;font-size:12px;line-height:1.5}
+.conc-kpis{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.conc-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:86px}
+.conc-kpi b{display:block;font-size:17px;color:var(--teal);font-variant-numeric:tabular-nums}
+.conc-kpi i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#concScenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:8px 0}
+#concScenarios button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;padding:8px 10px;text-align:left;font-size:12px;border-radius:9px;background:var(--panel-2);color:var(--text);font-weight:700}
+#concScenarios button span{font:10px/1.2 ui-monospace,monospace;color:var(--muted);font-weight:400}
+#concScenarios button:hover{border-color:var(--gold);background:#24231f}
+#concOrder{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px}
+#concOrder h3{margin:0 0 6px;font-size:15px}
+#concOrder p{margin:3px 0;line-height:1.5}
+#concPareto{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.conc-tag{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer}
+.conc-tag:hover{border-color:var(--gold)}
 @media(max-width:560px){header{padding:22px 16px}.grid{padding:16px;grid-template-columns:1fr}.card{padding:16px}h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style></head><body>
 <header><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
 <div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">Browser design-study demo · labelled synthetic failures · simplified formulas ·
-<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div><section style="padding:16px 36px;font-family:monospace;border-bottom:1px solid #1e2630">
-<h2>CONCORDANCE, WHOLE SYSTEM ON THIS PAGE</h2><p><a href="telemetry.html" style="font-size:18px">OPEN TELEMETRY CONSOLE</a> · <a href="console.html">Console</a> · <a href="god.html">God view</a></p><h2>TELEMETRY, LIVE HERE</h2>
-<p><b>Design</b> sliders + gate below · <b>Operations</b> <span id="concHalt">CP-007 WATCH</span> ·
-<b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor ·
-<b>Test</b> 14-check gate · <b>Thread</b> envelope, digest, FRACAS, ECN</p>
-<p><button onclick="concScen('peak_surge')">Peak surge</button>
-<button onclick="concScen('frozen')">Frozen</button>
-<button onclick="concScen('case_crush')">Case crush</button>
-<button onclick="concScen('pallet_reject')">Pallet reject</button>
-<a href="telemetry.html">Telemetry</a> · <a href="console.html">Console</a> · <a href="god.html">God view</a></p>
-<div id="concOut">Scenario state appears here and in telemetry, same bus.</div><table style="width:100%"><tr><td>Fleet 20</td><td>Running 18</td><td>Halted 1</td><td>Picks/h 241</td><td>Sort/h 312</td><td>OEE 81%</td></tr>
-<tr><td>CP-007 health 62 WATCH vacuum_loss</td><td colspan="5">Pareto case_drop cum 30%, scanner 50%, vacuum 65%</td></tr></table></section>
-<script>
-function concScen(n){document.getElementById("concHalt").textContent="HALT CP-007 "+n;
-document.getElementById("concOut").textContent=n+": engineer order issued, theory cited, repair and long-term assembly fix in telemetry workbench.";
-const bus=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
-bus.push({ts:new Date().toISOString().slice(11,19),type:"SCENARIO",mode:n,unit:"CP-007"});
-localStorage.setItem("warehouse_bus",JSON.stringify(bus));}
-</script></header>
+<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div><section class="conc" style="padding:16px 36px;border-bottom:1px solid #1e2630" aria-label="Concordance">
+<h2>CONCORDANCE · ONE STATE, WHOLE SYSTEM</h2>
+<p style="font-family:monospace"><a href="telemetry.html" style="font-size:18px">OPEN TELEMETRY CONSOLE</a> · <a href="console.html">Merged console</a> · <a href="telemetry.html">Telemetry</a> · <a href="god.html">God view</a> · <a href="./#bench">Test bench below</a></p>
+<p style="font-family:monospace"><b>Design</b> bench sliders and gate below · <b>Operations</b> telemetry <span id="concHalt" class="pass">Fleet running · no halt</span> · <b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor · <b>Test</b> 14-check gate · <b>Thread</b> envelope, sha256 digest, FRACAS, ECN</p>
+<div class="conc-grid">
+  <div class="conc-tile"><h3>OPERATIONS · SHARED HALT</h3><p id="concHaltTile"></p><p class="small">Shared bus keys: <code>warehouse_halt</code>, <code>warehouse_gate</code>, <code>warehouse_fracas</code>, <code>warehouse_bus</code>.</p></div>
+  <div class="conc-tile"><h3>TEST BENCH · GATE</h3><p id="concGate">Gate not run yet</p><p class="small">Change a bench slider to re-verify. The console writes the same key.</p></div>
+  <div class="conc-tile"><h3>DIGITAL THREAD · FRACAS AND ECN</h3><p id="concNotes"></p><p class="small">Browser demo store only, not a production FRACAS.</p></div>
+  <div class="conc-tile"><h3>EVENT BUS</h3><p id="concBus">Bus empty</p></div>
+</div>
+<div id="concKpis" class="conc-kpis"></div>
+<h3 style="font-size:13px;letter-spacing:.09em">PRODUCTION SCENARIOS · GRAB AND SORT · ONE CLICK HALTS THE SHARED STATE</h3>
+<div id="concScenarios"></div>
+<p style="font-family:monospace"><button type="button" id="concRecover" disabled>Recover · release halt</button> <span class="small">Release in the console or telemetry also needs gate PASS and a saved FRACAS note.</span></p>
+<div id="concOrder" aria-live="polite">No active scenario.</div>
+<div id="concPareto"></div>
+<p style="font-family:monospace">Fleet health line: CP-007 WATCH 62 vacuum_loss · Pareto case_drop cum 30%, scanner 50%, vacuum 65% · <a href="console.html">workbench</a> · <a href="telemetry.html">gauges, tracks, orders</a></p>
+</section>
+<script src="console-data.js"></script>
+<script src="console-scenarios.js"></script>
+<script src="console-scenarios2.js"></script>
+<script src="concordance.js"></script></header>
 <div class="grid">
 <div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
@@ -102,7 +123,7 @@ scanner_false_stop:["sensing","speed near people","ISO 3691-4"],throughput_miss:
 lift_stall:["mast","lift speed, guide friction","reliability, OEE"],wheel_slip:["drive","mass, speed, traction","tribology, lean"],
 battery_short:["base","battery capacity, mission energy","reliability, OEE"],tip_near_miss:["base","reach, mass, payload","stability, axiomatic design"]};
 let events={};
-function calc(){
+function calc(saveGate){
  const p=+$("payload").value,c=+$("clamp").value,f=+$("fric").value,l=+$("lift").value,m=+$("mass").value,d=+$("mast").value;
  const reach=+$("reach").value,vacuum=+$("vacuum").value,cup=+$("cup").value,battery=+$("battery").value,speed=+$("speed").value;
  $("v_payload").textContent=p;$("v_clamp").textContent=c;$("v_fric").textContent=f.toFixed(2);
@@ -118,6 +139,7 @@ function calc(){
  ["Mast stress MPa",stress.toFixed(1),stress<120],["Runtime h est",runtime.toFixed(1),runtime>=6],
  ["Throughput /h est",picks,picks>=150]];
  const pass=rows.every(r=>r[2]);
+ if(saveGate){try{localStorage.setItem("warehouse_gate",JSON.stringify({pass:pass,sf:+clampSF.toFixed(2),ts:new Date().toISOString(),source:"bench",payload:p,clamp:c,friction:f,lift:l}))}catch(e){}if(typeof concRender==="function")concRender();}
  $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
   rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="${r[2]?"pass":"fail"}">${r[1]}</b></div>`).join("");
  $("advice").innerHTML=pass?"Gate green. Inject failures on the left and watch the Pareto tell you which lever owns the week."
@@ -131,7 +153,7 @@ function inject(){
  $("advice").innerHTML=`<b>${mode}</b> → subsystem ${m[0]}. Investigate ${m[1]}. Theory: ${m[2]}.
  ECN draft would carry this evidence to a human engineer. AI proposes, gate disposes.`;
 }
-document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));calc();
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>calc(true)));calc();
 </script><section style="padding:18px 36px"><img src="assets/architecture.svg" style="width:100%" alt="Architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer><section style="padding:18px 36px;font-family:monospace">
 <h2>SYSTEM HALT SIMULATION, BENCH TO TELEMETRY</h2>
 <p>Inject a failure here, it halts a unit on the telemetry console with engineer diagnosis.</p>
