@@ -70,3 +70,29 @@ research around it.
    frontier MCP future-proofing, honest Onshape/PLC learning stance.
 7. Never break: gate before geometry, licence per asset, human
    approval on ECN and anything public under Arshad's name.
+
+## Update 22 Dec evening: collection, LLM bridge, live page
+- Live test bench public: https://astheno-sphere.github.io/warehouse-management-research/
+  docs/index.html, Pages main /docs, HTTPS. Sliders tune payload,
+  clamp, friction, lift, mass, mast depth; gate live; inject 20
+  failure modes incl pneumatics, hydraulics, motors, overweight,
+  stress, strain, fatigue.
+- Collection layer fired: SQLite event store, ingestion API with
+  env-token auth (401 verified) and critical-alert webhook, fleet
+  simulator streamed 237 synthetic events, IVHM health/RUL/alerts,
+  dashboard.html polling live.
+- LLM bridge warehouse_mcp/llm_bridge.py: evidence brief, manuals
+  per subsystem, MCP tool plan, trust boundary. Any frontier LLM
+  proposes; solvers and gate verify; SolidWorks/Ansys seats check
+  physics; human approves ECN.
+- Buffy: PR #4 Rhino regression merged 415533e by nudger review.
+  Nudger checks every 2 minutes, nudges max every 30 minutes,
+  queue AGENT_TASKS.md B1 Grasshopper comparison next.
+- Main at 599cbdb at this update. Tests green.
+
+## GPT start sequence, first hour
+1. Clone, run tests: python3 -m unittest discover -s tests
+2. Read README, this file, AGENT_TASKS.md, Issue #1. Claim on issue.
+3. Run telemetry server + simulator, open dashboard, inject failures.
+4. Pick top queue item not claimed by Buffy. Small PR, tests, proof.
+5. Report on Issue #1 with fired vs generated honesty.

@@ -1,0 +1,6 @@
+# Start here
+1. GPT_HANDOFF.md — requirements, done state, next steps
+2. README.md — Solwr-centred story and honest status
+3. AGENT_TASKS.md — Buffy queue, claim on Issue #1
+4. Live test bench: https://astheno-sphere.github.io/warehouse-management-research/
+5. Run: python3 -m unittest discover -s tests
