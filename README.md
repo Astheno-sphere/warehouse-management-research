@@ -1,4 +1,18 @@
-# Warehouse Innovation, centred on Solwr: Library, Frontier Robot MCP, Feedback Loop
+# Warehouse Innovation System
+
+A broad warehouse research and building system: frontier library,
+robot MCP, CAD/CAE adapters, design loop, and a feedback-to-production
+digital thread. **Solwr Robotics is the anchor case inside it**, Grab
+and Sort studied in depth, not the boundary of the system.
+
+## Click and play, two interconnected dashboards
+- **[1 · Test bench](https://astheno-sphere.github.io/warehouse-management-research/)** tune the robot, gate live, inject failures
+- **[2 · Telemetry console](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)** fleet health, Pareto, alarms, gauges, export
+
+Each dashboard links the other and this repo. Start on either.
+
+![System map](docs/assets/system-map.svg)
+
 
 > <img src="docs/assets/solwr-logo.svg" width="42" alt="Solwr logo"> Company studied: [Solwr Robotics](https://www.solwr-robotics.com/company/about-us), part of [WITRON Group](https://witron.de/en/solwr). Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.
 
