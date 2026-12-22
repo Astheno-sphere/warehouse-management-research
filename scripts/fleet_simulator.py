@@ -1,6 +1,6 @@
 """Stream synthetic telemetry into the ingestion API.
 Labelled synthetic. Usage: fleet_simulator.py [url] [robots] [days]"""
-import json, random, sys, urllib.request
+import json, os, random, sys, urllib.request
 url = sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8765/events"
 robots = int(sys.argv[2]) if len(sys.argv)>2 else 20
 days = int(sys.argv[3]) if len(sys.argv)>3 else 30
@@ -19,7 +19,9 @@ for day in range(days):
                 batch.append({"failure_mode":mode,"severity":SEV[mode],
                   "asset_id":f"CP-{robot:03d}","spec_version":"case-picker-30kg-v2",
                   "day":day,"synthetic":True})
-    req=urllib.request.Request(url,data=json.dumps(batch).encode(),
-        headers={"Content-Type":"application/json"})
+    headers={"Content-Type":"application/json"}
+    token=os.environ.get("TELEMETRY_TOKEN")
+    if token: headers["X-Telemetry-Token"]=token
+    req=urllib.request.Request(url,data=json.dumps(batch).encode(),headers=headers)
     with urllib.request.urlopen(req) as r: sent+=json.load(r)["stored"]
 print(f"streamed {sent} synthetic events, {robots} robots x {days} days -> {url}")

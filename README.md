@@ -9,7 +9,7 @@ of frontier warehousing research, and an MCP system that turns a warehouse
 problem into a parametric robot spec, generates build scripts for Rhino,
 Grasshopper (data trees), Blender, Onshape, SolidWorks and Ansys, improves
 the design inside an engineering gate, and learns from field failure
-feedback the way Dassault and Lockheed Martin run their digital threads.
+feedback through an aerospace-shaped digital thread with explicit trust boundaries.
 Grab is patented: studied as a problem, never copied as geometry.
 
 Built by Arshad Abbasia — mechanical engineer, MSc Sustainable Energy
@@ -23,6 +23,19 @@ both sides, and automate the loop between them, designs better products.
 - **Telemetry / fleet health:** https://astheno-sphere.github.io/warehouse-management-research/telemetry.html
 - Local live API mode: `python3 scripts/telemetry_server.py 8765 events.db`
   then `python3 scripts/fleet_simulator.py` and open the dashboard.
+
+
+## Team walkthrough tomorrow
+
+Start with the [interactive test bench](https://astheno-sphere.github.io/warehouse-management-research/),
+then open the [fleet reliability view](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html).
+The [team demo guide](docs/team-demo.md) gives the eight-minute story, exact
+run commands, what the team can do now, and the integration matrix for
+licences, machines, environment values and future provider credentials.
+
+The shortest honest description: the open-source gate, failure simulator,
+telemetry contract, evidence store and CAD generators work here; commercial
+CAD/CAE execution and production telemetry need the named external systems.
 
 ## Live test bench
 

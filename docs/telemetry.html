@@ -1,63 +1,106 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Solwr-centred Fleet Health — Warehouse Innovation</title>
+<meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data and a local live API mode.">
+<title>Fleet reliability | Warehouse engineering system</title>
 <style>
-body{margin:0;background:#18181b;color:#f5f0e6;font-family:Inter,system-ui,sans-serif}
-header{padding:28px 36px;border-bottom:3px solid #d3a23e}
-h1{font-family:Anton,Impact,sans-serif;font-size:44px;margin:0;letter-spacing:1px}
-.sub{color:#d3a23e;margin-top:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;padding:24px 36px}
-.card{background:#222226;border:1px solid #3a3a40;border-radius:16px;padding:20px}
-.card h2{margin:0 0 14px;font-size:18px;letter-spacing:2px;color:#aaa59b}
-.big{font-size:52px;font-weight:900;color:#2da096}
-.bar{height:22px;background:#333;border-radius:6px;margin:6px 0 12px;overflow:hidden}
-.bar i{display:block;height:100%;background:#d3a23e}
-.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #333}
-.crit{color:#e05a4e}.watch{color:#d3a23e}.ok{color:#5ac878}
-footer{padding:0 36px 28px;color:#aaa59b;font-size:14px}
-.live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#5ac878;margin-right:8px}
-</style></head><body>
-<header><h1>FLEET HEALTH</h1>
-<div class="sub"><span class="live"></span>Live telemetry · Solwr-centred warehouse research · synthetic fleet, labelled</div><div style="padding:0 36px"><a href="./" style="color:#d3a23e">Test bench</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research" style="color:#d3a23e">Repo</a></div></header>
-<div style="padding:18px 36px 0">
-<div class="card"><h2>DIGITAL THREAD, TRACEABLE TELEMETRY TO CAD/CAE</h2>
-<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:14px">
-<span>Collector ROS2/MQTT/OPC UA</span><b>→</b><span>Validated envelope</span><b>→</b>
-<span>SHA-256 evidence digest</span><b>→</b><span>FRACAS case</span><b>→</b>
-<span>LLM brief + theory</span><b>→</b><span>MCP prepare-only</span><b>→</b>
-<span>Licensed SolidWorks/Ansys worker</span><b>→</b><span>Checksum receipt</span><b>→</b>
-<span class="ok">fired-with-verified-receipt</span></div>
-<div style="margin-top:12px;color:#aaa59b">FRACAS: detected → triaged → contained → investigated → corrective_action → verification → closed.
-Closure needs verification evidence + independent approval. Public MCP cannot self-authorize write or solve.</div>
-<div id="digest" style="margin-top:10px;font-family:monospace;font-size:13px;color:#2da096"></div></div></div>
+:root{--bg:#111214;--panel:#1b1d20;--line:#34383e;--text:#f5f2eb;--muted:#a8adb5;--gold:#d3a23e;--teal:#42b8aa;--green:#67ce88;--red:#ef7469;--amber:#e3b751}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+a{color:var(--gold)}header,main,footer{width:min(1180px,calc(100% - 40px));margin:auto}header{padding:34px 0 24px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.hero h1{font-size:clamp(32px,6vw,64px);line-height:.98;margin:8px 0 14px;letter-spacing:-.04em}.hero p{max-width:720px;color:var(--muted);margin:0}.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.nav a{text-decoration:none}
+.mode{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:9px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}.mode.live .dot{background:var(--green)}
+main{padding:24px 0 50px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.span3{grid-column:span 3}
+h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}h3{font-size:18px;margin:0 0 8px}.big{font-size:clamp(32px,5vw,54px);font-weight:900;color:var(--teal);line-height:1}.small{font-size:13px;color:var(--muted)}.value{font-variant-numeric:tabular-nums}
+.explain{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}.explain p{margin:0;color:var(--muted)}.status-list{display:grid;gap:9px}.status-list div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}.tag{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}.tag.plan{color:var(--amber)}.tag.off{color:var(--muted)}
+.thread{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.node{border:1px solid var(--line);border-radius:12px;padding:13px;position:relative}.node:not(:last-child):after{content:"→";position:absolute;right:-9px;top:50%;color:var(--gold);z-index:2}.node b{display:block;font-size:12px}.node span{font-size:11px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.bar{height:8px;background:#2b2e33;border-radius:9px;margin:4px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}.crit{color:var(--red)}.watch{color:var(--amber)}.ok{color:var(--green)}
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.signal{border:1px solid var(--line);border-radius:10px;padding:12px}.signal b{display:block;font-size:13px}.signal span{font-size:12px;color:var(--muted)}
+.needs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.need{border:1px solid var(--line);border-radius:12px;padding:14px}.need strong{display:block;margin-bottom:5px}.need p{font-size:12px;color:var(--muted);margin:0}.digest{font:12px/1.5 ui-monospace,SFMono-Regular,monospace;color:var(--teal);overflow-wrap:anywhere;margin-top:12px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:13px}
+@media(max-width:900px){.span8,.span6,.span4,.span3{grid-column:span 12}.thread{grid-template-columns:repeat(2,1fr)}.node:nth-child(2n):after{display:none}.signals{grid-template-columns:repeat(2,1fr)}.needs{grid-template-columns:repeat(2,1fr)}.explain{grid-template-columns:1fr}}
+@media(max-width:560px){header,main,footer{width:min(100% - 24px,1180px)}.hero{align-items:flex-start;flex-direction:column}.thread,.signals,.needs{grid-template-columns:1fr}.node:after{display:none}.card{padding:16px}.row{align-items:flex-start;flex-direction:column;gap:2px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Warehouse engineering system</div>
+  <div class="hero">
+    <div><h1>Fleet reliability sandbox</h1><p>This page explains the feedback loop from warehouse evidence to a controlled engineering decision. Static GitHub Pages shows a labelled synthetic snapshot. Serve it through the local telemetry API to poll stored events.</p></div>
+    <div id="mode" class="mode"><span class="dot"></span><span id="modeText">Browser demo data</span></div>
+  </div>
+  <nav class="nav"><a href="./">Test bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a><a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a></nav>
+</header>
+<main>
 <div class="grid">
- <div class="card"><h2>EVENTS COLLECTED</h2><div class="big" id="count">–</div><div id="accepted"></div></div>
- <div class="card"><h2>FAILURE PARETO, SEVERITY WEIGHTED</h2><div id="pareto"></div></div>
- <div class="card"><h2>ALERTS, SENSE AND PREDICT</h2><div id="alerts"></div></div>
- <div class="card"><h2>FLEET, WORST HEALTH FIRST</h2><div id="fleet"></div></div>
+  <section class="card span12 explain">
+    <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
+    <div class="status-list">
+      <div><span>Browser sliders and failure injection</span><span class="tag">Available</span></div>
+      <div><span>Strict telemetry contract and SQLite chain</span><span class="tag">Tested</span></div>
+      <div><span>ROS 2 / MQTT / OPC UA collectors</span><span class="tag plan">Next adapter</span></div>
+      <div><span>SolidWorks mutation / Ansys solve</span><span class="tag off">Not connected</span></div>
+    </div>
+  </section>
+
+  <section class="card span12"><h2>Digital thread and trust boundary</h2><div class="thread">
+    <div class="node"><b>1. Observe</b><span>Simulator or future edge collector</span></div>
+    <div class="node"><b>2. Validate</b><span>Identity, time, unit, quality, sequence</span></div>
+    <div class="node"><b>3. Preserve</b><span>Idempotency, payload re-hash, chain head</span></div>
+    <div class="node"><b>4. Diagnose</b><span>Pareto, subsystem, lever, theory</span></div>
+    <div class="node"><b>5. Prepare</b><span>MCP inspect-only or prepare-only package</span></div>
+    <div class="node"><b>6. Approve</b><span>Future authenticated worker and human release</span></div>
+  </div><div id="digest" class="digest">Preparing a browser-only digest demonstration…</div></section>
+
+  <section class="card span3"><h2>Events stored</h2><div id="count" class="big value">237</div><div id="accepted" class="small">Labelled synthetic fallback snapshot</div></section>
+  <section class="card span3"><h2>Assets represented</h2><div id="assets" class="big value">20</div><div class="small">Case-picker study IDs, not production robots</div></section>
+  <section class="card span3"><h2>Telemetry parameters</h2><div class="big value">12</div><div class="small">Signals ready to map into the strict envelope</div></section>
+  <section class="card span3"><h2>Licensed workers</h2><div class="big value">0</div><div class="small">SolidWorks/Ansys execution intentionally not connected</div></section>
+
+  <section class="card span4"><h2>Failure Pareto, severity weighted</h2><div id="pareto"></div></section>
+  <section class="card span4"><h2>Health alerts</h2><div id="alerts"></div></section>
+  <section class="card span4"><h2>Fleet, worst health first</h2><div id="fleet"></div></section>
+
+  <section class="card span12"><h2>Signals the next collector should map</h2><div class="signals">
+    <div class="signal"><b>Clamp force</b><span>N · grip margin and crush risk</span></div><div class="signal"><b>Vacuum pressure</b><span>kPa · seal and cup performance</span></div><div class="signal"><b>Payload mass</b><span>kg · overload and stability context</span></div>
+    <div class="signal"><b>Lift current</b><span>A · stall and friction precursor</span></div><div class="signal"><b>Motor temperature</b><span>°C · thermal derating and wear</span></div><div class="signal"><b>Battery state</b><span>% · mission energy and downtime</span></div>
+    <div class="signal"><b>Cycle time</b><span>s · takt and throughput loss</span></div><div class="signal"><b>Vibration RMS</b><span>mm/s · bearing and imbalance cue</span></div><div class="signal"><b>Wheel slip</b><span>% · floor and traction condition</span></div>
+    <div class="signal"><b>Mast strain</b><span>µε · stiffness and fatigue evidence</span></div><div class="signal"><b>Scanner stops</b><span>events/h · safety nuisance rate</span></div><div class="signal"><b>Configuration</b><span>firmware + design revision + mission</span></div>
+  </div></section>
+
+  <section class="card span12"><h2>What must be plugged in</h2><div class="needs">
+    <div class="need"><strong>No secrets</strong><p>Browser demo, CadQuery, rhino3dm, Blender and local MCP logic.</p></div>
+    <div class="need"><strong>Environment values</strong><p><code>TELEMETRY_TOKEN</code> and optional <code>ALERT_WEBHOOK_URL</code>.</p></div>
+    <div class="need"><strong>Account worker</strong><p>Onshape OAuth/API credentials in a future isolated REST worker, never committed.</p></div>
+    <div class="need"><strong>Licensed machines</strong><p>Windows + SolidWorks and an Ansys seat, behind authenticated approval.</p></div>
+  </div><p class="small">Exact run commands and the complete integration matrix are in the <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team demo guide</a>.</p></section>
 </div>
-<footer>Lockheed IVHM pattern at warehouse scale: health score, RUL proxy, anomaly alerts.
-Rules engine, not ML. Grab patented, studied as problem. Human approves every ECN.</footer>
+</main>
+<footer>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</footer>
 <script>
-async function tick(){
- const [h,p,f,a]=await Promise.all(["/health","/pareto","/fleet","/alerts"].map(u=>fetch(u).then(r=>r.json())));
- document.getElementById("count").textContent=h.events;
- document.getElementById("accepted").textContent=p.accepted+" accepted into FRACAS store";
- document.getElementById("pareto").innerHTML=p.pareto.slice(0,6).map(x=>
-  `<div class="row"><span>${x.mode}</span><b>${x.events} ev · cum ${Math.round(x.cumulative_share*100)}%</b></div>
-   <div class="bar"><i style="width:${x.cumulative_share*100}%"></i></div>`).join("");
- document.getElementById("alerts").innerHTML=a.alerts.length?a.alerts.slice(0,8).map(x=>
-  `<div class="row"><span class="${x.status=="CRITICAL"?"crit":"watch"}">${x.asset_id} ${x.status}</span><span>health ${x.health_score} · RUL ${x.rul_days_proxy}d</span></div>`).join("")
-  :'<div class="ok">All assets healthy</div>';
- document.getElementById("fleet").innerHTML=f.fleet.slice(0,10).map(x=>
-  `<div class="row"><span>${x.asset_id}</span><span class="${x.status=="CRITICAL"?"crit":x.status=="WATCH"?"watch":"ok"}">${x.health_score} · ${x.top_mode}</span></div>`).join("");
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fallback={events:237,assets:20,pareto:[
+ {mode:"case_drop",events:43,cumulative_share:.30},{mode:"scanner_false_stop",events:74,cumulative_share:.50},{mode:"vacuum_loss",events:35,cumulative_share:.65},{mode:"throughput_miss",events:33,cumulative_share:.78}],
+ alerts:[{asset_id:"CP-007",status:"CRITICAL",health_score:62,rul_days_proxy:18,top_mode:"vacuum_loss"},{asset_id:"CP-014",status:"WATCH",health_score:66,rul_days_proxy:24,top_mode:"throughput_miss"}],
+ fleet:[{asset_id:"CP-007",health_score:62,status:"CRITICAL",top_mode:"vacuum_loss"},{asset_id:"CP-014",health_score:66,status:"WATCH",top_mode:"throughput_miss"},{asset_id:"CP-003",health_score:83,status:"OK",top_mode:"case_drop"}]};
+function render(data,live){
+ document.getElementById("mode").classList.toggle("live",live);document.getElementById("modeText").textContent=live?"Local API connected":"Browser demo data";
+ document.getElementById("count").textContent=data.events;document.getElementById("assets").textContent=data.assets;
+ document.getElementById("accepted").textContent=live?"Polling the local SQLite event API every 2 seconds":"Labelled synthetic fallback snapshot";
+ document.getElementById("pareto").innerHTML=data.pareto.slice(0,6).map(x=>`<div class="row"><span>${esc(x.mode)}</span><b>${Number(x.events)||0} events · cum ${Math.round((Number(x.cumulative_share)||0)*100)}%</b></div><div class="bar"><i style="width:${Math.min(100,Math.max(0,(Number(x.cumulative_share)||0)*100))}%"></i></div>`).join("");
+ document.getElementById("alerts").innerHTML=data.alerts.length?data.alerts.slice(0,8).map(x=>`<div class="row"><span class="${x.status==="CRITICAL"?"crit":"watch"}">${esc(x.asset_id)} · ${esc(x.status)}</span><span>health ${Number(x.health_score)||0} · ${esc(x.top_mode||"")}</span></div>`).join(""):"<div class='ok'>No current alerts</div>";
+ document.getElementById("fleet").innerHTML=data.fleet.slice(0,10).map(x=>`<div class="row"><span>${esc(x.asset_id)}</span><span class="${x.status==="CRITICAL"?"crit":x.status==="WATCH"?"watch":"ok"}">${Number(x.health_score)||0} · ${esc(x.top_mode||"")}</span></div>`).join("");
 }
-tick().catch(()=>{document.getElementById("count").textContent="237";
-document.getElementById("accepted").textContent="simulated fleet, run telemetry_server.py for live API";
-document.getElementById("pareto").innerHTML=[["case_drop",43,30],["scanner_false_stop",74,50],["vacuum_loss",35,65],["throughput_miss",33,78]].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]} ev cum ${x[2]}%</b></div><div class="bar"><i style="width:${x[2]}%"></i></div>`).join("");
-document.getElementById("alerts").innerHTML=[["CP-007","CRITICAL",62,"vacuum_loss"],["CP-014","WATCH",66,"throughput_miss"]].map(x=>`<div class="row"><span>${x[0]} ${x[1]}</span><span>health ${x[2]} ${x[3]}</span></div>`).join("");
-document.getElementById("fleet").innerHTML="20 robots, worst health first in live mode";});
-setInterval(()=>tick().catch(()=>{}),2000);
-crypto.subtle.digest("SHA-256",new TextEncoder().encode("case_drop|CP-007|"+new Date().toISOString().slice(0,10)))
-.then(b=>{document.getElementById("digest").textContent="evidence digest demo sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32)+"…";});
-</script></body></html>
+async function tick(){
+ try{
+  const responses=await Promise.all(["/health","/pareto","/fleet","/alerts"].map(u=>fetch(u,{cache:"no-store"})));
+  if(responses.some(r=>!r.ok||!(r.headers.get("content-type")||"").includes("application/json")))throw new Error("API unavailable");
+  const [h,p,f,a]=await Promise.all(responses.map(r=>r.json()));const fleet=Array.isArray(f.fleet)?f.fleet:[];
+  render({events:Number(h.events)||0,assets:new Set(fleet.map(x=>x.asset_id)).size,pareto:p.pareto||[],alerts:a.alerts||[],fleet},true);
+ }catch(_){render(fallback,false)}
+}
+render(fallback,false);tick();setInterval(tick,2000);
+if(globalThis.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode("browser-demo|CP-007|case_drop|synthetic")).then(b=>{document.getElementById("digest").textContent="Digest demonstration only · sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");});}
+</script>
+</body></html>

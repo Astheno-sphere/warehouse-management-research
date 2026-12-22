@@ -11,11 +11,13 @@ input[type=range]{width:100%}select,button{width:100%;padding:12px;border-radius
 button{background:#d3a23e;color:#18181b;font-weight:800;cursor:pointer}
 .big{font-size:38px;font-weight:900;color:#2da096}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333}
 .pass{color:#5ac878}.fail{color:#e05a4e}footer{padding:0 36px 30px;color:#aaa59b}
-a{color:#d3a23e}</style></head><body>
+a{color:#d3a23e}.intro{grid-column:1/-1;border-left:4px solid #d3a23e}.intro p{color:#c7c3bb;margin:6px 0}
+@media(max-width:560px){header{padding:22px 16px}.grid{padding:16px;grid-template-columns:1fr}.card{padding:16px}h1{font-size:32px}}</style></head><body>
 <header><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
-<div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">System status: MCP 16+ tools · 43 tests green · digital thread merged PR #5 ·
-<a href="telemetry.html">fleet telemetry</a> · feedback loop live · Buffy + GPT + Nordlys building</div></header>
+<div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">Browser design-study demo · labelled synthetic failures · simplified formulas ·
+<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div></header>
 <div class="grid">
+<div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
 <label>Payload kg <b id="v_payload">30</b></label><input type="range" id="payload" min="5" max="60" value="30">
 <label>Clamp force N <b id="v_clamp">1200</b></label><input type="range" id="clamp" min="400" max="3000" step="50" value="1200">
@@ -23,6 +25,11 @@ a{color:#d3a23e}</style></head><body>
 <label>Lift speed m/s <b id="v_lift">0.50</b></label><input type="range" id="lift" min="0.1" max="1.2" step="0.05" value="0.5">
 <label>Robot mass kg <b id="v_mass">420</b></label><input type="range" id="mass" min="200" max="800" step="10" value="420">
 <label>Mast section depth m <b id="v_mast">0.20</b></label><input type="range" id="mast" min="0.08" max="0.4" step="0.01" value="0.2">
+<label>Reach m <b id="v_reach">0.65</b></label><input type="range" id="reach" min="0.3" max="1.0" step="0.05" value="0.65">
+<label>Vacuum pressure kPa <b id="v_vacuum">-55</b></label><input type="range" id="vacuum" min="-80" max="-20" step="5" value="-55">
+<label>Cup diameter mm <b id="v_cup">60</b></label><input type="range" id="cup" min="30" max="100" step="5" value="60">
+<label>Battery kWh <b id="v_battery">8.0</b></label><input type="range" id="battery" min="2" max="18" step="0.5" value="8">
+<label>Max speed m/s <b id="v_speed">1.40</b></label><input type="range" id="speed" min="0.4" max="2.2" step="0.1" value="1.4">
 </div>
 <div class="card"><h2>2 · ENGINEERING GATE, LIVE</h2><div id="gate"></div></div>
 <div class="card"><h2>3 · INJECT A FIELD FAILURE</h2>
@@ -33,7 +40,8 @@ a{color:#d3a23e}</style></head><body>
 <option>overweight_case</option><option>mast_flex</option><option>mast_stress_high</option>
 <option>mast_strain_drift</option><option>frame_fatigue_crack</option>
 <option>bearing_wear</option><option>encoder_drift</option>
-<option>scanner_false_stop</option><option>throughput_miss</option></select>
+<option>scanner_false_stop</option><option>throughput_miss</option>
+<option>lift_stall</option><option>wheel_slip</option><option>battery_short</option><option>tip_near_miss</option></select>
 <button onclick="inject()">Inject event into fleet</button>
 <div id="fleet" style="margin-top:14px"></div></div>
 <div class="card"><h2>4 · WHAT THE SYSTEM SAYS</h2><div id="advice"></div>
@@ -41,7 +49,7 @@ a{color:#d3a23e}</style></head><body>
 <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/feedback-to-production.md">Feedback architecture</a></p></div>
 </div>
 <footer>Same formulas family as the Python gate in warehouse_mcp/spec.py, simplified for the browser.
-Full system: MCP 16 tools, design loop, FRACAS feedback, fleet health. Synthetic sandbox, human approves every fix.</footer>
+Full system: MCP tools, design loop, FRACAS-lite feedback and fleet health. Eleven-parameter synthetic sandbox; human approval remains outside this browser.</footer>
 <script>
 const $=id=>document.getElementById(id);
 const MODES={case_drop:["gripper","clamp force + friction","FMEA, poka-yoke"],case_crush:["gripper","clamp force down","FMEA, TRIZ"],
@@ -51,16 +59,24 @@ motor_torque_saturation:["drive","motor count, mass","reliability, TOC"],overwei
 mast_flex:["mast","section depth","stiffness"],mast_stress_high:["mast","section depth, wall","stiffness, FMEA"],
 mast_strain_drift:["mast","section depth","tolerance, SPC"],frame_fatigue_crack:["base","mass, wall","reliability, FMEA"],
 bearing_wear:["drive","motor count","reliability, SPC"],encoder_drift:["sensing","speed near people","tolerance, poka-yoke"],
-scanner_false_stop:["sensing","speed near people","ISO 3691-4"],throughput_miss:["system","lift speed","takt, TOC"]};
+scanner_false_stop:["sensing","speed near people","ISO 3691-4"],throughput_miss:["system","lift speed","takt, TOC"],
+lift_stall:["mast","lift speed, guide friction","reliability, OEE"],wheel_slip:["drive","mass, speed, traction","tribology, lean"],
+battery_short:["base","battery capacity, mission energy","reliability, OEE"],tip_near_miss:["base","reach, mass, payload","stability, axiomatic design"]};
 let events={};
 function calc(){
  const p=+$("payload").value,c=+$("clamp").value,f=+$("fric").value,l=+$("lift").value,m=+$("mass").value,d=+$("mast").value;
+ const reach=+$("reach").value,vacuum=+$("vacuum").value,cup=+$("cup").value,battery=+$("battery").value,speed=+$("speed").value;
  $("v_payload").textContent=p;$("v_clamp").textContent=c;$("v_fric").textContent=f.toFixed(2);
  $("v_lift").textContent=l.toFixed(2);$("v_mass").textContent=m;$("v_mast").textContent=d.toFixed(2);
- const clampSF=(2*f*c)/(p*9.81), liftP=p*9.81*l/0.85, cycle=6/1.4+2*1.8/l+4, picks=Math.round(3600/cycle);
- const stress=(p*9.81*0.65*(d/2))/(0.12*d*d*d/12)/1e6, tip=(m*0.45)/(p*0.65);
- const rows=[["Clamp hold SF",clampSF.toFixed(2),clampSF>=1.5],["Tip-over factor",tip.toFixed(1),tip>=1.5],
- ["Lift power W",Math.round(liftP),liftP<800],["Mast stress MPa",stress.toFixed(1),stress<120],
+ $("v_reach").textContent=reach.toFixed(2);$("v_vacuum").textContent=vacuum;$("v_cup").textContent=cup;
+ $("v_battery").textContent=battery.toFixed(1);$("v_speed").textContent=speed.toFixed(2);
+ const clampSF=(2*f*c)/(p*9.81),vacuumSF=(4*Math.abs(vacuum)*1000*Math.PI*Math.pow(cup/2000,2))/(p*9.81);
+ const liftP=p*9.81*l/0.85,cycle=6/speed+2*1.8/l+4,picks=Math.round(3600/cycle);
+ const stress=(p*9.81*reach*(d/2))/(0.12*d*d*d/12)/1e6,tip=(m*0.45)/(p*reach);
+ const runtime=(battery*1000)/(420+350*speed+0.08*liftP);
+ const rows=[["Clamp hold SF",clampSF.toFixed(2),clampSF>=1.5],["Vacuum assist SF",vacuumSF.toFixed(2),vacuumSF>=1.2],
+ ["Tip-over factor",tip.toFixed(1),tip>=1.5],["Lift power W",Math.round(liftP),liftP<800],
+ ["Mast stress MPa",stress.toFixed(1),stress<120],["Runtime h est",runtime.toFixed(1),runtime>=6],
  ["Throughput /h est",picks,picks>=150]];
  const pass=rows.every(r=>r[2]);
  $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
