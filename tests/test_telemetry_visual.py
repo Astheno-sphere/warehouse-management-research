@@ -90,6 +90,20 @@ class TestTelemetryVisual(unittest.TestCase):
         ):
             self.assertIn(phrase, self.html, phrase)
 
+    def test_mission_console_ids_and_model_tokens(self):
+        need = [
+            "mission", "phaseList", "cycleFill", "cycleTime", "pickTotal",
+            "lastPick", "battMeta", "alarmState", "unitSel", "eventLog",
+            "feedMeta", "btnFault", "unitNote",
+        ]
+        for node_id in need:
+            self.assertIn(node_id, self.parser.ids, node_id)
+        for token in ("UNITS", "missionStep", "signalsStep", "arNoise", "mulberry32",
+                      "injectFault", "AbortController", "pollDelay", "computeAlarm"):
+            self.assertIn(token, self.js, token)
+        self.assertIn("seeded synthetic mission model", self.js)
+        self.assertNotIn("setInterval(()=>{n++;const u=document.getElementById", self.html)
+
     def test_server_serves_local_assets(self):
         server = (ROOT / "scripts" / "telemetry_server.py").read_text(encoding="utf-8")
         self.assertIn("/telemetry.html", server)
