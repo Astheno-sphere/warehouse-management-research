@@ -1,0 +1,254 @@
+"use strict";
+/* Merged console state and shared event bus.
+   Shared keys (same as docs/index.html bench and docs/telemetry.html):
+     warehouse_halt   active halt object {mode, unit, ts, state}
+     warehouse_bus    event list [{ts, type, mode, unit, detail}]
+     warehouse_fracas engineer note records (browser demo FRACAS store)
+   Labelled synthetic demo. No production system is connected. */
+const $ = id => document.getElementById(id);
+const KEY_BUS = "warehouse_bus", KEY_HALT = "warehouse_halt", KEY_FRACAS = "warehouse_fracas";
+const FLOW = ["HALT", "DIAGNOSED", "NOTE", "ECN", "GATE", "RELEASE"];
+const state = { mode: null, preview: null, unit: "CP-007", haltedAt: null, noteSaved: false, ecnReady: false, released: false, gatePass: true };
+let channel = null;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function readJson(key, dflt) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : dflt; } catch (_) { return dflt; } }
+function writeJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) { } }
+function nowIso() { return new Date().toISOString(); }
+function hhmmss(iso) { const d = new Date(iso); return isNaN(d) ? "—" : d.toISOString().slice(11, 19); }
+function bus() { const b = readJson(KEY_BUS, []); return Array.isArray(b) ? b.slice(-60) : []; }
+function broadcast() { if (channel) { try { channel.postMessage({ type: "bus" }); } catch (_) { } } }
+function busPush(type, detail) {
+  const list = bus();
+  list.push({ ts: nowIso(), type, mode: state.mode || "", unit: state.unit || "", detail: detail || "" });
+  writeJson(KEY_BUS, list.slice(-60));
+  broadcast();
+  renderTimeline();
+}
+function stateMsg(text, cls) { const el = $("noteState"); if (!el) return; el.textContent = text; el.className = "small " + (cls || ""); }
+
+/* ---------- design bench and gate ---------- */
+function calc(logGate) {
+  const p = +$("payload").value, c = +$("clamp").value, f = +$("friction").value / 100, l = +$("lift").value / 100;
+  $("vPayload").textContent = p; $("vClamp").textContent = c; $("vFriction").textContent = f.toFixed(2); $("vLift").textContent = l.toFixed(2);
+  const sf = (2 * f * c) / (p * 9.81);
+  $("sf").textContent = sf.toFixed(2);
+  const pass = sf >= 1.5;
+  state.gatePass = pass;
+  $("gate").textContent = pass ? "PASS" : "FAIL";
+  $("gate").className = pass ? "ok" : "crit";
+  $("picks").textContent = Math.round(180 + l * 104);
+  const note = $("gateNote");
+  if (note) {
+    note.textContent = pass ? "Gate PASS: grip margin holds at SF " + sf.toFixed(2) + " (minimum 1.5)."
+      : "Gate FAIL: SF " + sf.toFixed(2) + " is below 1.5. Raise clamp or friction, lower payload, or slow lift.";
+    note.className = "small " + (pass ? "ok" : "crit");
+  }
+  if (logGate) busPush(pass ? "GATE" : "GATE_FAIL", "clamp SF " + sf.toFixed(2));
+  renderFlow();
+  return pass;
+}
+
+/* ---------- halt, repair, release ---------- */
+function setHalt(mode, unit) {
+  if (!CONSOLE_MODES[mode]) return;
+  state.mode = mode; state.unit = unit || "CP-007"; state.haltedAt = nowIso();
+  state.released = false; state.noteSaved = false; state.ecnReady = false; state.preview = null;
+  if ($("ecnOut")) $("ecnOut").hidden = true;
+  if ($("noteState")) stateMsg("", "");
+  writeJson(KEY_HALT, { mode: state.mode, unit: state.unit, ts: state.haltedAt, state: "HALTED" });
+  renderAll();
+  busPush("HALT", mode + " on " + state.unit);
+  if (CONSOLE_MODES[mode].lever) highlight(CONSOLE_MODES[mode].lever, mode, true);
+}
+function repair() {
+  if (!state.mode || state.released) { stateMsg("No active halt to repair.", "warn"); return; }
+  if (!state.gatePass) { stateMsg("Blocked: gate FAIL. Fix clamp, friction, payload or lift speed first.", "crit"); busPush("REPAIR_BLOCKED", "gate FAIL"); return; }
+  if (!state.noteSaved) { stateMsg("Blocked: save the engineer note to FRACAS before restart.", "warn"); busPush("REPAIR_BLOCKED", "engineer note missing"); return; }
+  try { localStorage.removeItem(KEY_HALT); } catch (_) { }
+  state.released = true;
+  busPush("REPAIR", state.mode + " on " + state.unit + " · note saved · gate PASS · human release");
+  stateMsg("Released: " + state.unit + " restarted after note and gate check.", "ok");
+  renderAll();
+}
+
+/* ---------- rendering: banner, fleet, pareto, timeline, fracas ---------- */
+function renderBanner() {
+  const b = $("haltBanner"); if (!b) return;
+  if (state.mode && !state.released) {
+    b.className = "halt-banner halted";
+    b.textContent = "SYSTEM HALT: " + state.mode + " on " + state.unit + " at " + hhmmss(state.haltedAt) + " — unit stopped, diagnosis ready, repair note required before restart";
+  } else if (state.mode && state.released) {
+    b.className = "halt-banner repaired";
+    b.textContent = "CP-007 repaired and restarted · " + state.mode + " released on this browser · fleet running";
+  } else {
+    b.className = "halt-banner";
+    b.textContent = "Fleet running · no halt · 4 study units, synthetic snapshot";
+  }
+}
+function renderFleet() {
+  const rows = [
+    ["CP-007", state.mode && !state.released ? 41 : state.released ? 68 : 62, state.mode && !state.released ? "HALTED" : "WATCH", state.mode || "vacuum_loss"],
+    ["CP-014", 66, "WATCH", "throughput_miss"],
+    ["CP-003", 83, "HEALTHY", "case_drop"],
+    ["CP-011", 71, "WATCH", "vacuum_loss"]
+  ];
+  $("fleetBody").innerHTML = rows.map(r => {
+    const cls = r[2] === "HALTED" ? "crit" : r[2] === "WATCH" ? "warn" : "ok";
+    return `<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="${cls}">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`;
+  }).join("");
+}
+function renderPareto() {
+  const body = $("paretoTable").querySelector("tbody");
+  body.innerHTML = PARETO.map(r => `<tr class="click" data-mode="${esc(r.mode)}" data-lever="${esc(r.lever)}"><td>${esc(r.mode)}</td><td class="n">${r.events} ev</td><td class="n">${Math.round(r.cum * 100)}%</td><td>${esc(r.leverLabel)}</td></tr>`).join("");
+  body.querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => highlight(tr.dataset.lever, tr.dataset.mode)));
+}
+function renderTimeline() {
+  const el = $("timeline"); if (!el) return;
+  const list = bus().slice(-24).reverse();
+  if (!list.length) { el.innerHTML = `<li class="empty">Bus empty. Inject a halt on the left, or on the test bench.</li>`; return; }
+  el.innerHTML = list.map(ev => `<li><span class="t">${esc(hhmmss(ev.ts))}</span><span class="k ${esc(ev.type)}">${esc(ev.type)}</span><span>${esc(ev.detail || ev.mode || "")}</span></li>`).join("");
+}
+function renderFracas() {
+  const el = $("fracas"); if (!el) return;
+  const list = readJson(KEY_FRACAS, []); state.fracas = Array.isArray(list) ? list : [];
+  if (!state.fracas.length) { el.innerHTML = `<div class="empty">No engineer notes saved yet.</div>`; return; }
+  el.innerHTML = state.fracas.slice(0, 20).map(rec => `<div class="rec"><b>${esc(rec.id)} · ${esc(rec.mode)} · ${esc(rec.unit)}</b><p>${esc(rec.note)}</p><div class="d">${esc(rec.ts)} · gate ${esc(rec.gate)} · sha256:${esc(rec.digest)}</div></div>`).join("");
+}
+
+/* ---------- engineer workbench ---------- */
+function renderDiag() {
+  const mode = state.mode || state.preview;
+  const empty = $("diagEmpty"), body = $("diagBody");
+  if (!mode || !CONSOLE_MODES[mode]) { empty.hidden = false; body.hidden = true; return; }
+  const d = CONSOLE_MODES[mode];
+  empty.hidden = true; body.hidden = false;
+  $("diagTitle").textContent = d.label + " · " + state.unit + (state.mode ? "" : " · preview from Pareto");
+  $("diagMeta").textContent = d.subsystem + " · " + d.severity + " · " + d.downtime;
+  $("diagRoot").textContent = "Diagnosis: " + d.root;
+  $("diagChecks").innerHTML = d.checks.map(c => `<li>${esc(c)}</li>`).join("");
+  $("diagTheory").innerHTML = d.theory.map(x => `<li><b>${esc(x.t)}</b><span>${esc(x.w)}</span></li>`).join("");
+  $("repairNow").innerHTML = d.repair.map(r => `<li><b>${esc(r.a)}</b><span>${esc(r.d)}</span></li>`).join("");
+  $("longTerm").innerHTML = d.longTerm.map(r => `<li><b>${esc(r.a)}</b><span>${esc(r.d)}</span></li>`).join("");
+  $("verifyList").innerHTML = d.verify.map((v, i) => `<label><input type="checkbox" data-verify="${i}"><span>${esc(v)}</span></label>`).join("");
+  const note = $("note");
+  if (note && !note.dataset.touched) note.placeholder = "Example note for " + d.label.toLowerCase() + ": start from the repair steps above, add the root cause and the long-term assembly change.";
+}
+function renderFlow() {
+  const el = $("flow"); if (!el) return;
+  const done = { HALT: !!state.mode, DIAGNOSED: !!(state.mode || state.preview), NOTE: !!state.noteSaved, ECN: !!state.ecnReady, GATE: !!state.gatePass, RELEASE: !!state.released };
+  let nowFound = false;
+  el.innerHTML = FLOW.map(step => {
+    let cls = done[step] ? "done" : "";
+    if (!cls && state.mode && !state.released && !nowFound) { cls = "now"; nowFound = true; }
+    return `<span class="${cls}" data-step="${step}">${step === "NOTE" ? "NOTE SAVED" : step === "ECN" ? "ECN DRAFT" : step === "GATE" ? "GATE VERIFIED" : step === "RELEASE" ? "HUMAN RELEASE" : step}</span>`;
+  }).join("");
+}
+function highlight(lever, mode, fromHalt) {
+  document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+  const input = $(lever);
+  if (input) {
+    input.classList.add("hl");
+    const lab = document.querySelector('label[for="' + lever + '"]');
+    if (lab) lab.classList.add("hl");
+    try { input.focus({ preventScroll: false }); } catch (_) { }
+  }
+  document.querySelectorAll("#paretoTable tr").forEach(tr => tr.classList.toggle("clicked", tr.dataset.mode === mode));
+  if (mode && CONSOLE_MODES[mode] && !state.mode) { state.preview = mode; renderDiag(); renderFlow(); }
+  if (!fromHalt) busPush("PARETO_CLICK", (mode || "") + " -> lever " + lever);
+}
+function renderAll() { renderBanner(); renderFleet(); renderDiag(); renderFlow(); renderTimeline(); renderFracas(); }
+
+/* ---------- engineer note + ECN ---------- */
+async function digestOf(text) {
+  try {
+    if (globalThis.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (_) { }
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fnv-" + (h >>> 0).toString(16).padStart(8, "0");
+}
+async function saveNote() {
+  const text = ($("note").value || "").trim();
+  if (!state.mode || state.released) { stateMsg("Blocked: no active halt. Inject a failure first.", "crit"); return; }
+  if (text.length < 12) { stateMsg("Write the engineer note first: diagnosis, repair, long-term fix.", "warn"); return; }
+  const rec = {
+    id: "FRACAS-" + Date.now().toString(36).toUpperCase(), ts: nowIso(), unit: state.unit, mode: state.mode,
+    gate: state.gatePass ? "PASS" : "FAIL", note: text,
+    digest: await digestOf(state.unit + "|" + state.mode + "|" + text)
+  };
+  const list = readJson(KEY_FRACAS, []);
+  state.fracas = Array.isArray(list) ? list : [];
+  state.fracas.unshift(rec);
+  writeJson(KEY_FRACAS, state.fracas.slice(0, 30));
+  state.noteSaved = true; state.ecnReady = false;
+  if ($("ecnOut")) $("ecnOut").hidden = true;
+  stateMsg("Saved " + rec.id + " to FRACAS demo store · sha256 " + rec.digest.slice(0, 12) + "…", "ok");
+  busPush("ENGINEER_NOTE", state.mode + " on " + state.unit + " · " + rec.id);
+  renderFracas(); renderFlow();
+}
+function draftEcn() {
+  if (!state.mode || state.released) { stateMsg("Blocked: no active halt. Diagnose a failure first.", "crit"); return; }
+  if (!state.noteSaved) { stateMsg("Save the engineer note before drafting an ECN.", "warn"); return; }
+  const d = CONSOLE_MODES[state.mode], rec = state.fracas[0];
+  const lines = [
+    "ENGINEERING CHANGE NOTICE (DRAFT, synthetic demo)",
+    "ECN ref: ECN-" + state.mode.toUpperCase() + "-" + nowIso().slice(0, 10),
+    "Unit: " + state.unit + "   Mode: " + state.mode + "   Status: DRAFT, human approval required",
+    "FRACAS record: " + (rec ? rec.id : "none") + "   Digest: sha256:" + (rec ? rec.digest : "n/a"),
+    "",
+    "1. Diagnosis: " + d.root,
+    "2. Theory: " + d.theory.map(x => x.t + " (" + x.w + ")").join("; "),
+    "3. Repair now: " + d.repair.map(x => x.a).join("; "),
+    "4. Long-term assembly: " + d.longTerm.map(x => x.a).join("; "),
+    "5. Verification: " + d.verify.join("; "),
+    "6. Engineer note: " + (rec ? rec.note : ""),
+    "",
+    "Release path: gate re-verify -> CAD adapter (smoke run) -> human release -> fleet rollout -> FRACAS close."
+  ];
+  $("ecnOut").hidden = false; $("ecnOut").textContent = lines.join("\n");
+  state.ecnReady = true;
+  busPush("ECN_DRAFT", "ECN for " + state.mode + " on " + state.unit);
+  renderFlow();
+}
+
+/* ---------- shared bus sync with bench and telemetry pages ---------- */
+function syncFromBus() {
+  const h = readJson(KEY_HALT, null);
+  if (h && h.mode && CONSOLE_MODES[h.mode]) {
+    if (!state.mode || state.haltedAt !== h.ts || state.released || state.mode !== h.mode) {
+      state.mode = h.mode; state.unit = h.unit || "CP-007"; state.haltedAt = h.ts || nowIso();
+      state.released = false; state.noteSaved = false; state.ecnReady = false; state.preview = null;
+      if ($("ecnOut")) $("ecnOut").hidden = true;
+      renderAll();
+    }
+  }
+  renderTimeline(); renderFracas();
+}
+
+/* ---------- boot ---------- */
+function init() {
+  if (typeof BroadcastChannel === "function") {
+    try { channel = new BroadcastChannel("warehouse_bus"); channel.onmessage = syncFromBus; } catch (_) { channel = null; }
+  }
+  $("busMode").textContent = channel ? "Shared bus: local storage + channel" : "Shared bus: local storage";
+  if (channel) $("busMode").classList.add("live");
+  ["payload", "clamp", "friction", "lift"].forEach(id => $(id).addEventListener("input", () => calc(true)));
+  document.querySelectorAll("[data-halt]").forEach(b => b.addEventListener("click", () => setHalt(b.dataset.halt, "CP-007")));
+  $("btnRepair").addEventListener("click", repair);
+  $("btnSaveNote").addEventListener("click", saveNote);
+  $("btnEcn").addEventListener("click", draftEcn);
+  $("note").addEventListener("input", e => { e.target.dataset.touched = "1"; });
+  window.addEventListener("storage", e => { if (!e.key || e.key === KEY_BUS || e.key === KEY_HALT || e.key === KEY_FRACAS) syncFromBus(); });
+  const tick = () => { $("clock").textContent = nowIso().slice(11, 19) + " UTC"; };
+  tick(); setInterval(tick, 1000);
+  calc(false); renderPareto(); renderFlow(); renderFracas(); renderBanner(); renderFleet(); renderDiag();
+  const m = (location.hash.match(/halt=([a-z_]+)/) || [])[1];
+  syncFromBus();
+  if (m && CONSOLE_MODES[m] && !state.mode) setHalt(m, "CP-007");
+  busPush("CONSOLE", "merged console ready · shared bus local");
+}
+init();

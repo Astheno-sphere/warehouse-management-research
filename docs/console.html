@@ -1,91 +1,137 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Warehouse Innovation Console</title>
-<style>body{margin:0;background:#0b0e11;color:#c9d1d9;font:13px/1.5 ui-monospace,monospace}
-header{padding:14px 20px;border-bottom:1px solid #1e2630;display:flex;justify-content:space-between}
-a{color:#d3a23e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1e2630}
-.panel{background:#10141a;padding:16px 20px}h2{font-size:11px;letter-spacing:.16em;color:#6e7b8a}
-label{display:block;margin:12px 0 4px;color:#6e7b8a}input[type=range]{width:100%}
-button{background:#161c24;color:#c9d1d9;border:1px solid #1e2630;padding:8px 12px;cursor:pointer}
-button:hover{border-color:#d3a23e}.halt{color:#e4572e;font-weight:bold}.ok{color:#3fb68b}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #161c24;text-align:left}
-tr.click{cursor:pointer}tr.click:hover{background:#161c24}.hl{outline:2px solid #d3a23e}
-#bus{background:#0b0e11;border:1px solid #1e2630;padding:10px;white-space:pre-wrap;min-height:90px}
-textarea{width:100%;background:#0b0e11;color:#c9d1d9;border:1px solid #1e2630}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}</style></head><body>
-<header><b>WAREHOUSE INNOVATION CONSOLE</b><span><a href="./">test bench</a> · <a href="telemetry.html">telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">repo</a></span></header>
-<div class="grid">
-<section class="panel"><h2>1 PREVENT BY DESIGN</h2>
-<label>Payload kg <b id="vPayload">30</b></label><input id="payload" type="range" min="5" max="60" value="30">
-<label id="labClamp">Clamp force N <b id="vClamp">1200</b></label><input id="clamp" type="range" min="400" max="2400" value="1200">
-<label id="labFriction">Friction <b id="vFriction">0.40</b></label><input id="friction" type="range" min="10" max="80" value="40">
-<label>Lift speed m/s <b id="vLift">0.50</b></label><input id="lift" type="range" min="10" max="150" value="50">
-<p>Clamp safety factor <b id="sf">3.26</b> · Gate <b id="gate" class="ok">PASS</b> · Picks/h <b id="picks">232</b></p>
-<p><button onclick="inject('case_drop')">Inject case drop</button>
-<button onclick="inject('motor_overheat')">Inject motor overheat</button>
-<button onclick="inject('vacuum_loss')">Inject vacuum loss</button>
-<button onclick="repair()">Repair + restart</button></p>
-<h2>SCENARIO ENGINE, GRAB AND SORT IN PRODUCTION</h2>
-<p>
-<button onclick="scenario('peak_surge')">Peak surge, grocery promo</button>
-<button onclick="scenario('frozen_condensation')">Frozen condensation</button>
-<button onclick="scenario('case_crush')">Case crush, weak carton</button>
-<button onclick="scenario('pallet_reject')">Sort pallet quality reject</button>
-<button onclick="scenario('scanner_occlusion')">Scanner occlusion</button>
-<button onclick="scenario('battery_swap')">Battery swap window</button>
-<button onclick="scenario('mixed_pallet')">Mixed pallet stream</button>
-<button onclick="scenario('fresh_chain_break')">Fresh chain temperature drift</button>
-</p><div id="scenarioOut"></div>
-<h2>EVENT BUS</h2><div id="bus"></div></section>
-<section class="panel"><h2>2 PREDICT IN OPERATIONS</h2>
-<p id="haltState" class="ok">Fleet running, 20 units</p>
-<table><tr><th>Unit</th><th>Health</th><th>State</th><th>Top mode</th></tr>
-<tr><td>CP-007</td><td id="h007">62</td><td id="s007">WATCH</td><td>vacuum_loss</td></tr>
-<tr><td>CP-014</td><td>66</td><td>WATCH</td><td>throughput_miss</td></tr>
-<tr><td>CP-003</td><td>83</td><td class="ok">HEALTHY</td><td>case_drop</td></tr></table>
-<h2>FAILURE PARETO, CLICK TO HIGHLIGHT LEVER</h2>
-<table>
-<tr class="click" onclick="highlight('clamp','case_drop')"><td>case_drop</td><td>43 ev</td><td>cum 30%</td><td>lever clamp</td></tr>
-<tr class="click" onclick="highlight('lift','scanner_false_stop')"><td>scanner_false_stop</td><td>74 ev</td><td>cum 50%</td><td>lever speed</td></tr>
-<tr class="click" onclick="highlight('friction','vacuum_loss')"><td>vacuum_loss</td><td>35 ev</td><td>cum 65%</td><td>lever friction/cup</td></tr></table>
-<h2>ENGINEER WORKBENCH</h2><div id="diagnosis">No halt. Inject a failure left, diagnosis appears here with theory, repair now, long-term assembly fix.</div>
-<textarea id="note" rows="3" placeholder="Engineer note"></textarea>
-<button onclick="saveNote()">Save note to FRACAS</button></section>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Merged warehouse engineering console: prevent by design, predict in operations, halt, diagnosis, engineer note, ECN and release on one shared state bus. Labelled synthetic demo.">
+<title>Merged console | Warehouse engineering system</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="eyebrow">Warehouse engineering system · merged console</div>
+    <h1>One loop: design, halt, diagnosis, repair, release</h1>
+    <p>Left: prevent by design. Right: predict in operations. Both views share one state bus. Labelled synthetic demo. No production telemetry, FRACAS or ECN system is connected.</p>
+  </div>
+  <div class="top-meta">
+    <span id="busMode" class="chip"><span class="dot"></span>Shared bus: local</span>
+    <span id="clock" class="mono"></span>
+  </div>
+</header>
+<nav class="links" aria-label="Site links">
+  <a href="./">Test bench</a>
+  <a href="telemetry.html">Telemetry console</a>
+  <a href="preview-merged.html">View-in-view preview</a>
+  <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a>
+</nav>
+<main>
+<div class="split">
+  <section class="panel" aria-labelledby="designTitle">
+    <h2 id="designTitle">1 · Prevent by design</h2>
+    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move.</p>
+    <div class="slider"><label for="payload">Payload kg <b id="vPayload">30</b></label><input id="payload" type="range" min="5" max="60" value="30"></div>
+    <div class="slider"><label id="labClamp" for="clamp">Clamp force N <b id="vClamp">1200</b></label><input id="clamp" type="range" min="400" max="2400" value="1200"></div>
+    <div class="slider"><label id="labFriction" for="friction">Friction <b id="vFriction">0.40</b></label><input id="friction" type="range" min="10" max="80" value="40"></div>
+    <div class="slider"><label for="lift">Lift speed m/s <b id="vLift">0.50</b></label><input id="lift" type="range" min="10" max="150" value="50"></div>
+    <div class="readouts">
+      <span>Clamp safety factor <b id="sf">3.26</b></span>
+      <span>Gate <b id="gate" class="ok">PASS</b></span>
+      <span>Picks/h <b id="picks">232</b></span>
+    </div>
+    <p id="gateNote" class="small ok">Gate PASS.</p>
+    <div class="actions" role="group" aria-label="Failure injection and repair">
+      <button type="button" class="danger" id="btnHaltCase" data-halt="case_drop">Halt: case drop</button>
+      <button type="button" class="danger" id="btnHaltMotor" data-halt="motor_overheat">Halt: motor overheat</button>
+      <button type="button" class="danger" id="btnHaltVacuum" data-halt="vacuum_loss">Halt: vacuum loss</button>
+      <button type="button" class="primary" id="btnRepair">Repair + restart</button>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="opsTitle">
+    <h2 id="opsTitle">2 · Predict in operations</h2>
+    <div id="haltBanner" class="halt-banner" role="status">Fleet running · no halt</div>
+    <table aria-label="Fleet health">
+      <thead><tr><th>Unit</th><th class="n">Health</th><th>State</th><th>Top mode</th></tr></thead>
+      <tbody id="fleetBody"></tbody>
+    </table>
+    <h3>Failure Pareto, severity weighted</h3>
+    <p class="small">Click a row to highlight the design lever on the left.</p>
+    <table id="paretoTable" aria-label="Failure Pareto">
+      <thead><tr><th>Failure mode</th><th class="n">Events</th><th class="n">Cum %</th><th>Lever</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
 </div>
-<script>
-const $=id=>document.getElementById(id);let bus=[];
-const DIAG={
-case_drop:"<b>Diagnosis:</b> clamp/friction loss. <b>Theory:</b> FMEA, poka-yoke, tribology. <b>Repair now:</b> clamp to 1500 N, inspect pads. <b>Long-term assembly:</b> pad material, clamp sensor interlock.",
-motor_overheat:"<b>Diagnosis:</b> thermal derating exceeded. <b>Theory:</b> reliability, motor thermal. <b>Repair now:</b> derate duty, check cooling. <b>Long-term:</b> larger frame, thermal sensor harness.",
-vacuum_loss:"<b>Diagnosis:</b> cup seal, porous case. <b>Theory:</b> SPC, FMEA. <b>Repair now:</b> replace cups, vacuum switch. <b>Long-term:</b> dual-circuit vacuum, cup array."};
-function log(type,detail){bus.push(new Date().toISOString().slice(11,19)+" "+type+" "+detail);
-$("bus").textContent=bus.slice(-10).join("\n");}
-function calc(){const p=+$("payload").value,c=+$("clamp").value,f=+$("friction").value/100,l=+$("lift").value/100;
-$("vPayload").textContent=p;$("vClamp").textContent=c;$("vFriction").textContent=f.toFixed(2);$("vLift").textContent=l.toFixed(2);
-const sf=(2*f*c)/(p*9.81);$("sf").textContent=sf.toFixed(2);
-const pass=sf>=1.5;$("gate").textContent=pass?"PASS":"FAIL";$("gate").className=pass?"ok":"halt";
-$("picks").textContent=Math.round(180+l*104);
-if(!pass)log("GATE_FAIL","clamp SF "+sf.toFixed(2));}
-["payload","clamp","friction","lift"].forEach(id=>$(id).addEventListener("input",calc));calc();
-function inject(mode){$("haltState").innerHTML="<span class='halt'>SYSTEM HALT CP-007: "+mode+"</span>";
-$("s007").innerHTML="<span class='halt'>HALTED</span>";$("h007").textContent="41";
-$("diagnosis").innerHTML=DIAG[mode];log("HALT",mode+" CP-007");
-if(mode==="case_drop")highlight("clamp",mode);}
-function repair(){$("haltState").innerHTML="<span class='ok'>Fleet running, CP-007 repaired and restarted</span>";
-$("s007").textContent="WATCH";$("h007").textContent="68";log("REPAIR","CP-007 restart, gate re-verified");}
-function highlight(id,mode){document.querySelectorAll("input").forEach(e=>e.classList.remove("hl"));
-$(id).classList.add("hl");$(id).focus();log("PARETO_CLICK",mode+" -> lever "+id);}
-function saveNote(){log("ENGINEER_NOTE",$("note").value.slice(0,70)||"empty");$("note").value="";}
-const SCEN={
-peak_surge:"<b>Peak surge:</b> promo volume 2x, Grab picks/h is TOC bottleneck. <b>Theory:</b> takt, TOC, OEE. <b>Action:</b> second Grab, lift speed lever, pre-stage pallets. <b>Long-term:</b> fleet sizing model, Sort Double 600/h.",
-frozen_condensation:"<b>Frozen condensation:</b> optics fog, gripper icing. <b>Theory:</b> reliability, poka-yoke. <b>Action:</b> heated scanner window, derate. <b>Long-term:</b> frozen variant sealing, IP rating, defrost cycle in assembly.",
-case_crush:"<b>Case crush:</b> weak carton collapses under clamp. <b>Theory:</b> tribology, FMEA, DFM. <b>Action:</b> clamp force down, fork plate primary. <b>Long-term:</b> pressure-sensing pads, case-strength library.",
-pallet_reject:"<b>Sort reject:</b> broken board, 360 vision grades quality. <b>Theory:</b> SPC, quality gates. <b>Action:</b> reject lane, supplier feedback. <b>Long-term:</b> pallet pool standards, reject-rate contract metric.",
-scanner_occlusion:"<b>Scanner occlusion:</b> shrink wrap glare, false stops. <b>Theory:</b> poka-yoke, ISO 3691-4. <b>Action:</b> speed near people down, clean optics. <b>Long-term:</b> dual scanner geometry, occlusion detection.",
-battery_swap:"<b>Battery swap:</b> runtime vs shift length. <b>Theory:</b> OEE, SMED. <b>Action:</b> swap in takt gap. <b>Long-term:</b> opportunity charging, drawer standardisation.",
-mixed_pallet:"<b>Mixed pallet stream:</b> EUR, CHEP, disposable mixed. <b>Theory:</b> axiomatic design, classification. <b>Action:</b> Sort type lanes. <b>Long-term:</b> vision model retrain loop, type library.",
-fresh_chain_break:"<b>Fresh chain drift:</b> chilled zone temperature rises. <b>Theory:</b> SPC, reliability. <b>Action:</b> Grab reroutes, alarm. <b>Long-term:</b> thermal telemetry in envelope, zone interlock."};
-function scenario(name){$("scenarioOut").innerHTML=SCEN[name];
-$("haltState").innerHTML="<span class='halt'>SCENARIO ACTIVE: "+name+" on CP-007</span>";
-log("SCENARIO",name);}
-log("CONSOLE","shared state live, design and operations one system");
-</script><p style="padding:10px 36px;font-family:monospace"><a href="god-panel.html">God panel: live fleet map scenarios orders</a></p><p style="padding:10px 36px;font-family:monospace"><a href="god.html">God view: whole system one screen</a></p></body></html>
+
+<section class="panel workbench" aria-labelledby="wbTitle">
+  <div class="wb-head">
+    <h2 id="wbTitle">Engineer workbench</h2>
+    <div id="flow" class="flow" aria-label="Loop progress"></div>
+  </div>
+  <div id="diagEmpty" class="empty">No halt. Inject a failure on the left, or click a Pareto row. Diagnosis checks, theory, repair now, long-term assembly fix and the restart checklist appear here.</div>
+  <div id="diagBody" hidden>
+    <p id="diagTitle" class="diag-title"></p>
+    <p id="diagMeta" class="small"></p>
+    <p id="diagRoot" class="diag-root"></p>
+    <div class="diag-grid">
+      <div>
+        <h3>Diagnosis checks</h3>
+        <ul id="diagChecks" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Theory</h3>
+        <ul id="diagTheory" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Repair now</h3>
+        <ol id="repairNow" class="steps"></ol>
+      </div>
+    </div>
+    <div class="diag-grid">
+      <div>
+        <h3>Long-term assembly fix</h3>
+        <ul id="longTerm" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Verify before restart</h3>
+        <div id="verifyList" class="checklist"></div>
+      </div>
+      <div>
+        <h3>Restart rule</h3>
+        <p class="small">Repair and restart is blocked until the gate is PASS and the engineer note is saved. The note, the ECN draft and the release step use the gate values at the time of the note.</p>
+      </div>
+    </div>
+  </div>
+  <div class="note-box">
+    <label for="note">Engineer note: diagnosis, repair now, long-term assembly</label>
+    <textarea id="note" rows="4" placeholder="Example: clamp pads worn and wet. Raised clamp 1200 to 1500 N, cleaned pads. Long term: polyurethane pads and clamp-force interlock in harness. Pull test PASS."></textarea>
+    <div class="note-actions">
+      <button type="button" id="btnSaveNote">Save note to FRACAS</button>
+      <button type="button" id="btnEcn">Draft ECN</button>
+      <span id="noteState" class="small"></span>
+    </div>
+    <pre id="ecnOut" hidden></pre>
+  </div>
+</section>
+
+<div class="split">
+  <section class="panel" aria-labelledby="tlTitle">
+    <h2 id="tlTitle">Halt timeline</h2>
+    <p class="small">Events from the shared local bus (localStorage <code>warehouse_bus</code>). The test bench and telemetry pages write the same keys.</p>
+    <ol id="timeline" class="timeline" aria-live="polite"></ol>
+  </section>
+  <section class="panel" aria-labelledby="frTitle">
+    <h2 id="frTitle">FRACAS notes, this browser</h2>
+    <p class="small">Saved notes stay in localStorage <code>warehouse_fracas</code>. This is a demo store, not a production FRACAS.</p>
+    <div id="fracas" class="fracas"></div>
+  </section>
+</div>
+</main>
+<footer>
+  <p>Aerospace-shaped reliability discipline at warehouse scale: FMEA severity, poka-yoke interlocks, tribology, thermal derating, SPC, reliability, TOC/OEE, ISO 3691-4 safety state. Values are study targets for the synthetic case-picker demo, not a released work instruction. A human engineer stays responsible for every release.</p>
+</footer>
+<script src="console-data.js"></script>
+<script src="console.js"></script>
+</body>
+</html>

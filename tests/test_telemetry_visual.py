@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "telemetry.html"
 CSS = ROOT / "docs" / "telemetry-viz.css"
+JS_FILES = ["telemetry-data.js", "telemetry-chart.js", "telemetry-model.js", "telemetry-viz.js"]
 JS = ROOT / "docs" / "telemetry-viz.js"
 TOOLS = ROOT / "library" / "tools.json"
 
@@ -33,7 +34,7 @@ class TestTelemetryVisual(unittest.TestCase):
     def setUpClass(cls):
         cls.html = PAGE.read_text(encoding="utf-8")
         cls.css = CSS.read_text(encoding="utf-8")
-        cls.js = JS.read_text(encoding="utf-8")
+        cls.js = "\n".join((ROOT / "docs" / name).read_text(encoding="utf-8") for name in JS_FILES)
         cls.parser = _Ids()
         cls.parser.feed(cls.html)
 
@@ -60,7 +61,7 @@ class TestTelemetryVisual(unittest.TestCase):
             self.assertIn(endpoint, self.js, endpoint)
 
     def test_static_page_has_no_external_dependencies(self):
-        self.assertEqual(self.parser.scripts, ["telemetry-viz.js"])
+        self.assertEqual(self.parser.scripts, JS_FILES)
         self.assertEqual(self.parser.styles, ["telemetry-viz.css"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
@@ -90,11 +91,27 @@ class TestTelemetryVisual(unittest.TestCase):
         ):
             self.assertIn(phrase, self.html, phrase)
 
+    def test_mission_console_ids_and_model_tokens(self):
+        need = [
+            "mission", "phaseList", "cycleFill", "cycleTime", "pickTotal",
+            "lastPick", "battMeta", "alarmState", "unitSel", "eventLog",
+            "feedMeta", "btnFault", "unitNote", "haltState",
+        ]
+        for node_id in need:
+            self.assertIn(node_id, self.parser.ids, node_id)
+        for token in ("UNITS", "missionStep", "signalsStep", "arNoise", "mulberry32",
+                      "injectFault", "AbortController", "pollDelay", "computeAlarm"):
+            self.assertIn(token, self.js, token)
+        self.assertIn("seeded synthetic mission model", self.js)
+        self.assertNotIn("setInterval(()=>{n++;const u=document.getElementById", self.html)
+
     def test_server_serves_local_assets(self):
         server = (ROOT / "scripts" / "telemetry_server.py").read_text(encoding="utf-8")
         self.assertIn("/telemetry.html", server)
-        self.assertIn("/telemetry-viz.css", server)
-        self.assertIn("/telemetry-viz.js", server)
+        self.assertIn('path.startswith(("/telemetry-", "/console-"))', server)
+        self.assertIn('path in ("/console.css", "/console.js")', server)
+        self.assertIn('(".css", ".js")', server)
+        self.assertIn("console.html", server)
 
     def test_tools_licences_verified(self):
         tools = json.loads(TOOLS.read_text(encoding="utf-8"))["tools"]
