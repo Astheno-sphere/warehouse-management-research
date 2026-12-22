@@ -30,15 +30,15 @@ class H(BaseHTTPRequestHandler):
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         events = data if isinstance(data, list) else [data]
         results = [store.add(e) for e in events]
-        crit = [a for a in alerts(store.all()) if a["status"]=="CRITICAL"]
+        crit = [a for a in alerts(store.accepted()) if a["status"]=="CRITICAL"]
         notify(crit)
         self._send({"stored": len(events), "accepted": sum(r["accepted"] for r in results),
                     "total_in_store": store.count(), "critical_alerts": len(crit)})
     def do_GET(self):
         if self.path == "/health": return self._send({"ok":True,"events":store.count()})
-        if self.path == "/pareto": return self._send(aggregate(store.all()))
-        if self.path == "/fleet": return self._send({"fleet": fleet_health(store.all())})
-        if self.path == "/alerts": return self._send({"alerts": alerts(store.all())})
+        if self.path == "/pareto": return self._send(aggregate(store.accepted()))
+        if self.path == "/fleet": return self._send({"fleet": fleet_health(store.accepted())})
+        if self.path == "/alerts": return self._send({"alerts": alerts(store.accepted())})
         if self.path in ("/", "/dashboard", "/telemetry.html"):
             page = "docs/telemetry.html" if self.path == "/telemetry.html" else "dashboard.html"
             body = pathlib.Path(page).read_bytes()
@@ -46,7 +46,7 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Length",str(len(body))); self.end_headers()
             return self.wfile.write(body)
         if self.path == "/ecn":
-            body = ecn_draft(store.all(), "case-picker-30kg-v2").encode()
+            body = ecn_draft(store.accepted(), "case-picker-30kg-v2").encode()
             self.send_response(200); self.send_header("Content-Type","text/markdown")
             self.send_header("Content-Length",str(len(body))); self.end_headers()
             return self.wfile.write(body)
