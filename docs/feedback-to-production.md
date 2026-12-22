@@ -60,3 +60,18 @@ Telemetry here is a schema and rules engine, not a live fleet.
 Severity weights are judgement until field data calibrates them.
 No fix auto-deploys to a safety-relevant machine; ECN approval
 and validation stay human. Cost and throughput remain proxies.
+
+## LLM bridge: which model, which tools, what trust
+Collection is Lockheed-shaped: IVHM health, RUL proxy, FRACAS
+records, severity Pareto, serial-number rollout. Feeding an LLM
+raw telemetry is wrong; feed it the aggregated evidence brief
+(warehouse_mcp/llm_bridge.py): top failure modes, named levers,
+theory tags, manuals to consult, guardrails, and an MCP tool plan.
+Model choice: any frontier LLM with tool calling (GPT, Muse,
+Gemini class) as proposer; deterministic solvers and the gate as
+verifier; SolidWorks and Ansys seats as physics check; human as
+release authority. Swap the LLM freely, the trust boundary does
+not move: LLM proposes, gate disposes, FEA validates, human approves.
+Manuals/practice mapped per subsystem: FMEA, poka-yoke, tribology,
+stiffness, tolerance, fatigue, reliability/MTBF, bearing L10,
+ISO 3691-4, EN ISO 12100, takt, TOC, OEE.
