@@ -1,0 +1,50 @@
+{
+  "name": "case-picker-30kg-v2",
+  "robot_class": "case-picking AMR (generic original design study)",
+  "payload_kg": 30,
+  "base_length_m": 1.4,
+  "base_width_m": 0.9,
+  "base_height_m": 0.45,
+  "mass_kg": 336.0,
+  "lift_height_m": 1.8,
+  "reach_m": 0.65,
+  "wheel_radius_m": 0.11,
+  "drive_motors": 2,
+  "battery_kwh": 3.84,
+  "max_speed_mps": 1.4,
+  "accel_mps2": 0.5,
+  "case_m": {
+    "h": 0.35,
+    "l": 0.6,
+    "w": 0.4
+  },
+  "environment": "ambient + fresh grocery DC",
+  "gripper": {
+    "carriage_mass_kg": 15,
+    "clamp_force_n": 985.2096,
+    "cup_diameter_m": 0.08,
+    "friction_coeff": 0.4,
+    "type": "side-clamp + vacuum assist",
+    "vacuum_cups": 4,
+    "vacuum_kpa": 40
+  },
+  "mast": {
+    "lift_speed_mps": 1.0,
+    "section_depth_m": 0.18,
+    "section_width_m": 0.12,
+    "wall_m": 0.006,
+    "youngs_pa": 200000000000.0
+  },
+  "drive": {
+    "casters": 4,
+    "layout": "differential drive + 4 casters",
+    "suspension_travel_m": 0.02,
+    "track_m": 0.78,
+    "wheelbase_m": 0.95
+  },
+  "safety": {
+    "estop_count": 2,
+    "scanner_range_m": 5.0,
+    "speed_near_people_mps": 0.6
+  }
+}

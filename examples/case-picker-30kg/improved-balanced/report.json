@@ -1,0 +1,533 @@
+{
+  "spec": "case-picker-30kg-v2",
+  "goal": "balanced",
+  "steps": 9,
+  "initial": {
+    "gate_pass": true,
+    "failing": [],
+    "cost_usd": 5239,
+    "mass_kg": 420,
+    "runtime_h": 6.2,
+    "throughput_per_hour": 232,
+    "worst_margin": 1.033
+  },
+  "improved": {
+    "gate_pass": true,
+    "failing": [],
+    "cost_usd": 5053,
+    "mass_kg": 336.0,
+    "runtime_h": 8.0,
+    "throughput_per_hour": 303,
+    "worst_margin": 1.333
+  },
+  "improved_spec": {
+    "name": "case-picker-30kg-v2",
+    "robot_class": "case-picking AMR (generic original design study)",
+    "payload_kg": 30,
+    "base_length_m": 1.4,
+    "base_width_m": 0.9,
+    "base_height_m": 0.45,
+    "mass_kg": 336.0,
+    "lift_height_m": 1.8,
+    "reach_m": 0.65,
+    "wheel_radius_m": 0.11,
+    "drive_motors": 2,
+    "battery_kwh": 3.84,
+    "max_speed_mps": 1.4,
+    "accel_mps2": 0.5,
+    "case_m": {
+      "h": 0.35,
+      "l": 0.6,
+      "w": 0.4
+    },
+    "environment": "ambient + fresh grocery DC",
+    "gripper": {
+      "carriage_mass_kg": 15,
+      "clamp_force_n": 985.2096,
+      "cup_diameter_m": 0.08,
+      "friction_coeff": 0.4,
+      "type": "side-clamp + vacuum assist",
+      "vacuum_cups": 4,
+      "vacuum_kpa": 40
+    },
+    "mast": {
+      "lift_speed_mps": 1.0,
+      "section_depth_m": 0.18,
+      "section_width_m": 0.12,
+      "wall_m": 0.006,
+      "youngs_pa": 200000000000.0
+    },
+    "drive": {
+      "casters": 4,
+      "layout": "differential drive + 4 casters",
+      "suspension_travel_m": 0.02,
+      "track_m": 0.78,
+      "wheelbase_m": 0.95
+    },
+    "safety": {
+      "estop_count": 2,
+      "scanner_range_m": 5.0,
+      "speed_near_people_mps": 0.6
+    }
+  },
+  "changes": [
+    {
+      "step": 1,
+      "lever": "mass_kg",
+      "from": 420,
+      "to": 336.0,
+      "theory": [
+        "stability",
+        "DFM"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 4806,
+      "throughput_after": 232,
+      "loss_before": -0.2,
+      "loss_after": -0.2772
+    },
+    {
+      "step": 2,
+      "lever": "battery_kwh",
+      "from": 3.2,
+      "to": 3.84,
+      "theory": [
+        "reliability",
+        "OEE"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5062,
+      "throughput_after": 232,
+      "loss_before": -0.2772,
+      "loss_after": -0.3463
+    },
+    {
+      "step": 3,
+      "lever": "mast.lift_speed_mps",
+      "from": 0.5,
+      "to": 0.6,
+      "theory": [
+        "takt",
+        "OEE"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5062,
+      "throughput_after": 252,
+      "loss_before": -0.3463,
+      "loss_after": -0.3635
+    },
+    {
+      "step": 4,
+      "lever": "mast.lift_speed_mps",
+      "from": 0.6,
+      "to": 0.72,
+      "theory": [
+        "takt",
+        "OEE"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5062,
+      "throughput_after": 271,
+      "loss_before": -0.3635,
+      "loss_after": -0.3799
+    },
+    {
+      "step": 5,
+      "lever": "mast.lift_speed_mps",
+      "from": 0.72,
+      "to": 0.864,
+      "theory": [
+        "takt",
+        "OEE"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5062,
+      "throughput_after": 289,
+      "loss_before": -0.3799,
+      "loss_after": -0.3954
+    },
+    {
+      "step": 6,
+      "lever": "mast.lift_speed_mps",
+      "from": 0.864,
+      "to": 1.0,
+      "theory": [
+        "takt",
+        "OEE"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5062,
+      "throughput_after": 303,
+      "loss_before": -0.3954,
+      "loss_after": -0.4075
+    },
+    {
+      "step": 7,
+      "lever": "gripper.clamp_force_n",
+      "from": 1200,
+      "to": 1104.0,
+      "theory": [
+        "FMEA",
+        "poka-yoke"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5058,
+      "throughput_after": 303,
+      "loss_before": -0.4075,
+      "loss_after": -0.4077
+    },
+    {
+      "step": 8,
+      "lever": "gripper.clamp_force_n",
+      "from": 1104.0,
+      "to": 1015.68,
+      "theory": [
+        "FMEA",
+        "poka-yoke"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5055,
+      "throughput_after": 303,
+      "loss_before": -0.4077,
+      "loss_after": -0.4079
+    },
+    {
+      "step": 9,
+      "lever": "gripper.clamp_force_n",
+      "from": 1015.68,
+      "to": 985.2096,
+      "theory": [
+        "FMEA",
+        "poka-yoke"
+      ],
+      "gate_pass_after": true,
+      "failing_after": [],
+      "cost_usd_after": 5053,
+      "throughput_after": 303,
+      "loss_before": -0.4079,
+      "loss_after": -0.408
+    }
+  ],
+  "pareto": [
+    {
+      "label": "mass_kg 336.0 -> 268.8",
+      "cost_usd": 4707,
+      "mass_kg": 268.8,
+      "throughput_per_hour": 303,
+      "worst_margin": 1.34
+    },
+    {
+      "label": "max_speed_mps 1.4 -> 1.5",
+      "cost_usd": 5053,
+      "mass_kg": 336.0,
+      "throughput_per_hour": 310,
+      "worst_margin": 1.3
+    }
+  ],
+  "diagnosis": {
+    "independence_ratio": 0.222,
+    "contradictions": [
+      {
+        "dp": "mass_kg",
+        "improves": [
+          "FR3_stability"
+        ],
+        "worsens": [
+          "FR6_endurance",
+          "FR7_mobility"
+        ],
+        "triz": "counterweight vs energy: ballast low and inboard; segmentation of ballast"
+      },
+      {
+        "dp": "max_speed_mps",
+        "improves": [
+          "FR9_cycle"
+        ],
+        "worsens": [
+          "FR6_endurance",
+          "FR8_safety_stop"
+        ],
+        "triz": "speed vs stopping distance: zone speed control; feedback"
+      }
+    ]
+  },
+  "notes": [
+    "Rule-based and deterministic; no AI or certification claim.",
+    "mass_kg moves are lightweighting targets to verify with CAD mass properties.",
+    "Gate formulas are design-study estimates; confirm in Rhino/SolidWorks and FEA before metal.",
+    "The loop accepts only moves that lower the weighted loss; a failing gate costs +100 per check."
+  ],
+  "diagnosis_full": {
+    "spec": "case-picker-30kg-v2",
+    "gate_pass": true,
+    "failing_now": [],
+    "margins": {
+      "gate_pass": true,
+      "worst_margin": 1.033,
+      "ratios": {
+        "tip_over_factor": 7.24,
+        "battery_runtime_h": 1.033,
+        "clamp_hold_sf": 1.63,
+        "vacuum_assist_sf": 1.37,
+        "mast_deflection_mm": 90.0,
+        "mast_bending_stress_mpa": 109.091
+      }
+    },
+    "cost": {
+      "currency": "USD",
+      "estimate": 5239,
+      "bom": {
+        "structure": 2100,
+        "battery": 1280,
+        "drive": 189,
+        "gripper": 338,
+        "sensing_controls": 900,
+        "assembly": 432
+      },
+      "note": "rough proxy (structure 5 USD/kg, battery 400 USD/kWh, assembly 12 USD/part); not a quote"
+    },
+    "production": {
+      "cycle_model_s": {
+        "travel_s": 4.29,
+        "lift_up_down_s": 7.2,
+        "grip_place_s": 4.0
+      },
+      "cycle_s": 15.52,
+      "capacity_per_hour": 232,
+      "bottleneck": "lift_up_down_s",
+      "bottleneck_share": 0.46,
+      "oee_note": "assumed 0.90 availability x 0.95 performance x 0.99 quality = 0.846; adjust per site",
+      "capacity_oee_per_hour": 196.3,
+      "demand_per_hour": 200.0,
+      "takt_s": 18.0,
+      "takt_vs_cycle": "pass",
+      "robots_needed_at_oee": 2,
+      "little_law_wip": 0.86,
+      "little_law_note": "WIP = throughput x cycle time (Little 1961); units in process at the cell"
+    },
+    "coupling": {
+      "independence_ratio": 0.222,
+      "ideal": "axiomatic design: each FR driven by one DP (ratio 1.0)",
+      "functional_requirements": [
+        {
+          "fr": "FR1_hold",
+          "metric": "clamp_hold_sf",
+          "dominant_dp": "gripper.clamp_force_n",
+          "effect": 1.012,
+          "other_dps": [
+            "gripper.friction_coeff"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR2_vacuum",
+          "metric": "vacuum_assist_sf",
+          "dominant_dp": "gripper.cup_diameter_m",
+          "effect": 2.044,
+          "other_dps": [],
+          "independent": true
+        },
+        {
+          "fr": "FR3_stability",
+          "metric": "tip_over_factor",
+          "dominant_dp": "mass_kg",
+          "effect": 0.81,
+          "other_dps": [
+            "reach_m"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR4_stiffness",
+          "metric": "mast_deflection_mm",
+          "dominant_dp": "mast.section_depth_m",
+          "effect": 2.0,
+          "other_dps": [
+            "mast.wall_m",
+            "reach_m"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR5_strength",
+          "metric": "mast_bending_stress_mpa",
+          "dominant_dp": "mast.section_depth_m",
+          "effect": 0.909,
+          "other_dps": [
+            "mast.wall_m",
+            "reach_m"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR6_endurance",
+          "metric": "battery_runtime_h",
+          "dominant_dp": "battery_kwh",
+          "effect": 0.968,
+          "other_dps": [
+            "max_speed_mps",
+            "mass_kg"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR7_mobility",
+          "metric": "torque_per_motor_nm",
+          "dominant_dp": "mass_kg",
+          "effect": -0.93,
+          "other_dps": [
+            "drive_motors"
+          ],
+          "independent": false
+        },
+        {
+          "fr": "FR8_safety_stop",
+          "metric": "stopping_distance_m",
+          "dominant_dp": "max_speed_mps",
+          "effect": -1.902,
+          "other_dps": [],
+          "independent": true
+        },
+        {
+          "fr": "FR9_cycle",
+          "metric": "picks_per_hour_est",
+          "dominant_dp": "mast.lift_speed_mps",
+          "effect": 0.474,
+          "other_dps": [
+            "max_speed_mps"
+          ],
+          "independent": false
+        }
+      ],
+      "contradictions": [
+        {
+          "dp": "mass_kg",
+          "improves": [
+            "FR3_stability"
+          ],
+          "worsens": [
+            "FR6_endurance",
+            "FR7_mobility"
+          ],
+          "triz": "counterweight vs energy: ballast low and inboard; segmentation of ballast"
+        },
+        {
+          "dp": "max_speed_mps",
+          "improves": [
+            "FR9_cycle"
+          ],
+          "worsens": [
+            "FR6_endurance",
+            "FR8_safety_stop"
+          ],
+          "triz": "speed vs stopping distance: zone speed control; feedback"
+        }
+      ],
+      "matrix": {
+        "battery_kwh": {
+          "battery_runtime_h": 0.968
+        },
+        "drive_motors": {
+          "torque_per_motor_nm": 0.872
+        },
+        "gripper.clamp_force_n": {
+          "clamp_hold_sf": 1.012
+        },
+        "gripper.cup_diameter_m": {
+          "vacuum_assist_sf": 2.044
+        },
+        "gripper.friction_coeff": {
+          "clamp_hold_sf": 1.012
+        },
+        "mass_kg": {
+          "tip_over_factor": 0.81,
+          "battery_runtime_h": -0.323,
+          "torque_per_motor_nm": -0.93
+        },
+        "mast.lift_speed_mps": {
+          "picks_per_hour_est": 0.474
+        },
+        "mast.section_depth_m": {
+          "mast_deflection_mm": 2.0,
+          "mast_bending_stress_mpa": 0.909
+        },
+        "mast.wall_m": {
+          "mast_deflection_mm": 1.0,
+          "mast_bending_stress_mpa": 0.909
+        },
+        "max_speed_mps": {
+          "battery_runtime_h": -0.484,
+          "stopping_distance_m": -1.902,
+          "picks_per_hour_est": 0.259
+        },
+        "reach_m": {
+          "tip_over_factor": -0.672,
+          "mast_deflection_mm": -1.0,
+          "mast_bending_stress_mpa": -0.909
+        }
+      },
+      "lever_theory": {
+        "battery_kwh": [
+          "reliability",
+          "OEE"
+        ],
+        "drive_motors": [
+          "reliability",
+          "TOC"
+        ],
+        "gripper.clamp_force_n": [
+          "FMEA",
+          "poka-yoke"
+        ],
+        "gripper.cup_diameter_m": [
+          "FMEA"
+        ],
+        "gripper.friction_coeff": [
+          "tribology",
+          "DFM"
+        ],
+        "mass_kg": [
+          "stability",
+          "DFM"
+        ],
+        "mast.lift_speed_mps": [
+          "takt",
+          "OEE"
+        ],
+        "mast.section_depth_m": [
+          "stiffness",
+          "DFM"
+        ],
+        "mast.wall_m": [
+          "DFM",
+          "cost"
+        ],
+        "max_speed_mps": [
+          "safety-ISO3691",
+          "OEE"
+        ],
+        "reach_m": [
+          "axiomatic-design",
+          "stability"
+        ]
+      }
+    },
+    "goals": [
+      "balanced",
+      "cost",
+      "mass",
+      "runtime",
+      "safety",
+      "throughput"
+    ],
+    "loop": "gate -> diagnose -> bounded move -> re-gate -> repeat -> pareto -> improved spec"
+  }
+}
