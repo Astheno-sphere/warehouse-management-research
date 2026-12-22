@@ -39,8 +39,9 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/pareto": return self._send(aggregate(store.all()))
         if self.path == "/fleet": return self._send({"fleet": fleet_health(store.all())})
         if self.path == "/alerts": return self._send({"alerts": alerts(store.all())})
-        if self.path in ("/", "/dashboard"):
-            body = pathlib.Path("dashboard.html").read_bytes()
+        if self.path in ("/", "/dashboard", "/telemetry.html"):
+            page = "docs/telemetry.html" if self.path == "/telemetry.html" else "dashboard.html"
+            body = pathlib.Path(page).read_bytes()
             self.send_response(200); self.send_header("Content-Type","text/html")
             self.send_header("Content-Length",str(len(body))); self.end_headers()
             return self.wfile.write(body)

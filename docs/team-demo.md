@@ -74,7 +74,7 @@ export TELEMETRY_TOKEN="choose-the-same-local-demo-token"
 python3 scripts/fleet_simulator.py http://127.0.0.1:8765/events 20 30
 ```
 
-Then open `http://127.0.0.1:8765/`. The static GitHub Pages telemetry page
+Then open `http://127.0.0.1:8765/telemetry.html` for the enhanced API-connected view, or `/` for the compact legacy dashboard. The static GitHub Pages telemetry page
 cannot call a server on another person's computer; it intentionally falls back
 to a labelled synthetic snapshot.
 
