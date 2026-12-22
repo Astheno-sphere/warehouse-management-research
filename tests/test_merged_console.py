@@ -55,14 +55,14 @@ class TestMergedConsole(unittest.TestCase):
             "diagBody", "diagTitle", "diagMeta", "diagRoot", "diagChecks",
             "diagTheory", "repairNow", "longTerm", "verifyList", "note",
             "btnSaveNote", "btnEcn", "noteState", "ecnOut", "timeline",
-            "fracas", "busMode", "clock",
+            "fracas", "busMode", "clock", "scenarioBtns", "scenarioOut",
         ]
         for node_id in need:
             self.assertIn(node_id, self.page.ids, node_id)
         self.assertEqual(len(self.page.ids), len(set(self.page.ids)), "duplicate ids")
 
     def test_local_dependencies_only(self):
-        self.assertEqual(self.page.scripts, ["console-data.js", "console.js"])
+        self.assertEqual(self.page.scripts, ["console-data.js", "console-scenarios.js", "console-scenarios2.js", "console.js"])
         self.assertEqual(self.page.styles, ["console.css"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
@@ -84,13 +84,13 @@ class TestMergedConsole(unittest.TestCase):
             self.assertIn(theory, self.data, theory)
 
     def test_shared_bus_keys_match_bench_and_telemetry(self):
-        for key in ("warehouse_halt", "warehouse_bus"):
+        for key in ("warehouse_halt", "warehouse_bus", "warehouse_gate"):
             self.assertIn(key, self.js, key)
             self.assertIn(key, self.bench, key)
         self.assertIn("warehouse_halt", self.telemetry)
         for token in ("warehouse_fracas", "BroadcastChannel", 'addEventListener("storage"', "localStorage"):
             self.assertIn(token, self.js, token)
-        for ev in ("ENGINEER_NOTE", "ECN_DRAFT", "PARETO_CLICK", "REPAIR", "HALT"):
+        for ev in ("ENGINEER_NOTE", "ECN_DRAFT", "PARETO_CLICK", "REPAIR", "HALT", "SCENARIO"):
             self.assertIn(ev, self.js, ev)
 
     def test_restart_rule_note_fracas_and_ecn(self):
