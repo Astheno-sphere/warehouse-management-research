@@ -145,6 +145,37 @@ class TestTelemetryApi(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertEqual(missing, {"error": "not found"})
 
+    def test_query_strings_assets_and_asset_traversal_guard(self):
+        self._start_server()
+        for path, text in (("/telemetry.html?v=3", "Fleet reliability"),
+                           ("/dashboard?x=1", "FLEET HEALTH")):
+            status, headers, body = self._request("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertIn("text/html", headers.get("Content-Type", ""))
+            self.assertIn(text, body.decode("utf-8"))
+        for asset, ctype in (("/telemetry-viz.css?v=2", "text/css"),
+                             ("/telemetry-viz.js?v=2", "application/javascript"),
+                             ("/telemetry-data.js?v=2", "application/javascript"),
+                             ("/console.css?v=2", "text/css"),
+                             ("/console.js?v=2", "application/javascript"),
+                             ("/console-data.js?v=2", "application/javascript"),
+                             ("/assets/architecture.svg", "image/svg+xml"),
+                             ("/assets/solwr-logo.svg", "image/svg+xml")):
+            status, headers, body = self._request("GET", asset)
+            self.assertEqual(status, 200, asset)
+            self.assertEqual(headers.get("Content-Type"), ctype, asset)
+            self.assertGreater(len(body), 100, asset)
+        for page, text in (("/console.html?v=2", "One loop: design, halt, diagnosis, repair, release"),
+                           ("/preview-merged.html", "MERGED PREVIEW")):
+            status, headers, body = self._request("GET", page)
+            self.assertEqual(status, 200, page)
+            self.assertIn("text/html", headers.get("Content-Type", ""))
+            self.assertIn(text, body.decode("utf-8"))
+        for bad in ("/assets/%2e%2e/telemetry.html", "/assets/nope.svg", "/assets/events.db"):
+            status, _, body = self._request("GET", bad)
+            self.assertEqual(status, 404, bad)
+            self.assertEqual(json.loads(body.decode("utf-8")), {"error": "not found"})
+
     def test_token_auth_and_single_event_ingest(self):
         self._start_server(token="live-api-test-token")
         event = {"failure_mode": "case_drop", "severity": 5, "asset_id": "CP-001",
