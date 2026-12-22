@@ -16,6 +16,8 @@ const PHASES = [
   { id: "return", label: "Return" }
 ];
 const PHASE_BASE = { travel_pick: 2.9, scan: 1.5, clamp: 1.6, lift: 2.5, travel_place: 3.1, place: 1.7, return: 2.9 };
+const PHASE_TOTAL = Object.values(PHASE_BASE).reduce((a, b) => a + b, 0);
+const DUTY = { clamp: Math.round(PHASE_BASE.clamp / PHASE_TOTAL * 100), lift: Math.round(PHASE_BASE.lift / PHASE_TOTAL * 100) };
 const TEMP_TARGET = { travel_pick: 57, scan: 49, clamp: 53, lift: 66, travel_place: 59, place: 47, return: 57, charge: 38 };
 const DRAIN = { travel_pick: 0.030, scan: 0.012, clamp: 0.020, lift: 0.040, travel_place: 0.030, place: 0.016, return: 0.030, charge: 0 };
 let currentUnit = "CP-007";
@@ -46,6 +48,12 @@ function phaseNow() {
 function missionStep(dt, t) {
   const u = UNITS[currentUnit];
   sim.t += dt;
+  /* Active halt on this unit: mission paused, picks drop to zero for the fault trace. */
+  if (typeof loopHaltedHere === "function" && loopHaltedHere()) {
+    sim.picks = 0;
+    pushSample("picks", 0, t, true, "crit");
+    return;
+  }
   if (sim.charging) {
     sim.batt = Math.min(100, sim.batt + 0.16 * dt);
     if (sim.batt >= 88) {
@@ -133,6 +141,15 @@ function setText(id, text) {
 }
 function computeAlarm() {
   const now = performance.now();
+  if (typeof loopHalt === "function") {
+    const lh = loopHalt();
+    if (lh) {
+      const d = typeof CONSOLE_MODES === "object" ? CONSOLE_MODES[lh.mode] : null;
+      const hu = lh.unit || "CP-007";
+      if (hu === currentUnit) return { level: "crit", text: `SYSTEM HALT: ${d ? d.label : lh.mode} on ${currentUnit} · ${d ? d.subsystem : "diagnosis ready"}` };
+      return { level: "crit", text: `FLEET HALT: ${hu} stopped · ${d ? d.label : lh.mode} · viewing ${currentUnit}` };
+    }
+  }
   if (faultUntil && now < faultUntil) return { level: "crit", text: `ALARM: vacuum loss on ${currentUnit} (synthetic fault)` };
   for (const s of SIGNALS) {
     if (s.lastState === "crit") return { level: "crit", text: `ALARM: ${s.label} below limit on ${currentUnit}` };
@@ -178,6 +195,9 @@ function updateMission() {
   setText("cycleTime", sim.lastCycle ? sim.lastCycle.toFixed(1) + " s" : "–");
   setText("pickTotal", String(sim.picksTotal));
   setText("lastPick", sim.lastPickT != null ? clockOf(sim.lastPickT) : "–");
+  const haltedNow = typeof loopHaltedHere === "function" && loopHaltedHere();
+  setText("dutyClamp", haltedNow ? "0% · halted" : DUTY.clamp + "% of cycle");
+  setText("dutyLift", haltedNow ? "0% · halted" : DUTY.lift + "% of cycle");
   const battV = byKey.batt.current;
   setText("battMeta", Number.isFinite(battV) ? fmt(battV, 0) + " %" + (sim.charging ? " · charging" : "") : "–");
   const updated = clockOf(now);
@@ -241,6 +261,7 @@ function injectFault() {
 }
 function genTick() {
   if (frozen || document.hidden) return;
+  if (typeof loopHaltedHere === "function" && loopHaltedHere()) return;
   missionStep(0.2, performance.now());
   if (!follow || motionReduced()) scheduleRender();
 }
