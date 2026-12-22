@@ -2,6 +2,8 @@
 
 ![Fleet telemetry console](docs/assets/telemetry-console.svg)
 
+![Feedback to production architecture](docs/assets/architecture.svg)
+
 **Play it live:** [test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [telemetry console](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)
 
 

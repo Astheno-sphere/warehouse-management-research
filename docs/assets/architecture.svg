@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520">
+<rect width="1600" height="520" fill="#0b0e11"/>
+<text x="40" y="52" fill="#c9d1d9" font-family="monospace" font-size="28" font-weight="bold">FEEDBACK TO PRODUCTION, SOLWR-CENTRED</text>
+<text x="40" y="84" fill="#6e7b8a" font-family="monospace" font-size="17">Grab patented studied never copied · Sort 300/600 pallets/h · WITRON group</text>
+<g font-family="monospace" font-size="18">
+<g><rect x="40" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="58" y="165" fill="#d3a23e">1 SENSE</text><text x="58" y="200" fill="#c9d1d9">ROS2 MQTT</text><text x="58" y="228" fill="#c9d1d9">OPC UA</text><text x="58" y="256" fill="#6e7b8a">Teleplot bench</text></g>
+<g><rect x="255" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="273" y="165" fill="#d3a23e">2 INGEST</text><text x="273" y="200" fill="#c9d1d9">envelope</text><text x="273" y="228" fill="#c9d1d9">SHA-256</text><text x="273" y="256" fill="#6e7b8a">auth webhook</text></g>
+<g><rect x="470" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="488" y="165" fill="#d3a23e">3 AGGREGATE</text><text x="488" y="200" fill="#c9d1d9">Pareto IVHM</text><text x="488" y="228" fill="#c9d1d9">health RUL</text><text x="488" y="256" fill="#6e7b8a">SQLite store</text></g>
+<g><rect x="685" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="703" y="165" fill="#d3a23e">4 DIAGNOSE</text><text x="703" y="200" fill="#c9d1d9">FRACAS</text><text x="703" y="228" fill="#c9d1d9">FMEA TRIZ</text><text x="703" y="256" fill="#6e7b8a">takt TOC OEE</text></g>
+<g><rect x="900" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="918" y="165" fill="#d3a23e">5 PROPOSE</text><text x="918" y="200" fill="#c9d1d9">LLM brief</text><text x="918" y="228" fill="#c9d1d9">MCP design</text><text x="918" y="256" fill="#6e7b8a">prepare-only</text></g>
+<g><rect x="1115" y="130" width="195" height="150" fill="#10141a" stroke="#1e2630"/><text x="1133" y="165" fill="#d3a23e">6 VERIFY</text><text x="1133" y="200" fill="#c9d1d9">gate 14/14</text><text x="1133" y="228" fill="#c9d1d9">STEP Rhino</text><text x="1133" y="256" fill="#6e7b8a">SW Ansys GH</text></g>
+<g><rect x="1330" y="130" width="230" height="150" fill="#10141a" stroke="#3fb68b"/><text x="1348" y="165" fill="#3fb68b">7 RELEASE</text><text x="1348" y="200" fill="#c9d1d9">human ECN</text><text x="1348" y="228" fill="#c9d1d9">serial rollout</text><text x="1348" y="256" fill="#6e7b8a">receipt fired</text></g>
+</g>
+<g stroke="#d3a23e" stroke-width="3"><path d="M235 205 H255"/><path d="M450 205 H470"/><path d="M665 205 H685"/><path d="M880 205 H900"/><path d="M1095 205 H1115"/><path d="M1310 205 H1330"/></g>
+<text x="40" y="350" fill="#c9d1d9" font-family="monospace" font-size="20">CAD: CadQuery STEP + Rhino fired · Grasshopper data trees · SolidWorks · Ansys · Onshape</text>
+<text x="40" y="392" fill="#c9d1d9" font-family="monospace" font-size="20">Theory: QFD · axiomatic · DFM/DFA · poka-yoke · stiffness · fatigue · reliability · ISO 3691-4</text>
+<text x="40" y="452" fill="#d3a23e" font-family="monospace" font-size="19">astheno-sphere.github.io/warehouse-management-research · /telemetry.html</text>
+</svg>

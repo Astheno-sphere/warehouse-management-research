@@ -1,5 +1,7 @@
 # Handoff for GPT (and any next builder) — read this first
 
+![Architecture](docs/assets/architecture.svg)
+
 - **Play live:** [Test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html) · [Repo](https://github.com/Astheno-sphere/warehouse-management-research)
 
 
