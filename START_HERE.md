@@ -1,6 +1,6 @@
 # Start here
 
-![Fleet telemetry console](docs/assets/telemetry-console.png)
+![Fleet telemetry console](docs/assets/telemetry-console.svg)
 
 **Play it live:** [test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [telemetry console](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)
 

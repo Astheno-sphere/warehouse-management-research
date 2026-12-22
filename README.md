@@ -1,6 +1,6 @@
 # Warehouse Innovation, centred on Solwr: Library, Frontier Robot MCP, Feedback Loop
 
-![Fleet telemetry console](docs/assets/telemetry-console.png)
+![Fleet telemetry console](docs/assets/telemetry-console.svg)
 
 **Play it live:** [test bench](https://astheno-sphere.github.io/warehouse-management-research/) · [telemetry console](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)
 
