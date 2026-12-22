@@ -115,6 +115,21 @@ by serial number. MCP tools: `feedback_ingest`, `feedback_pareto`,
 `scripts/synthetic_fleet_month.py` (20 robots, 197 events, case_drop
 owns 33 percent of severity weight). Synthetic, not field data.
 
+## Traceable telemetry to SolidWorks and Ansys
+
+`warehouse_mcp/digital_thread.py` adds a versioned telemetry envelope,
+idempotent append-only SQLite collection with a tamper-evident hash chain,
+controlled FRACAS state transitions, content-addressed CAD/CAE job packages,
+and verified worker receipts. MCP tools validate telemetry, move FRACAS state,
+prepare SolidWorks/Ansys work, and verify returned evidence.
+
+No licensed tool execution is claimed: without human approval SolidWorks stays
+inspect-only and Ansys prepare-only. A job remains
+`generated-not-executed` until an isolated worker returns tool version,
+timestamps and artefact checksums bound to the exact package. Architecture,
+security boundary and official references:
+`docs/digital-thread-deployment.md`.
+
 ## Design loop proof
 
 `examples/case-picker-30kg/improved-balanced/`: balanced goal moved
