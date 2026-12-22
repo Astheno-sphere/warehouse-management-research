@@ -14,6 +14,13 @@ Logistics (HiMolde). The thesis of this repo: warehouse robots fail at the
 seam between logistics pain and mechanical design. One person who can read
 both sides, and automate the loop between them, designs better products.
 
+## Live pages
+
+- **Test bench:** https://astheno-sphere.github.io/warehouse-management-research/
+- **Telemetry / fleet health:** https://astheno-sphere.github.io/warehouse-management-research/telemetry.html
+- Local live API mode: `python3 scripts/telemetry_server.py 8765 events.db`
+  then `python3 scripts/fleet_simulator.py` and open the dashboard.
+
 ## Live test bench
 
 People can test the gate and inject field failures in the browser:
@@ -115,3 +122,11 @@ throughput 232 to 303 per hour, mass 420 to 336 kg, runtime 6.2 to
 8.0 h, gate 14/14 green, CadQuery STEP fired 36 parts written and
 re-read. Mass is a lightweighting target to verify in CAD, stated
 in the report.
+
+
+## Tags
+warehouse-robotics, case-picking, pallet-handling, solwr, witron,
+mcp, model-context-protocol, digital-thread, fracas, fleet-health,
+ivhm, predictive-maintenance, rhino, grasshopper, blender,
+solidworks, ansys, onshape, cadquery, design-loop, qfd, triz, fmea,
+takt, oee, theory-of-constraints, logistics, supply-chain
