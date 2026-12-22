@@ -11,21 +11,29 @@ function paintMode(){const m=$("mode");m.classList.toggle("live",apiLive);$("mod
 /* ---------- signal model ---------- */
 const SIGNALS=[
  {key:"clamp",label:"Clamp force",unit:"N",color:"#d3a23e",alias:["clamp","clamp_n","clamp_force","grip_force"],gaugeMin:900,gaugeMax:1500,direction:"low",watch:1050,crit:950,decimals:0,valueId:"gClamp"},
- {key:"temp",label:"Motor temp",unit:"°C",color:"#ef7469",alias:["temp","motor_temp","temperature","motor_temperature"],gaugeMin:20,gaugeMax:110,direction:"high",watch:72,crit:85,decimals:1,valueId:"gTemp"},
+ {key:"temp",label:"Motor temp",unit:"°C",color:"#6fa8ff",alias:["temp","motor_temp","temperature","motor_temperature"],gaugeMin:20,gaugeMax:110,direction:"high",watch:72,crit:85,decimals:1,valueId:"gTemp"},
  {key:"batt",label:"Battery",unit:"%",color:"#42b8aa",alias:["batt","battery","battery_pct","soc","battery_state"],gaugeMin:0,gaugeMax:100,direction:"low",watch:30,crit:15,decimals:0,valueId:"gBatt"},
- {key:"picks",label:"Picks / h",unit:"/h",color:"#9d8df1",alias:["picks","picks_h","picks_per_h","throughput"],gaugeMin:0,gaugeMax:400,direction:"low",watch:150,crit:100,decimals:0,valueId:"gPick"}
+ {key:"picks",label:"Throughput",unit:"picks/h",color:"#9d8df1",alias:["picks","picks_h","picks_per_h","throughput"],gaugeMin:0,gaugeMax:400,direction:"low",watch:150,crit:100,decimals:0,valueId:"gPick"}
 ];
 const byKey=Object.fromEntries(SIGNALS.map(s=>[s.key,s]));
-SIGNALS.forEach(s=>{s.visible=true;s.current=NaN;s.currentT=null;s.lastState=null;});
+SIGNALS.forEach(s=>{s.visible=true;s.current=NaN;s.currentT=null;s.lastState=null;s.shown=NaN;});
 const ALIAS={};SIGNALS.forEach(s=>{ALIAS[s.key]=s.key;s.alias.forEach(a=>ALIAS[a]=s.key);ALIAS[s.label.toLowerCase().replace(/\s+/g,"_")]=s.key;});
 const EMPTY="off";
 const RANK={ok:0,watch:1,crit:2,off:-1};
-function stateOf(sig,v){
+function stateOf(sig,v,prev){
  if(!Number.isFinite(v))return EMPTY;
- if(sig.direction==="low"){if(v<=sig.crit)return "crit";if(v<=sig.watch)return "watch";return "ok";}
- if(v>=sig.crit)return "crit";if(v>=sig.watch)return "watch";return "ok";
+ const band=(sig.gaugeMax-sig.gaugeMin)*0.02;
+ if(sig.direction==="low"){
+  if(v<=sig.crit)return "crit";
+  if(prev==="crit"||prev==="watch")return v>sig.watch+band?"ok":"watch";
+  return v<=sig.watch?"watch":"ok";
+ }
+ if(v>=sig.crit)return "crit";
+ if(prev==="crit"||prev==="watch")return v<sig.watch-band?"ok":"watch";
+ return v>=sig.watch?"watch":"ok";
 }
 function fmt(v,d){return Number.isFinite(v)?Number(v).toFixed(d==null?1:d):"–";}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
 function limitText(s){return (s.direction==="low"?"min":"max")+" "+s.watch+" "+s.unit}
 /* ---------- ring buffers, markers, console ---------- */
 const MAX_POINTS=900;
@@ -34,7 +42,7 @@ const markers=[];
 const wallStart=Date.now()-performance.now();
 const logs=[];
 const seenAlerts=new Set();
-function log(msg,level){
+function pushLog(msg,level){
  logs.push({t:((performance.now())/1000).toFixed(1),msg,level:level||"info"});
  if(logs.length>60)logs.shift();
  const el=$("console");
@@ -42,16 +50,17 @@ function log(msg,level){
  el.innerHTML=logs.slice(-30).map(l=>`<div class="${esc(l.level)}">[${esc(l.t)}s] ${esc(l.msg)}</div>`).join("");
  el.scrollTop=el.scrollHeight;
 }
-function pushSample(key,v,t){
+function pushSample(key,v,t,smooth){
  const s=byKey[key];if(!s||!Number.isFinite(v))return false;
  const arr=buffers.get(key);
  arr.push({t,v});if(arr.length>MAX_POINTS)arr.shift();
  s.current=v;s.currentT=t;
- const st=stateOf(s,v);
+ if(!smooth||!Number.isFinite(s.shown))s.shown=v;
+ const st=stateOf(s,v,s.lastState);
  if(st!==s.lastState){
   if(s.lastState!==null&&s.lastState!==EMPTY){
-   if(st==="ok")log(`${s.label} back to OK (${fmt(v,s.decimals)} ${s.unit})`,"ok");
-   else log(`${s.label} ${st.toUpperCase()}: ${fmt(v,s.decimals)} ${s.unit} · ${limitText(s)}`,st);
+   if(st==="ok")pushLog(`${s.label} back to OK (${fmt(v,s.decimals)} ${s.unit})`,"ok");
+   else pushLog(`${s.label} ${st.toUpperCase()}: ${fmt(v,s.decimals)} ${s.unit} · ${limitText(s)}`,st);
    if(st!=="ok"){markers.push({t,label:s.label.split(" ")[0],state:st});if(markers.length>40)markers.shift();}
   }
  }
@@ -63,7 +72,7 @@ let pendingHeader=null;
 function tokensOf(line){return line.trim().replace(/^#+\s*/,"").split(/[,\s\t]+/).filter(Boolean);}
 function ingestLine(rawLine){
  const trimmed=String(rawLine||"").trim();if(!trimmed)return "";
- if(trimmed.startsWith("#")){pendingHeader=tokensOf(trimmed);log("Header set: "+pendingHeader.join(", "),"info");return "header: "+pendingHeader.join(", ");}
+ if(trimmed.startsWith("#")){pendingHeader=tokensOf(trimmed);pushLog("Header set: "+pendingHeader.join(", "),"info");return "header: "+pendingHeader.join(", ");}
  const now=performance.now();let count=0;const unknown=[];
  const parsePairs=text=>{
   for(const part of text.replace(/^>\s*/,"").split(",")){
@@ -90,22 +99,24 @@ function ingestLine(rawLine){
  }else if(/^>?\s*[A-Za-z_][\w \-]*\s*:/.test(trimmed)){
   parsePairs(trimmed);
  }else{
-  log("Could not parse line: "+trimmed.slice(0,80),"watch");return "";
+  pushLog("Could not parse line: "+trimmed.slice(0,80),"watch");return "";
  }
- if(!count){log("No known signal in line: "+trimmed.slice(0,80),"watch");return "";}
+ if(!count){pushLog("No known signal in line: "+trimmed.slice(0,80),"watch");return "";}
  const msg=`Parsed ${count} value${count===1?"":"s"}${unknown.length?" · ignored: "+unknown.join(", "):""}`;
- log(msg,unknown.length?"watch":"ok");
+ pushLog(msg,unknown.length?"watch":"ok");
  return msg;
 }
 /* ---------- gauges ---------- */
 const gaugeEls={};
 function arcPoint(frac){const a=Math.PI+Math.PI*Math.min(1,Math.max(0,frac));return {x:60+46*Math.cos(a),y:58+46*Math.sin(a)};}
+function gaugeTicks(){return [0.2,0.4,0.6,0.8].map(f=>{const a=Math.PI+Math.PI*f,x1=60+38*Math.cos(a),y1=58+38*Math.sin(a),x2=60+42*Math.cos(a),y2=58+42*Math.sin(a);return `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`;}).join(" ");}
+function motionReduced(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function buildGauges(){
  const wrap=$("gauges");wrap.innerHTML="";
  for(const s of SIGNALS){
   const el=document.createElement("div");el.className="gauge";
   el.innerHTML=`<div class="g-head"><span class="g-name">${esc(s.label)}</span><span class="g-state" data-state>–</span></div>`+
-   `<svg viewBox="0 0 120 70" aria-hidden="true"><path class="g-track" d="M14 58 A46 46 0 0 1 106 58"/><path class="g-fill" data-fill d=""/><line data-limit stroke="${C.muted}" stroke-width="2" stroke-linecap="round"/></svg>`+
+   `<svg viewBox="0 0 120 70" aria-hidden="true"><path class="g-track" d="M14 58 A46 46 0 0 1 106 58"/><path class="g-ticks" d="${gaugeTicks()}"/><path class="g-fill" data-fill d=""/><line data-limit stroke="${C.muted}" stroke-width="2" stroke-linecap="round"/></svg>`+
    `<div class="g-val"><b id="${s.valueId}">–</b><span>${esc(s.unit)}</span></div>`+
    `<div class="g-lim">${esc(limitText(s))}</div>`;
   wrap.appendChild(el);
@@ -116,16 +127,22 @@ function buildGauges(){
   gaugeEls[s.key]={fill:el.querySelector("[data-fill]"),state:el.querySelector("[data-state]"),val:el.querySelector("b")};
  }
 }
-function updateGauges(){
+function updateGauges(dt){
+ const reduce=motionReduced();
  for(const s of SIGNALS){
-  const g=gaugeEls[s.key],v=s.current,st=stateOf(s,v);
-  const frac=Number.isFinite(v)?(v-s.gaugeMin)/(s.gaugeMax-s.gaugeMin):0;
+  const g=gaugeEls[s.key],v=s.current,st=s.lastState||stateOf(s,v);
+  if(Number.isFinite(v)){
+   if(!Number.isFinite(s.shown)||reduce||!dt)s.shown=v;
+   else s.shown+=(v-s.shown)*(1-Math.exp(-dt/130));
+  }
+  const sv=Number.isFinite(s.shown)?s.shown:v;
+  const frac=Number.isFinite(sv)?(sv-s.gaugeMin)/(s.gaugeMax-s.gaugeMin):0;
   if(frac<=0.001){g.fill.setAttribute("d","M14 58");}
   else{const p=arcPoint(frac);g.fill.setAttribute("d",`M14 58 A46 46 0 ${frac>0.999?1:0} 1 ${p.x.toFixed(2)} ${p.y.toFixed(2)}`);}
   g.fill.style.stroke=st==="crit"?C.crit:st==="watch"?C.watch:s.color;
   g.state.textContent=Number.isFinite(v)?(st===EMPTY?"–":st.toUpperCase()):"–";
   g.state.className="g-state "+(st===EMPTY?"":st);
-  g.val.textContent=fmt(v,s.decimals);
+  g.val.textContent=fmt(sv,s.decimals);
  }
 }
 /* ---------- chart: stacked tracks, pan, zoom, hover ---------- */
@@ -160,6 +177,7 @@ function drawChart(){
  const t1=viewEnd,t0=t1-viewSpan;
  ctx.clearRect(0,0,w,h);ctx.fillStyle=C.panel;ctx.fillRect(0,0,w,h);
  const vis=SIGNALS.filter(s=>s.visible);
+ // vertical time grid across all tracks
  ctx.font="10px ui-sans-serif,system-ui,sans-serif";ctx.lineWidth=1;
  for(let k=0;k<=4;k++){
   const tt=t0+viewSpan*k/4,x=PAD_L+plotW*k/4;
@@ -188,33 +206,40 @@ function drawChart(){
   }else{lo=s.gaugeMin;hi=s.gaugeMax;}
   const yOf=v=>bot-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*rowH;
   const xOf=t=>PAD_L+(t-t0)/viewSpan*plotW;
+  // track separator + labels
   ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,PAD_T+idx*trackH);ctx.lineTo(w,PAD_T+idx*trackH);ctx.stroke();
   ctx.fillStyle=s.color;ctx.textAlign="left";ctx.font="700 11px ui-sans-serif,system-ui,sans-serif";
   ctx.fillText(s.label+" · "+s.unit,PAD_L+2,PAD_T+idx*trackH+11);
   ctx.fillStyle=C.muted;ctx.textAlign="right";ctx.font="10px ui-sans-serif,system-ui,sans-serif";
   ctx.fillText(fmt(s.current,s.decimals)+" "+s.unit,w-PAD_R,PAD_T+idx*trackH+11);
+  // y axis ticks
   ctx.textAlign="right";ctx.fillStyle=C.muted;
   ctx.fillText(fmt(hi,s.decimals),PAD_L-8,top+8);
   ctx.fillText(fmt(lo,s.decimals),PAD_L-8,bot);
+  // limit line
   if(s.watch>=lo&&s.watch<=hi){
    const ly=yOf(s.watch);
    ctx.save();ctx.strokeStyle=C.watch;ctx.globalAlpha=.55;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(PAD_L,ly);ctx.lineTo(w-PAD_R,ly);ctx.stroke();ctx.restore();
   }
+  // series
   const pts=[];
   for(const p of inView){if(p.t>t1)break;pts.push({x:xOf(p.t),y:yOf(p.v),t:p.t,v:p.v});}
   if(pts.length>1){
+   const last=pts[pts.length-1];
    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-   for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
-   ctx.strokeStyle=s.color;ctx.lineWidth=1.7;ctx.lineJoin="round";ctx.stroke();
-   ctx.lineTo(pts[pts.length-1].x,bot);ctx.lineTo(pts[0].x,bot);ctx.closePath();
-   ctx.globalAlpha=.08;ctx.fillStyle=s.color;ctx.fill();ctx.globalAlpha=1;
+   for(let i=1;i<pts.length-1;i++){
+    const p=pts[i],n=pts[i+1],mx=(p.x+n.x)/2,my=(p.y+n.y)/2;
+    ctx.quadraticCurveTo(p.x,p.y,mx,my);
+   }
+   ctx.lineTo(last.x,last.y);
+   ctx.strokeStyle=s.color;ctx.lineWidth=1.6;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+   ctx.lineTo(last.x,bot);ctx.lineTo(pts[0].x,bot);ctx.closePath();
+   const grad=ctx.createLinearGradient?ctx.createLinearGradient(0,top,0,bot):null;
+   if(grad){grad.addColorStop(0,rgba(s.color,.13));grad.addColorStop(1,rgba(s.color,0));ctx.fillStyle=grad;}
+   else{ctx.globalAlpha=.08;ctx.fillStyle=s.color;}
+   ctx.fill();ctx.globalAlpha=1;
   }
   if(pts.length){const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();}
-  for(const m of markers){
-   if(m.t<t0||m.t>t1)continue;
-   const mx=xOf(m.t);
-   ctx.save();ctx.strokeStyle=m.state==="crit"?C.crit:C.watch;ctx.globalAlpha=.5;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(mx,PAD_T+4);ctx.lineTo(mx,PAD_T+plotH);ctx.stroke();ctx.restore();
-  }
   if(hover){
    const ht=hover.time;let pick=null;
    if(ht>=t0&&ht<=t1){
@@ -230,6 +255,11 @@ function drawChart(){
    }
   }
  });
+ const shownMarkers=markers.filter(m=>m.t>=t0&&m.t<=t1).slice(-6);
+ for(const m of shownMarkers){
+  const mx=PAD_L+(m.t-t0)/viewSpan*plotW;
+  ctx.save();ctx.strokeStyle=m.state==="crit"?C.crit:C.watch;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx,PAD_T);ctx.lineTo(mx,PAD_T+7);ctx.stroke();ctx.restore();
+ }
  if(hover&&tips.length){
   const hx=PAD_L+(hover.time-t0)/viewSpan*plotW;
   ctx.strokeStyle="#c9ccd1";ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(hx,PAD_T);ctx.lineTo(hx,PAD_T+plotH);ctx.stroke();ctx.globalAlpha=1;
@@ -300,27 +330,43 @@ function updateStats(){
  $("hists").innerHTML=html;
 }
 /* ---------- render loop ---------- */
-let raf=null,lastHeavy=-1000;
+let raf=null,lastHeavy=-1000,lastFrame=0;
+function shouldAnimate(){return !motionReduced()&&!frozen&&!document.hidden&&follow;}
 function scheduleRender(){
  if(raf)return;
- raf=requestAnimationFrame(()=>{
-  raf=null;
-  drawChart();updateGauges();drawStrip();
-  const now=performance.now();
-  if(now-lastHeavy>500){lastHeavy=now;updateStats();}
- });
+ raf=requestAnimationFrame(frame);
 }
-/* ---------- synthetic signal generator (labelled demo) ---------- */
+function frame(ts){
+ raf=null;
+ const dt=lastFrame?Math.min(80,Math.max(8,ts-lastFrame)):16;lastFrame=ts;
+ drawChart();updateGauges(dt);drawStrip();
+ if(ts-lastHeavy>500){lastHeavy=ts;updateStats();}
+ if(shouldAnimate())scheduleRender();else lastFrame=0;
+}
+/* ---------- synthetic signal generator (labelled demo, duty-cycle pick model) ---------- */
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-let simT=0;
+const sim={clock:0,temp:61,batt:78,picks:318,cycle:11.2,phase:3.4};
+function simStep(dt,t){
+ sim.clock+=dt;sim.phase+=dt;
+ if(sim.phase>=sim.cycle){sim.phase-=sim.cycle;sim.cycle=10.8+Math.random()*0.9;}
+ const lifting=sim.phase>1.2&&sim.phase<6.2;
+ const releasing=sim.phase>sim.cycle-1.0;
+ let clampTarget=1240+18*Math.sin(sim.clock/55);
+ if(releasing)clampTarget=1140+12*Math.sin(sim.clock*0.4);
+ else if(sim.phase<0.7)clampTarget=1280;
+ pushSample("clamp",clampTarget+gauss()*6,t,true);
+ const tempTarget=58+11*(lifting?1:0)+0.7*Math.sin(sim.clock/43);
+ sim.temp+=(tempTarget-sim.temp)*Math.min(1,dt/26)+gauss()*0.12;
+ pushSample("temp",sim.temp,t,true);
+ sim.batt-=dt*0.028;if(sim.batt<20)sim.batt=92;
+ pushSample("batt",sim.batt-(lifting?0.7:0)+gauss()*0.08,t,true);
+ const pickTarget=3600/sim.cycle+8*Math.sin(sim.clock/19);
+ sim.picks+=(pickTarget-sim.picks)*Math.min(1,dt/3)+gauss()*1.2;
+ pushSample("picks",sim.picks,t,true);
+}
 function genTick(){
  if(frozen||document.hidden)return;
- simT+=0.2;
- const t=performance.now();
- pushSample("clamp",1200+150*Math.sin(simT*0.7)+gauss()*14,t);
- pushSample("temp",61+14*Math.sin(simT/3)+gauss()*0.8,t);
- pushSample("batt",78-((simT*0.5)%60),t);
- pushSample("picks",232+90*Math.sin(simT/2.3)+gauss()*6,t);
+ simStep(0.2,performance.now());
  scheduleRender();
 }
 /* ---------- console + legend + controls ---------- */
@@ -337,12 +383,12 @@ function setFrozen(next){
  frozen=next;
  $("btnFreeze").setAttribute("aria-pressed",String(frozen));
  $("btnFreeze").textContent=frozen?"Resume":"Freeze";
- paintMode();log(frozen?"View frozen · feed paused":"Live feed resumed",frozen?"watch":"ok");scheduleRender();
+ paintMode();pushLog(frozen?"View frozen · feed paused":"Live feed resumed",frozen?"watch":"ok");scheduleRender();
 }
 function resetView(){
  viewSpan=DEFAULT_SPAN;follow=true;autoscale=true;hover=null;
  $("btnAuto").setAttribute("aria-pressed","true");
- log("View reset · live window, autoscale on","info");scheduleRender();
+ pushLog("View reset · live window, autoscale on","info");scheduleRender();
 }
 function exportCsv(){
  const times=new Set();
@@ -357,7 +403,7 @@ function exportCsv(){
  }
  const blob=new Blob(["\ufeff"+lines.join("\n")+"\n"],{type:"text/csv;charset=utf-8"});
  download("fleet-signals-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".csv",blob);
- log(`CSV export: ${sorted.length} rows, ${SIGNALS.length} signals`,"ok");
+ pushLog(`CSV export: ${sorted.length} rows, ${SIGNALS.length} signals`,"ok");
 }
 function download(name,blob){
  const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -365,7 +411,7 @@ function download(name,blob){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function savePng(){
- if(cv.toBlob)cv.toBlob(blob=>{if(!blob){log("PNG export failed: empty canvas","watch");return;}download("fleet-signals-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".png",blob);log("PNG export: "+Math.round(blob.size/1024)+" KB","ok");},"image/png");
+ if(cv.toBlob)cv.toBlob(blob=>{if(!blob){pushLog("PNG export failed: empty canvas","watch");return;}download("fleet-signals-"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".png",blob);pushLog("PNG export: "+Math.round(blob.size/1024)+" KB","ok");},"image/png");
 }
 function wireChart(){
  const rect=()=>cv.getBoundingClientRect();
@@ -415,8 +461,8 @@ function wireChart(){
 }
 function wireControls(){
  $("btnFreeze").addEventListener("click",()=>setFrozen(!frozen));
- $("btnAuto").addEventListener("click",()=>{autoscale=!autoscale;$("btnAuto").setAttribute("aria-pressed",String(autoscale));log(autoscale?"Autoscale on · Y fits the visible samples":"Autoscale off · fixed gauge ranges","info");scheduleRender();});
- $("btnLive").addEventListener("click",()=>{follow=true;hover=null;scheduleRender();log("Back to live window","info");});
+ $("btnAuto").addEventListener("click",()=>{autoscale=!autoscale;$("btnAuto").setAttribute("aria-pressed",String(autoscale));pushLog(autoscale?"Autoscale on · Y fits the visible samples":"Autoscale off · fixed gauge ranges","info");scheduleRender();});
+ $("btnLive").addEventListener("click",()=>{follow=true;hover=null;scheduleRender();pushLog("Back to live window","info");});
  $("btnReset").addEventListener("click",resetView);
  $("btnCsv").addEventListener("click",exportCsv);
  $("btnPng").addEventListener("click",savePng);
@@ -441,7 +487,7 @@ function render(data,live){
    const key=a.asset_id+"|"+a.status;if(seenAlerts.has(key))continue;seenAlerts.add(key);
    if(a.status==="OK")continue;
    const level=a.status==="CRITICAL"?"crit":"watch";
-   log(`Fleet alert ${a.asset_id}: ${a.status} · health ${a.health_score} · ${a.top_mode||""}`,level);
+   pushLog(`Fleet alert ${a.asset_id}: ${a.status} · health ${a.health_score} · ${a.top_mode||""}`,level);
    markers.push({t:performance.now(),label:a.asset_id,state:level});
    if(markers.length>40)markers.shift();
   }
@@ -455,24 +501,18 @@ async function tick(){
   const fleet=Array.isArray(f.fleet)?f.fleet:[];
   const wasLive=apiLive;
   render({events:Number(h.events)||0,assets:new Set(fleet.map(x=>x.asset_id)).size,pareto:p.pareto||[],alerts:a.alerts||[],fleet},true);
-  if(!wasLive)log("Local API connected · polling every 2 s","ok");
+  if(!wasLive)pushLog("Local API connected · polling every 2 s","ok");
  }catch(_){
-  if(apiLive)log("Local API lost · falling back to labelled synthetic snapshot","watch");
+  if(apiLive)pushLog("Local API lost · falling back to labelled synthetic snapshot","watch");
   render(fallback,false);
  }
 }
 /* ---------- boot ---------- */
 buildGauges();buildLegend();wireControls();wireChart();
-log("Browser demo · synthetic signal generator, 5 Hz · no production telemetry","info");
+pushLog("Browser demo · synthetic signal generator, 5 Hz duty-cycle pick model · no production telemetry","info");
 render(fallback,false);tick();setInterval(tick,2000);
 const boot=performance.now();
-for(let i=0;i<70;i++){
- simT+=0.2;const tt=boot-(70-i)*200;
- pushSample("clamp",1200+150*Math.sin(simT*0.7)+gauss()*14,tt);
- pushSample("temp",61+14*Math.sin(simT/3)+gauss()*0.8,tt);
- pushSample("batt",78-((simT*0.5)%60),tt);
- pushSample("picks",232+90*Math.sin(simT/2.3)+gauss()*6,tt);
-}
+for(let i=0;i<70;i++)simStep(0.2,boot-(70-i)*200);
 setInterval(genTick,200);
 scheduleRender();
 if(globalThis.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode("browser-demo|CP-007|case_drop|synthetic")).then(b=>{$("digest").textContent="Digest demonstration only · sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");});}

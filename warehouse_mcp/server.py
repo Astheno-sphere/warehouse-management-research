@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
+from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm, grasshopper_bundle  # noqa: E402
 from warehouse_mcp.feedback import aggregate, ecn_draft, ingest
 from warehouse_mcp.digital_thread import build_analysis_package, validate_telemetry
 from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
@@ -59,13 +59,13 @@ def problem_search(query: str) -> str:
 def adapter_status() -> str:
     """Honest per-tool status: fired here vs generated, needs licence/machine."""
     return json.dumps({
-        "rhino": "fired: headless rhino3dm .3dm authoring + re-read",
+        "rhino": "fired: headless rhino3dm .3dm authoring with named layers + re-read",
         "blender": "fired: headless build + render script",
         "cadquery": "fired: STEP assembly export + re-read (needs cadquery installed)",
-        "grasshopper": "generated: data-tree JSON + component; live run needs Rhino 8 bridge",
+        "grasshopper": "generated: data-tree JSON + GhPython component; live run needs Rhino 8 + Grasshopper (not fired here)",
         "onshape": "generated: FeatureScript; live run needs Onshape API keys",
-        "solidworks": "generated: VBA macro; live run needs Windows + licence",
-        "ansys": "generated: APDL; live run needs Ansys licence"}, indent=2)
+        "solidworks": "generated: full part-list VBA macro; live run needs Windows + SolidWorks licence (not fired here)",
+        "ansys": "generated: APDL for all parts; live run needs Ansys licence (not fired here)"}, indent=2)
 
 
 @mcp.tool()
@@ -93,6 +93,8 @@ def generate_cad(spec_json: str, target: str, out_dir: str) -> str:
     if target not in GENERATORS:
         return json.dumps({"error": f"unknown target {target}",
                            "targets": ["rhino", "cadquery", *GENERATORS]})
+    if target == "grasshopper":
+        return json.dumps({"gate": report, "generated": grasshopper_bundle(spec, out)}, indent=2)
     path = out / EXT[target]
     path.write_text(GENERATORS[target](spec))
     return json.dumps({"gate": report, "generated": str(path)}, indent=2)
