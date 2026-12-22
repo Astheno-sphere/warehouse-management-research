@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "telemetry.html"
+CSS = ROOT / "docs" / "telemetry-viz.css"
+JS = ROOT / "docs" / "telemetry-viz.js"
 TOOLS = ROOT / "library" / "tools.json"
 
 
@@ -13,25 +15,25 @@ class _Ids(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = []
-        self.external_scripts = []
-        self.external_styles = []
+        self.scripts = []
+        self.styles = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.append(attrs["id"])
-        src = attrs.get("src", "")
-        href = attrs.get("href", "")
-        if tag == "script" and src:
-            self.external_scripts.append(src)
-        if tag == "link" and href and attrs.get("rel") == "stylesheet":
-            self.external_styles.append(href)
+        if tag == "script" and attrs.get("src"):
+            self.scripts.append(attrs["src"])
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            self.styles.append(attrs.get("href", ""))
 
 
 class TestTelemetryVisual(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.html = PAGE.read_text(encoding="utf-8")
+        cls.css = CSS.read_text(encoding="utf-8")
+        cls.js = JS.read_text(encoding="utf-8")
         cls.parser = _Ids()
         cls.parser.feed(cls.html)
 
@@ -53,27 +55,29 @@ class TestTelemetryVisual(unittest.TestCase):
         for node_id in need:
             self.assertIn(node_id, self.parser.ids, node_id)
         for value_id in ("gClamp", "gTemp", "gBatt", "gPick"):
-            self.assertIn(value_id, self.html, value_id)
+            self.assertIn(value_id, self.js, value_id)
         for endpoint in ("/health", "/pareto", "/fleet", "/alerts"):
-            self.assertIn(endpoint, self.html, endpoint)
+            self.assertIn(endpoint, self.js, endpoint)
 
     def test_static_page_has_no_external_dependencies(self):
-        self.assertEqual(self.parser.external_scripts, [])
-        self.assertEqual(self.parser.external_styles, [])
-        script = re.search(r"<script>(.*?)</script>", self.html, re.S).group(1)
+        self.assertEqual(self.parser.scripts, ["telemetry-viz.js"])
+        self.assertEqual(self.parser.styles, ["telemetry-viz.css"])
+        combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
-            self.assertNotIn(banned, script, banned)
-        self.assertNotIn("cdn.", self.html.lower())
-        self.assertNotIn("https://unpkg.com", self.html.lower())
+            self.assertNotIn(banned, self.js, banned)
+        self.assertNotIn("cdn.", combined.lower())
+        self.assertNotIn("https://unpkg.com", combined.lower())
+        self.assertIsNone(re.search(r"<script[^>]+src=\"(https?:)?//", self.html))
 
     def test_dynamic_features_present(self):
-        script = re.search(r"<script>(.*?)</script>", self.html, re.S).group(1)
         for token in (
             "ingestLine", "pendingHeader", "parsePairs", "exportCsv", "savePng",
             "setFrozen", "stateOf", "drawStrip", "updateStats", "ResizeObserver",
             "pointermove", "wheel", "keydown", "toBlob",
         ):
-            self.assertIn(token, script, token)
+            self.assertIn(token, self.js, token)
+        for token in (".gauges", ".hist", "#liveChart", "#console", "@media"):
+            self.assertIn(token, self.css, token)
 
     def test_honest_labels_and_attribution(self):
         for phrase in (
@@ -85,6 +89,12 @@ class TestTelemetryVisual(unittest.TestCase):
             "GPL-3.0",
         ):
             self.assertIn(phrase, self.html, phrase)
+
+    def test_server_serves_local_assets(self):
+        server = (ROOT / "scripts" / "telemetry_server.py").read_text(encoding="utf-8")
+        self.assertIn("/telemetry.html", server)
+        self.assertIn("/telemetry-viz.css", server)
+        self.assertIn("/telemetry-viz.js", server)
 
     def test_tools_licences_verified(self):
         tools = json.loads(TOOLS.read_text(encoding="utf-8"))["tools"]
