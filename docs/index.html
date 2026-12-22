@@ -114,4 +114,17 @@ function inject(){
  ECN draft would carry this evidence to a human engineer. AI proposes, gate disposes.`;
 }
 document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));calc();
-</script><section style="padding:18px 36px"><img src="assets/architecture.svg" style="width:100%" alt="Architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer></body></html>
+</script><section style="padding:18px 36px"><img src="assets/architecture.svg" style="width:100%" alt="Architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer><section style="padding:18px 36px;font-family:monospace">
+<h2>SYSTEM HALT SIMULATION, BENCH TO TELEMETRY</h2>
+<p>Inject a failure here, it halts a unit on the telemetry console with engineer diagnosis.</p>
+<button onclick="sendToTelemetry('case_drop')">Halt: case drop</button>
+<button onclick="sendToTelemetry('motor_overheat')">Halt: motor overheat</button>
+<button onclick="sendToTelemetry('vacuum_loss')">Halt: vacuum loss</button>
+<a href="telemetry.html">Open telemetry console</a></section>
+<script>
+function sendToTelemetry(mode){
+ const evt={mode:mode,unit:"CP-007",ts:new Date().toISOString(),state:"HALTED"};
+ localStorage.setItem("warehouse_halt",JSON.stringify(evt));
+ location.href="telemetry.html#halt="+mode;
+}
+</script></body></html>

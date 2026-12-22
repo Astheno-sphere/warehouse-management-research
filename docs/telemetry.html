@@ -131,4 +131,19 @@ document.getElementById("unitSel").onchange=e=>{document.getElementById("alarmSt
 <h2>TELEMETRY MAPPING</h2>
 <p>Grab signals: clamp force, vacuum, motor temp, battery, picks/h, scanner stops.
 Sort signals: vision classification confidence, pallet type, quality grade, cycle time, reject rate.
-Both feed envelope, digest, FRACAS, ECN.</p></section><section style="padding:18px 36px"><h2>SYSTEM ARCHITECTURE</h2><img src="assets/architecture.svg" style="width:100%" alt="Feedback to production architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer></body></html>
+Both feed envelope, digest, FRACAS, ECN.</p></section><section style="padding:18px 36px"><h2>SYSTEM ARCHITECTURE</h2><img src="assets/architecture.svg" style="width:100%" alt="Feedback to production architecture"></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer><section style="padding:18px 36px;font-family:monospace">
+<h2>ENGINEER WORKBENCH, HALT DIAGNOSIS REPAIR</h2>
+<div id="haltState" style="color:#e4572e">No halt received. Inject from test bench.</div>
+<table style="width:100%;border-collapse:collapse">
+<tr><th align="left">Failure</th><th align="left">Diagnosis</th><th align="left">Theory</th><th align="left">Repair now</th><th align="left">Long-term assembly fix</th></tr>
+<tr><td>case_drop</td><td>clamp force / friction loss</td><td>FMEA, poka-yoke, tribology</td><td>raise clamp 1200 to 1500 N, inspect pads</td><td>pad material change, clamp sensor interlock in assembly</td></tr>
+<tr><td>motor_overheat</td><td>thermal derating exceeded</td><td>reliability, motor thermal</td><td>derate duty cycle, check cooling</td><td>larger motor frame, thermal sensor in harness</td></tr>
+<tr><td>vacuum_loss</td><td>cup seal / porous case</td><td>SPC, FMEA</td><td>replace cups, vacuum switch check</td><td>dual-circuit vacuum, cup array redesign</td></tr>
+</table>
+<p>Loop: halt, diagnose, repair note, ECN draft, gate verify, CAD adapter fire, human release, fleet rollout.</p></section>
+<script>
+(function(){try{const h=JSON.parse(localStorage.getItem("warehouse_halt")||"null");
+const m=(location.hash.match(/halt=([a-z_]+)/)||[])[1];
+if(h||m){document.getElementById("haltState").textContent=
+"SYSTEM HALT: "+(m||h.mode)+" on "+(h?h.unit:"CP-007")+" at "+(h?h.ts:"now")+" — unit stopped, engineer diagnosis below, repair note required before restart.";}}catch(e){}})();
+</script></body></html>
