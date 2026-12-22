@@ -64,11 +64,14 @@ class DigitalThreadTests(unittest.TestCase):
         self.assertEqual(ansys["operation"], "prepare_only")
         self.assertEqual(sw["status"], "generated-not-executed")
 
-    def test_approval_enables_scoped_worker_operation(self):
+    def test_approval_reference_cannot_self_authorize_worker_operation(self):
         job = build_analysis_package(event(), {"name": "robot-v2"},
                                      "ansys", "codex", "ECR-2026-004")
-        self.assertEqual(job["operation"], "solve")
-        self.assertEqual(job["authorization"]["required_scope"], "cae:solve")
+        self.assertEqual(job["operation"], "prepare_only")
+        self.assertEqual(job["authorization"]["required_scope"], "cae:prepare")
+        self.assertEqual(job["authorization"]["requested_scope"], "cae:solve")
+        self.assertFalse(job["approval"]["approved_for_execution"])
+        self.assertEqual(job["approval"]["status"], "pending-external-verification")
 
     def test_receipt_must_bind_package_and_prove_artifact(self):
         job = build_analysis_package(event(), {"name": "robot-v2"},

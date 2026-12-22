@@ -208,14 +208,18 @@ def build_analysis_package(telemetry: Mapping[str, Any], spec: Mapping[str, Any]
     event = validate_telemetry(telemetry)
     if not isinstance(spec, Mapping) or not spec.get("name"):
         raise ContractError("spec.name is required")
-    approved = bool(approval_ref)
+    approval_submitted = bool(approval_ref)
     if target == "solidworks":
-        operation = "propose_change_and_export" if approved else "inspect_only"
-        required_scope = "cad:write" if approved else "cad:inspect"
+        operation = "inspect_only"
+        requested_operation = "execute_change" if approval_submitted else operation
+        required_scope = "cad:inspect"
+        requested_scope = "cad:write" if approval_submitted else required_scope
         expected = ["mass-properties.json", "bom.json", "geometry.step"]
     else:
-        operation = "solve" if approved else "prepare_only"
-        required_scope = "cae:solve" if approved else "cae:prepare"
+        operation = "prepare_only"
+        requested_operation = "solve" if approval_submitted else operation
+        required_scope = "cae:prepare"
+        requested_scope = "cae:solve" if approval_submitted else required_scope
         expected = ["mesh-quality.json", "convergence.json", "results.json"]
     package = {
         "package_version": PACKAGE_VERSION,
@@ -224,9 +228,16 @@ def build_analysis_package(telemetry: Mapping[str, Any], spec: Mapping[str, Any]
         "status": "generated-not-executed",
         "requested_by": requested_by,
         "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "approval": {"human_required": True, "approval_ref": approval_ref,
-                     "approved_for_execution": approved},
+        "approval": {
+            "human_required": True,
+            "approval_ref": approval_ref,
+            "status": "pending-external-verification" if approval_submitted else "not-submitted",
+            "approved_for_execution": False,
+        },
         "authorization": {"required_scope": required_scope,
+                          "requested_scope": requested_scope,
+                          "requested_operation": requested_operation,
+                          "approval_service_must_promote_package": approval_submitted,
                           "worker_must_not_receive_client_token": True},
         "inputs": {
             "asset_id": event["asset_id"],

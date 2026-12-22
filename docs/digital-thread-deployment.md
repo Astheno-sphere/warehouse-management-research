@@ -19,8 +19,10 @@ before the repository may call the job fired.
    Closure requires verification evidence and an independent approval reference.
 5. `build_analysis_package` binds the telemetry digest, asset configuration and
    robot-spec digest to a SolidWorks or Ansys worker contract.
-6. No approval means read-only SolidWorks inspection or Ansys prepare-only.
-   Approval enables the narrowly scoped `cad:write` or `cae:solve` operation.
+6. The public MCP can only emit read-only SolidWorks inspection or Ansys
+   prepare-only work. An approval reference records a request for `cad:write`
+   or `cae:solve`, but cannot self-authorize it. A separate identity-aware
+   approval service must verify and promote the package for execution.
 7. The isolated licensed worker returns tool version, timestamps and output
    artefact checksums. `verify_execution_receipt` binds that receipt to the
    exact package. Only then is the claim `fired-with-verified-receipt`.
@@ -73,8 +75,9 @@ filesystem/network access, and log correlation IDs at every hop.
 
 ## Next production slices
 
-- Add idempotent storage keyed by event ID with WAL, migrations and append-only
-  audit rows. Keep the current permissive event store for legacy examples.
+- Add explicit migrations and FRACAS/audit projections around the implemented
+  event-ID idempotency, WAL storage and tamper-evident record chain. Keep the
+  current permissive event store for legacy examples.
 - Add ROS 2/MQTT/OPC UA adapters with bounded queues and offline replay.
 - Add OpenTelemetry spans for missions, pick cycles, CAD export and solver runs;
   keep asset IDs out of metric labels.
