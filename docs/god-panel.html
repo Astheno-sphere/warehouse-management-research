@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse God Panel</title>
+<style>body{margin:0;background:#07090c;color:#c9d1d9;font:13px/1.5 ui-monospace,monospace}
+header{padding:12px 18px;border-bottom:1px solid #1e2630;display:flex;justify-content:space-between}
+a{color:#d3a23e}.strip{display:flex;overflow-x:auto;border-bottom:1px solid #1e2630}
+.kpi{padding:8px 16px;border-right:1px solid #1e2630;min-width:140px}.kpi b{display:block;font-size:20px}
+.kpi i{font-style:normal;color:#6e7b8a;font-size:11px}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1px;background:#1e2630}
+.panel{background:#0d1117;padding:14px 16px}h2{font-size:11px;letter-spacing:.16em;color:#6e7b8a}
+.unit{display:inline-block;width:64px;margin:4px;padding:8px 4px;text-align:center;border:1px solid #1e2630;cursor:pointer}
+.ok{color:#3fb68b}.warn{color:#e0a458}.bad{color:#e4572e}
+button{background:#161c24;color:#c9d1d9;border:1px solid #1e2630;padding:7px 10px;margin:3px;cursor:pointer}
+#log{white-space:pre-wrap;min-height:160px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}</style></head><body>
+<header><b>WAREHOUSE GOD PANEL</b><span id="clock"></span>
+<span><a href="console.html">console</a> · <a href="./">bench</a> · <a href="telemetry.html">telemetry</a></span></header>
+<div class="strip">
+<div class="kpi"><i>FLEET</i><b id="kFleet">20</b></div><div class="kpi"><i>RUNNING</i><b id="kRun" class="ok">18</b></div>
+<div class="kpi"><i>HALTED</i><b id="kHalt" class="bad">1</b></div><div class="kpi"><i>PICKS/H</i><b id="kPick">241</b></div>
+<div class="kpi"><i>SORT/H</i><b id="kSort">312</b></div><div class="kpi"><i>OEE</i><b id="kOee">81%</b></div>
+<div class="kpi"><i>ALARMS</i><b id="kAlarm" class="warn">3</b></div></div>
+<div class="grid">
+<section class="panel"><h2>AISLE MAP, LIVE UNITS</h2><canvas id="map" width="900" height="420" style="width:100%"></canvas>
+<h2>LIVE SIGNALS</h2><canvas id="chart" width="900" height="180" style="width:100%"></canvas></section>
+<section class="panel"><h2>FLEET, CLICK UNIT</h2><div id="units"></div>
+<h2>SELECTED</h2><div id="sel">CP-007 health 62 WATCH vacuum_loss</div>
+<h2>SCENARIOS</h2>
+<button onclick="scen('peak_surge')">Peak surge</button><button onclick="scen('frozen')">Frozen</button>
+<button onclick="scen('case_crush')">Case crush</button><button onclick="scen('pallet_reject')">Pallet reject</button>
+<button onclick="scen('scanner')">Scanner occlusion</button><button onclick="recover()">Recover all</button></section>
+<section class="panel"><h2>EVENT STREAM</h2><div id="log"></div>
+<h2>ENGINEER ORDERS</h2><div id="orders">No orders. Trigger scenario.</div></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+setInterval(()=>$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC",1000);
+let units=Array.from({length:20},(_,i)=>({id:"CP-"+String(i+1).padStart(3,"0"),
+x:60+Math.random()*780,y:50+Math.random()*320,h:55+Math.random()*45,
+st:i===6?"HALTED":i<3?"WATCH":"RUNNING",mode:["vacuum_loss","case_drop","scanner","none"][i%4]}));
+function renderUnits(){$("units").innerHTML=units.map((u,i)=>
+`<span class="unit ${u.st==="HALTED"?"bad":u.st==="WATCH"?"warn":"ok"}" onclick="selectUnit(${i})">${u.id}<br>${Math.round(u.h)}</span>`).join("");
+$("kRun").textContent=units.filter(u=>u.st==="RUNNING").length;
+$("kHalt").textContent=units.filter(u=>u.st==="HALTED").length;}
+function selectUnit(i){const u=units[i];$("sel").textContent=u.id+" health "+Math.round(u.h)+" "+u.st+" "+u.mode;log("SELECT",u.id);}
+let lines=[];function log(t,d){lines.push(new Date().toISOString().slice(11,19)+" "+t+" "+d);
+$("log").textContent=lines.slice(-14).join("\n");}
+const ORD={peak_surge:"Add second Grab, lift lever up, Sort Double lane open. TOC bottleneck watch.",
+frozen:"Heated optics on, derate 20%, defrost cycle. Frozen variant sealing ECN.",
+case_crush:"Clamp down, fork primary, pad inspection. Pressure pads long-term.",
+pallet_reject:"Reject lane open, supplier feedback, SPC chart. Pool standard review.",
+scanner:"Speed near people down, clean optics, dual scanner geometry ECN."};
+function scen(name){units[6].st="HALTED";units[6].h=41;$("orders").textContent=ORD[name];
+$("kAlarm").textContent=4;log("SCENARIO",name+" CP-007 halted");renderUnits();}
+function recover(){units.forEach(u=>{if(u.st==="HALTED"){u.st="WATCH";u.h=68}});$("kAlarm").textContent=2;
+log("RECOVER","fleet restarted, gate re-verified");renderUnits();}
+renderUnits();log("GOD_PANEL","live fleet, scenarios, orders one surface");
+const mc=$("map").getContext("2d"),cc=$("chart").getContext("2d");let t=0,hist=[];
+setInterval(()=>{t+=.15;mc.clearRect(0,0,900,420);
+mc.strokeStyle="#1e2630";for(let x=60;x<900;x+=120){mc.strokeRect(x,30,70,360)}
+mc.fillStyle="#6e7b8a";mc.fillText("rack aisles",60,22);mc.fillText("Sort lane",760,22);
+units.forEach(u=>{if(u.st==="RUNNING"){u.x+=Math.sin(t+u.h)*1.6;u.y+=Math.cos(t/2+u.h)*1.1}
+mc.fillStyle=u.st==="HALTED"?"#e4572e":u.st==="WATCH"?"#e0a458":"#3fb68b";
+mc.beginPath();mc.arc(u.x,u.y,9,0,7);mc.fill();mc.fillStyle="#c9d1d9";mc.fillText(u.id.slice(3),u.x-10,u.y-14)});
+const pick=241+Math.sin(t)*24;$("kPick").textContent=Math.round(pick);
+$("kSort").textContent=Math.round(312+Math.sin(t/2)*28);$("kOee").textContent=Math.round(81+Math.sin(t/3)*4)+"%";
+hist.push(pick);if(hist.length>140)hist.shift();cc.clearRect(0,0,900,180);
+cc.strokeStyle="#1e2630";for(let y=20;y<180;y+=40){cc.beginPath();cc.moveTo(0,y);cc.lineTo(900,y);cc.stroke()}
+cc.strokeStyle="#d3a23e";cc.lineWidth=2;cc.beginPath();
+hist.forEach((v,i)=>{const x=i/139*880+10,y=165-(v-180)/140*145;i?cc.lineTo(x,y):cc.moveTo(x,y)});cc.stroke();
+},180);
+</script></body></html>
