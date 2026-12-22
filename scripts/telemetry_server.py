@@ -50,9 +50,13 @@ class H(BaseHTTPRequestHandler):
         if path in ("/", "/dashboard", "/telemetry.html"):
             page = "docs/telemetry.html" if path == "/telemetry.html" else "dashboard.html"
             return self._send_file(pathlib.Path(page), "text/html")
-        if path in ("/telemetry-viz.css", "/telemetry-viz.js"):
-            ctype = "text/css" if path.endswith(".css") else "application/javascript"
-            return self._send_file(pathlib.Path("docs" + path), ctype)
+        if path.startswith("/telemetry-") and path.endswith((".css", ".js")):
+            name = pathlib.Path(path).name
+            target = pathlib.Path("docs") / name
+            if path == "/" + name and target.is_file():
+                ctype = "text/css" if path.endswith(".css") else "application/javascript"
+                return self._send_file(target, ctype)
+            return self._send({"error":"not found"},404)
         if path.startswith("/assets/"):
             # Whitelisted docs assets only: basename + known image suffix, no traversal.
             name = pathlib.Path(path).name
