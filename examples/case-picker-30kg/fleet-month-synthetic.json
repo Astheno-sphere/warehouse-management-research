@@ -1,0 +1,143 @@
+{
+  "label": "SYNTHETIC fleet month, 20 robots, seeded 42, assumed rates in script",
+  "events": 197,
+  "aggregate": {
+    "events_in": 197,
+    "accepted": 197,
+    "pareto": [
+      {
+        "mode": "case_drop",
+        "events": 40,
+        "severity_weight": 200,
+        "cumulative_share": 0.329,
+        "subsystem": "gripper",
+        "levers": [
+          "gripper.clamp_force_n",
+          "gripper.friction_coeff"
+        ],
+        "theory": [
+          "FMEA",
+          "poka-yoke",
+          "tribology"
+        ]
+      },
+      {
+        "mode": "scanner_false_stop",
+        "events": 65,
+        "severity_weight": 130,
+        "cumulative_share": 0.544,
+        "subsystem": "sensing",
+        "levers": [
+          "safety.speed_near_people_mps"
+        ],
+        "theory": [
+          "safety-ISO3691",
+          "poka-yoke"
+        ]
+      },
+      {
+        "mode": "throughput_miss",
+        "events": 22,
+        "severity_weight": 66,
+        "cumulative_share": 0.652,
+        "subsystem": "system",
+        "levers": [
+          "mast.lift_speed_mps",
+          "max_speed_mps"
+        ],
+        "theory": [
+          "takt",
+          "TOC",
+          "OEE"
+        ]
+      },
+      {
+        "mode": "vacuum_loss",
+        "events": 14,
+        "severity_weight": 42,
+        "cumulative_share": 0.722,
+        "subsystem": "gripper",
+        "levers": [
+          "gripper.cup_diameter_m"
+        ],
+        "theory": [
+          "FMEA",
+          "SPC"
+        ]
+      },
+      {
+        "mode": "lift_stall",
+        "events": 10,
+        "severity_weight": 40,
+        "cumulative_share": 0.787,
+        "subsystem": "mast",
+        "levers": [
+          "mast.lift_speed_mps"
+        ],
+        "theory": [
+          "reliability",
+          "OEE"
+        ]
+      },
+      {
+        "mode": "case_crush",
+        "events": 10,
+        "severity_weight": 40,
+        "cumulative_share": 0.853,
+        "subsystem": "gripper",
+        "levers": [
+          "gripper.clamp_force_n"
+        ],
+        "theory": [
+          "FMEA",
+          "TRIZ"
+        ]
+      },
+      {
+        "mode": "wheel_slip",
+        "events": 19,
+        "severity_weight": 38,
+        "cumulative_share": 0.916,
+        "subsystem": "drive",
+        "levers": [
+          "mass_kg",
+          "max_speed_mps"
+        ],
+        "theory": [
+          "tribology",
+          "lean"
+        ]
+      },
+      {
+        "mode": "battery_short",
+        "events": 11,
+        "severity_weight": 33,
+        "cumulative_share": 0.97,
+        "subsystem": "base",
+        "levers": [
+          "battery_kwh"
+        ],
+        "theory": [
+          "reliability",
+          "OEE",
+          "SMED"
+        ]
+      },
+      {
+        "mode": "mast_flex",
+        "events": 6,
+        "severity_weight": 18,
+        "cumulative_share": 1.0,
+        "subsystem": "mast",
+        "levers": [
+          "mast.section_depth_m",
+          "mast.wall_m"
+        ],
+        "theory": [
+          "stiffness",
+          "tolerance"
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
+from warehouse_mcp.feedback import aggregate, ecn_draft, ingest
 from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
@@ -143,6 +144,22 @@ def improve_design_tool(spec_json: str, goal: str = "balanced", max_steps: int =
 def pareto_front_tool(spec_json: str) -> str:
     """Gate-passing one-lever variants on the cost vs throughput Pareto front."""
     return json.dumps(pareto_front(RobotSpec.from_json(spec_json)), indent=2)
+
+
+@mcp.tool(name="feedback_ingest")
+def feedback_ingest_tool(event_json: str) -> str:
+    """Classify one field failure event to subsystem, levers, theory."""
+    return json.dumps(ingest(json.loads(event_json)), indent=2)
+
+@mcp.tool(name="feedback_pareto")
+def feedback_pareto_tool(events_json: str) -> str:
+    """Severity-weighted Pareto of field failure events (FRACAS-lite)."""
+    return json.dumps(aggregate(json.loads(events_json)), indent=2)
+
+@mcp.tool(name="feedback_ecn_draft")
+def feedback_ecn_tool(events_json: str, spec_name: str) -> str:
+    """Draft engineering change note from field evidence. Human approves."""
+    return ecn_draft(json.loads(events_json), spec_name)
 
 
 if __name__ == "__main__":

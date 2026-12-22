@@ -1,8 +1,13 @@
-# Warehouse Innovation Library + Frontier Robot MCP
+# Warehouse Innovation, centred on Solwr: Library, Frontier Robot MCP, Feedback Loop
 
-A working library of frontier warehousing, and an MCP server that turns a
-warehouse problem into a parametric robot spec and generates build scripts
-for Rhino, Grasshopper (data trees), Blender, Onshape, SolidWorks and Ansys.
+Primary case: **Solwr Robotics, Ålesund** — Grab case picking and Sort
+pallet handling, now inside WITRON. Around that anchor, a working library
+of frontier warehousing research, and an MCP system that turns a warehouse
+problem into a parametric robot spec, generates build scripts for Rhino,
+Grasshopper (data trees), Blender, Onshape, SolidWorks and Ansys, improves
+the design inside an engineering gate, and learns from field failure
+feedback the way Dassault and Lockheed Martin run their digital threads.
+Grab is patented: studied as a problem, never copied as geometry.
 
 Built by Arshad Abbasia — mechanical engineer, MSc Sustainable Energy
 Logistics (HiMolde). The thesis of this repo: warehouse robots fail at the
@@ -82,3 +87,23 @@ with rack/pallet context.
 - Tools and images: `library/tools.json` (21 tools: WMS, fleet, robot software, modelling, simulation, vision) and `library/images.json` (8 licence-recorded Commons images, fetch via `scripts/fetch_images.py`). See `docs/tools-and-images.md`.
 
 - Dynamic layer: `warehouse_mcp/solvers.py` + MCP tools suggest_improvements, sweep_parameter, sensitivity, system_health, theory_lookup. Design and production theory wired to levers in `library/theory.json`. Reader journey for improving the pallet robot in `docs/theory-and-solvers.md`; second example at `examples/pallet-robot/spec.json`.
+
+
+## Feedback to production (field failure to gated fix)
+
+FRACAS-lite loop in `warehouse_mcp/feedback.py`, architecture in
+`docs/feedback-to-production.md`: telemetry events classified to
+subsystem, spec levers and theory; severity-weighted Pareto; design
+loop proposes; gate disposes; ECN draft for human approval; rollout
+by serial number. MCP tools: `feedback_ingest`, `feedback_pareto`,
+`feedback_ecn_draft`. Proof run on a labelled synthetic fleet month:
+`scripts/synthetic_fleet_month.py` (20 robots, 197 events, case_drop
+owns 33 percent of severity weight). Synthetic, not field data.
+
+## Design loop proof
+
+`examples/case-picker-30kg/improved-balanced/`: balanced goal moved
+throughput 232 to 303 per hour, mass 420 to 336 kg, runtime 6.2 to
+8.0 h, gate 14/14 green, CadQuery STEP fired 36 parts written and
+re-read. Mass is a lightweighting target to verify in CAD, stated
+in the report.
