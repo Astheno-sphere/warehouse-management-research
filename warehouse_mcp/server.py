@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from generators.generate import EXT, GENERATORS, build_cadquery_step, build_rhino_3dm  # noqa: E402
 from warehouse_mcp.feedback import aggregate, ecn_draft, ingest
+from warehouse_mcp.digital_thread import build_analysis_package, validate_telemetry
 from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
@@ -161,6 +162,19 @@ def feedback_ecn_tool(events_json: str, spec_name: str) -> str:
     """Draft engineering change note from field evidence. Human approves."""
     return ecn_draft(json.loads(events_json), spec_name)
 
+
+@mcp.tool(name="telemetry_validate")
+def telemetry_validate_tool(envelope_json: str) -> str:
+    """Validate and hash a versioned live-telemetry envelope."""
+    return json.dumps(validate_telemetry(json.loads(envelope_json)), indent=2)
+
+
+@mcp.tool(name="analysis_package")
+def analysis_package_tool(telemetry_json: str, spec_json: str, target: str) -> str:
+    """Build deterministic read-only SolidWorks or prepare-only Ansys work."""
+    return json.dumps(build_analysis_package(
+        json.loads(telemetry_json), json.loads(spec_json), target
+    ), indent=2)
 
 if __name__ == "__main__":
     mcp.run()

@@ -118,6 +118,19 @@ by serial number. MCP tools: `feedback_ingest`, `feedback_pareto`,
 `scripts/synthetic_fleet_month.py` (20 robots, 197 events, case_drop
 owns 33 percent of severity weight). Synthetic, not field data.
 
+## Traceable telemetry to SolidWorks and Ansys
+
+`warehouse_mcp/digital_thread.py` adds a strict versioned telemetry
+envelope, transaction-safe idempotent SQLite collection, payload re-hashing,
+a tamper-evident record chain and deterministic CAD/CAE job identity.
+
+The public MCP exposes telemetry validation plus read-only SolidWorks or
+prepare-only Ansys packages. It cannot accept caller identity or approval and
+cannot authorize mutation or solve. Jobs remain `generated-not-executed`.
+Production approval, trusted-worker attestation and released-result claims are
+explicit future boundaries, documented with official references in
+`docs/digital-thread-deployment.md`.
+
 ## Design loop proof
 
 `examples/case-picker-30kg/improved-balanced/`: balanced goal moved
