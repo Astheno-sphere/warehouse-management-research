@@ -36,7 +36,24 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 </style></head><body>
 <header><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
 <div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">Browser design-study demo · labelled synthetic failures · simplified formulas ·
-<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div></header>
+<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div><section style="padding:16px 36px;font-family:monospace;border-bottom:1px solid #1e2630">
+<h2>CONCORDANCE, WHOLE SYSTEM ON THIS PAGE</h2>
+<p><b>Design</b> sliders + gate below · <b>Operations</b> <span id="concHalt">CP-007 WATCH</span> ·
+<b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor ·
+<b>Test</b> 14-check gate · <b>Thread</b> envelope, digest, FRACAS, ECN</p>
+<p><button onclick="concScen('peak_surge')">Peak surge</button>
+<button onclick="concScen('frozen')">Frozen</button>
+<button onclick="concScen('case_crush')">Case crush</button>
+<button onclick="concScen('pallet_reject')">Pallet reject</button>
+<a href="telemetry.html">Telemetry</a> · <a href="console.html">Console</a> · <a href="god.html">God view</a></p>
+<div id="concOut">Scenario state appears here and in telemetry, same bus.</div></section>
+<script>
+function concScen(n){document.getElementById("concHalt").textContent="HALT CP-007 "+n;
+document.getElementById("concOut").textContent=n+": engineer order issued, theory cited, repair and long-term assembly fix in telemetry workbench.";
+const bus=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
+bus.push({ts:new Date().toISOString().slice(11,19),type:"SCENARIO",mode:n,unit:"CP-007"});
+localStorage.setItem("warehouse_bus",JSON.stringify(bus));}
+</script></header>
 <div class="grid">
 <div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
