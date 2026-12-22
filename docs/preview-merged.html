@@ -7,4 +7,18 @@ h2{font-size:13px;letter-spacing:.14em;margin:8px 14px}</style></head><body>
 <header><b>MERGED PREVIEW, view in view</b> · current dashboards untouched · left prevent by design, right predict in operations · halt travels left to right</header>
 <div class="grid"><div><h2>1 PREVENT BY DESIGN</h2><iframe src="./"></iframe></div>
 <div><h2>2 PREDICT IN OPERATIONS</h2><iframe src="telemetry.html"></iframe></div></div>
-</body></html>
+<section style="padding:16px 20px">
+<h2>EVENT BUS · HALT TIMELINE · ENGINEER NOTE</h2>
+<pre id="busLog" style="background:#10141a;border:1px solid #1e2630;padding:12px"></pre>
+<textarea id="engNote" rows="3" style="width:100%;background:#10141a;color:#c9d1d9;border:1px solid #1e2630" placeholder="Engineer repair note: diagnosis, theory, repair now, long-term assembly fix"></textarea>
+<button onclick="saveNote()">Save note to FRACAS</button> <span id="noteState"></span></section>
+<script>
+function renderBus(){const ev=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
+document.getElementById("busLog").textContent=ev.slice(-12).map(e=>e.ts+" "+e.type+" "+(e.mode||"")+" "+(e.unit||"")).join("\n")||"bus empty, inject halt on left dashboard";}
+function saveNote(){const n=document.getElementById("engNote").value;
+const ev=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
+ev.push({ts:new Date().toISOString().slice(11,19),type:"ENGINEER_NOTE",mode:n.slice(0,60)});
+localStorage.setItem("warehouse_bus",JSON.stringify(ev));
+document.getElementById("noteState").textContent="saved";renderBus();}
+window.addEventListener("storage",renderBus);renderBus();setInterval(renderBus,2000);
+</script></body></html>

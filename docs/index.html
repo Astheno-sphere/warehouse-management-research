@@ -125,6 +125,9 @@ document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));
 function sendToTelemetry(mode){
  const evt={mode:mode,unit:"CP-007",ts:new Date().toISOString(),state:"HALTED"};
  localStorage.setItem("warehouse_halt",JSON.stringify(evt));
+ const bus=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
+ bus.push({ts:new Date().toISOString().slice(11,19),type:"HALT",mode:mode,unit:"CP-007"});
+ localStorage.setItem("warehouse_bus",JSON.stringify(bus));
  location.href="telemetry.html#halt="+mode;
 }
 </script></body></html>
