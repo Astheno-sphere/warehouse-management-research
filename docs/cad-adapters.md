@@ -16,6 +16,21 @@ report separates fired from generated. Rhino is fired headless here; Grasshopper
 SolidWorks and Ansys remain generated until their real machine or licence seat
 runs them. Live HTTP API checks live in `tests/test_telemetry_api.py`.
 
+## Smoke run
+
+`scripts/smoke_cad.py` runs every generator on both example specs and fires
+the targets that can run on this machine. Run:
+`python3 scripts/smoke_cad.py [--out DIR] [--generated-only] [--json]`.
+
+Result on 2026-12-22 (Python 3.12, rhino3dm 9.2.0, cadquery 2.8.0):
+
+| Spec | Grasshopper | Rhino | CadQuery | SolidWorks | Ansys | Onshape | Blender |
+|---|---|---|---|---|---|---|---|
+| case-picker-30kg-v2 | generated, text checks pass | fired: 36 objects, 36 names, 6 layers, metres | fired: 36 written, 36 solids re-read, bbox 1400 x 950 x 2250 mm | generated, text checks pass | generated, text checks pass | generated, text checks pass | generated, not fired: blender binary absent |
+| pallet-robot-v1 | generated, text checks pass | fired: 36 objects, 36 names, 6 layers, metres | fired: 36 written, 36 solids re-read, bbox 1720 x 1250 x 1700 mm | generated, text checks pass | generated, text checks pass | generated, text checks pass | generated, not fired: blender binary absent |
+
+Text checks cover: data-tree branch counts, GhPython compile, one VBA feature call and one APDL solid per part, payload force, solve/plot commands. Grasshopper, SolidWorks, Ansys, Onshape and Blender are still not executed here; the smoke run does not claim they were.
+
 Sources for the Onshape/Ansys/SolidWorks surfaces are in
 `library/SOURCES.md`.
 
