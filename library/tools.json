@@ -195,14 +195,14 @@
    "name": "Teleplot",
    "category": "telemetry",
    "repo": "https://github.com/nesnes/teleplot",
-   "licence": "check LICENSE.txt",
+   "licence": "MIT (LICENSE.txt verified 2026-12-22)",
    "solwr": "UDP/serial live curves, gauges, 3D shapes, tune parameters from page; robot commissioning"
   },
   {
    "name": "Web Serial Plotter",
    "category": "telemetry",
    "repo": "https://github.com/atomic14/web-serial-plotter",
-   "licence": "check repo",
+   "licence": "GPL-3.0 (copyleft; ideas only, no code copied)",
    "solwr": "zero-install browser serial plotting, CSV export; gripper/motor bench tests"
   },
   {

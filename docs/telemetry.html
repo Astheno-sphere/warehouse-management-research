@@ -1,82 +1,110 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fleet Telemetry — Warehouse Innovation</title>
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data, a live signal console and a local live API mode.">
+<title>Fleet reliability | Warehouse engineering system</title>
+<link rel="stylesheet" href="telemetry-viz.css">
 <style>
-:root{--bg:#0b0e11;--panel:#10141a;--line:#1e2630;--txt:#c9d1d9;--dim:#6e7b8a;--acc:#d3a23e;--ok:#3fb68b;--warn:#e0a458;--bad:#e4572e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
-a{color:var(--acc);text-decoration:none}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line)}
-h1{font-size:15px;letter-spacing:.14em;margin:0;font-weight:600}
-h1 span{color:var(--dim);font-weight:400}
-nav{font-size:12px;color:var(--dim)}
-.strip{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
-.kpi{padding:10px 18px;border-right:1px solid var(--line);min-width:150px}
-.kpi b{display:block;font-size:20px;font-weight:600}
-.kpi i{font-style:normal;color:var(--dim);font-size:11px;letter-spacing:.08em}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:1px;background:var(--line)}
-.panel{background:var(--panel);padding:14px 18px}
-.panel h2{font-size:11px;letter-spacing:.16em;color:var(--dim);margin:0 0 10px;font-weight:600}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:var(--dim);font-weight:400;padding:4px 6px;border-bottom:1px solid var(--line)}
-td{padding:5px 6px;border-bottom:1px solid #161c24}
-.bar{height:4px;background:#1a212b}.bar i{display:block;height:4px;background:var(--acc)}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}
-.thread{padding:12px 20px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim);overflow-x:auto;white-space:nowrap}
-.thread b{color:var(--txt);font-weight:500}
-footer{padding:12px 20px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<header><h1>SOLWR-CENTRED FLEET TELEMETRY <span>/ warehouse innovation</span></h1>
-<nav><a href="./">test bench</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">repo</a> · <span id="clock"></span></nav></header>
-<div class="strip">
-<div class="kpi"><i>EVENTS INGESTED</i><b id="count">237</b></div>
-<div class="kpi"><i>FLEET</i><b>20 units</b></div>
-<div class="kpi"><i>CLAMP FORCE</i><b id="gClamp">1200 N</b></div>
-<div class="kpi"><i>MOTOR TEMP</i><b id="gTemp">61 °C</b></div>
-<div class="kpi"><i>BATTERY</i><b id="gBatt">78%</b></div>
-<div class="kpi"><i>THROUGHPUT</i><b id="gPick">232 /h</b></div>
-<div class="kpi"><i>GATE</i><b class="ok">14/14 PASS</b></div>
-</div>
-<div class="thread"><b>Digital thread</b> &nbsp; collector ROS2/MQTT/OPC UA → validated envelope → SHA-256 evidence digest → FRACAS → LLM brief + theory → MCP prepare-only → licensed SolidWorks/Ansys worker → checksum receipt → <span class="ok">fired-with-verified-receipt</span>
-<br><span id="digest"></span></div>
+body{background:#0b0e11!important;color:#c9d1d9!important;font-family:ui-monospace,Menlo,monospace!important}
+.card,.panel{background:#10141a!important;border:1px solid #1e2630!important;border-radius:0!important;box-shadow:none!important}
+button{background:#161c24!important;color:#c9d1d9!important;border:1px solid #1e2630!important;border-radius:0!important}
+h1,h2{letter-spacing:.14em}
+</style></head>
+<body>
+<header>
+  <div class="eyebrow">Warehouse engineering system</div>
+  <div class="hero">
+    <div><h1>Fleet reliability sandbox</h1><p>This page explains the feedback loop from warehouse evidence to a controlled engineering decision. Static GitHub Pages shows a labelled synthetic snapshot. Serve it through the local telemetry API to poll stored events.</p></div>
+    <div id="mode" class="mode"><span class="dot"></span><span id="modeText">Browser demo data</span></div>
+  </div>
+  <nav class="nav"><a href="./">Test bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a><a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a></nav>
+</header>
+<main>
+<section class="card viz" id="operatorPanel" aria-labelledby="vizTitle">
+  <div class="viz-head">
+    <div>
+      <h2 id="vizTitle" style="margin-bottom:6px">Live signals, operator view</h2>
+      <p class="small">Labelled synthetic signal generator. Frozen, pan, zoom, inspect values, read statistics and export. Feed a real line in the console below: Teleplot text (<code>clamp_n:1230</code>) or CSV after a <code># clamp,temp,batt,picks</code> header. No production telemetry is connected.</p>
+    </div>
+    <div class="viz-actions" role="group" aria-label="Telemetry view controls">
+      <button type="button" class="btn" id="btnFreeze" aria-pressed="false">Freeze</button>
+      <button type="button" class="btn" id="btnAuto" aria-pressed="true">Autoscale Y</button>
+      <button type="button" class="btn" id="btnLive">Live</button>
+      <button type="button" class="btn" id="btnCsv">Export CSV</button>
+      <button type="button" class="btn" id="btnPng">Save PNG</button>
+      <button type="button" class="btn" id="btnReset">Reset view</button>
+    </div>
+  </div>
+  <div class="gauges" id="gauges" aria-label="Current signal gauges"></div>
+  <div class="chart-wrap">
+    <canvas id="liveChart" tabindex="0" role="img" aria-label="Four stacked time-series tracks for clamp force, motor temperature, battery state and picks per hour. Use arrow keys to pan, plus and minus to zoom, Home to reset."></canvas>
+    <div id="chartTip" hidden></div>
+  </div>
+  <div class="legend" id="legend" aria-label="Signal visibility"></div>
+  <div class="strip-wrap">
+    <canvas id="stateStrip" aria-label="Signal state timeline over the last 24 seconds"></canvas>
+    <div class="strip-labels"><span id="stripNote">State timeline, last 24 s</span><span>Drag to pan · wheel to zoom · double-click resets · keys: ← → + − Home</span></div>
+  </div>
+  <div class="viz-grid">
+    <div><h3>Statistics</h3><div id="stats"></div></div>
+    <div><h3>Distribution</h3><div id="hists"></div></div>
+    <div>
+      <h3>Signal console</h3>
+      <div id="console" aria-live="polite"></div>
+      <form id="sendForm" autocomplete="off">
+        <input id="sendLine" aria-label="Telemetry line or CSV row" placeholder="clamp_n:1230">
+        <button type="submit" class="btn">Send line</button>
+      </form>
+    </div>
+  </div>
+</section>
 <div class="grid">
-<section class="panel"><h2>LIVE SIGNALS — CLAMP / MOTOR / BATTERY</h2>
-<canvas id="liveChart" width="1100" height="240" style="width:100%;height:240px"></canvas>
-<div class="dim">Teleplot-pattern bench signals. Production path: collector envelope into digital thread; this console is the operator face.</div></section>
-<section class="panel"><h2>FAILURE PARETO, SEVERITY-WEIGHTED</h2><div id="pareto"></div>
-<h2 style="margin-top:18px">ALERTS</h2><div id="alerts"></div></section>
-<section class="panel"><h2>FLEET HEALTH, WORST FIRST</h2><div id="fleet"></div></section>
-<section class="panel"><h2>FRACAS PIPELINE</h2>
-<table><tr><th>state</th><th>rule</th></tr>
-<tr><td>detected → triaged → contained</td><td class="dim">evidence digest attached</td></tr>
-<tr><td>investigated → corrective_action</td><td class="dim">theory + manuals cited</td></tr>
-<tr><td>verification → closed</td><td class="dim">verification evidence + independent approval</td></tr>
-<tr><td>public MCP</td><td class="warn">prepare-only, cannot self-authorize</td></tr></table></section>
+  <section class="card span12 explain">
+    <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
+    <div class="status-list">
+      <div><span>Browser sliders and failure injection</span><span class="tag">Available</span></div>
+      <div><span>Strict telemetry contract and SQLite chain</span><span class="tag">Tested</span></div>
+      <div><span>ROS 2 / MQTT / OPC UA collectors</span><span class="tag plan">Next adapter</span></div>
+      <div><span>SolidWorks mutation / Ansys solve</span><span class="tag off">Not connected</span></div>
+    </div>
+  </section>
+
+  <section class="card span12"><h2>Digital thread and trust boundary</h2><div class="thread">
+    <div class="node"><b>1. Observe</b><span>Simulator or future edge collector</span></div>
+    <div class="node"><b>2. Validate</b><span>Identity, time, unit, quality, sequence</span></div>
+    <div class="node"><b>3. Preserve</b><span>Idempotency, payload re-hash, chain head</span></div>
+    <div class="node"><b>4. Diagnose</b><span>Pareto, subsystem, lever, theory</span></div>
+    <div class="node"><b>5. Prepare</b><span>MCP inspect-only or prepare-only package</span></div>
+    <div class="node"><b>6. Approve</b><span>Future authenticated worker and human release</span></div>
+  </div><div id="digest" class="digest">Preparing a browser-only digest demonstration…</div></section>
+
+  <section class="card span3"><h2>Events stored</h2><div id="count" class="big value">237</div><div id="accepted" class="small">Labelled synthetic fallback snapshot</div></section>
+  <section class="card span3"><h2>Assets represented</h2><div id="assets" class="big value">20</div><div class="small">Case-picker study IDs, not production robots</div></section>
+  <section class="card span3"><h2>Telemetry parameters</h2><div class="big value">12</div><div class="small">Signals ready to map into the strict envelope</div></section>
+  <section class="card span3"><h2>Licensed workers</h2><div class="big value">0</div><div class="small">SolidWorks/Ansys execution intentionally not connected</div></section>
+
+  <section class="card span4"><h2>Failure Pareto, severity weighted</h2><div id="pareto"></div></section>
+  <section class="card span4"><h2>Health alerts</h2><div id="alerts"></div></section>
+  <section class="card span4"><h2>Fleet, worst health first</h2><div id="fleet"></div></section>
+
+  <section class="card span12"><h2>Signals the next collector should map</h2><div class="signals">
+    <div class="signal"><b>Clamp force</b><span>N · grip margin and crush risk</span></div><div class="signal"><b>Vacuum pressure</b><span>kPa · seal and cup performance</span></div><div class="signal"><b>Payload mass</b><span>kg · overload and stability context</span></div>
+    <div class="signal"><b>Lift current</b><span>A · stall and friction precursor</span></div><div class="signal"><b>Motor temperature</b><span>°C · thermal derating and wear</span></div><div class="signal"><b>Battery state</b><span>% · mission energy and downtime</span></div>
+    <div class="signal"><b>Cycle time</b><span>s · takt and throughput loss</span></div><div class="signal"><b>Vibration RMS</b><span>mm/s · bearing and imbalance cue</span></div><div class="signal"><b>Wheel slip</b><span>% · floor and traction condition</span></div>
+    <div class="signal"><b>Mast strain</b><span>µε · stiffness and fatigue evidence</span></div><div class="signal"><b>Scanner stops</b><span>events/h · safety nuisance rate</span></div><div class="signal"><b>Configuration</b><span>firmware + design revision + mission</span></div>
+  </div></section>
+
+  <section class="card span12"><h2>What must be plugged in</h2><div class="needs">
+    <div class="need"><strong>No secrets</strong><p>Browser demo, CadQuery, rhino3dm, Blender and local MCP logic.</p></div>
+    <div class="need"><strong>Environment values</strong><p><code>TELEMETRY_TOKEN</code> and optional <code>ALERT_WEBHOOK_URL</code>.</p></div>
+    <div class="need"><strong>Account worker</strong><p>Onshape OAuth/API credentials in a future isolated REST worker, never committed.</p></div>
+    <div class="need"><strong>Licensed machines</strong><p>Windows + SolidWorks and an Ansys seat, behind authenticated approval.</p></div>
+  </div><p class="small">Exact run commands and the complete integration matrix are in the <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team demo guide</a>. Signal views follow patterns from <a href="https://github.com/nesnes/teleplot">Teleplot</a> (MIT) and <a href="https://github.com/atomic14/web-serial-plotter">Web Serial Plotter</a> (GPL-3.0; ideas only, no code copied).</p></section>
 </div>
-<footer>Simulated fleet on this public page. Live mode: telemetry_server.py + fleet_simulator.py. Health and RUL are stated-assumption estimates, not certification.</footer>
-<script>
-const $=id=>document.getElementById(id);
-setInterval(()=>{$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC"},1000);
-$("pareto").innerHTML=[["case_drop",43,30],["scanner_false_stop",74,50],["vacuum_loss",35,65],["throughput_miss",33,78]]
-.map(x=>`<table><tr><td>${x[0]}</td><td style="text-align:right">${x[1]} ev · cum ${x[2]}%</td></tr></table><div class="bar"><i style="width:${x[2]}%"></i></div>`).join("");
-$("alerts").innerHTML=`<table><tr><td>CP-007</td><td class="bad">CRITICAL</td><td>health 62</td><td>vacuum_loss</td></tr>
-<tr><td>CP-014</td><td class="warn">WATCH</td><td>health 66</td><td>throughput_miss</td></tr></table>`;
-$("fleet").innerHTML="<table><tr><th>unit</th><th>health</th><th>RUL d</th><th>state</th><th>top mode</th></tr>"+
-[["CP-007",62,28,"CRITICAL","vacuum_loss"],["CP-014",66,32,"WATCH","throughput_miss"],["CP-003",74,40,"WATCH","case_drop"],
-["CP-011",82,48,"HEALTHY","scanner_false_stop"],["CP-019",88,54,"HEALTHY","none"]].map(r=>
-`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]=="CRITICAL"?"bad":r[3]=="WATCH"?"warn":"ok"}">${r[3]}</td><td class="dim">${r[4]}</td></tr>`).join("")+"</table>";
-crypto.subtle.digest("SHA-256",new TextEncoder().encode("case_drop|CP-007|"+new Date().toISOString().slice(0,10)))
-.then(b=>{$("digest").textContent="evidence digest sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)+"…"});
-const cv=$("liveChart"),cx=cv.getContext("2d");let t=0;const H={c:[],m:[],b:[]};
-setInterval(()=>{t+=.2;const c=1200+Math.sin(t)*90+Math.random()*40,m=61+Math.sin(t/3)*6,b=78-t*.02;
-H.c.push(c);H.m.push(m);H.b.push(b);for(const k in H)if(H[k].length>140)H[k].shift();
-$("gClamp").textContent=Math.round(c)+" N";$("gTemp").textContent=m.toFixed(0)+" °C";
-$("gBatt").textContent=b.toFixed(0)+"%";$("gPick").textContent=Math.round(232+Math.sin(t/2)*18)+" /h";
-cx.clearRect(0,0,1100,240);cx.strokeStyle="#1e2630";cx.lineWidth=1;
-for(let y=20;y<240;y+=44){cx.beginPath();cx.moveTo(0,y);cx.lineTo(1100,y);cx.stroke()}
-const draw=(a,min,max,col)=>{cx.strokeStyle=col;cx.lineWidth=1.6;cx.beginPath();
-a.forEach((v,i)=>{const x=i/139*1080+10,y=228-(v-min)/(max-min)*205;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke()};
-draw(H.c,1000,1400,"#d3a23e");draw(H.m,40,85,"#e4572e");draw(H.b,60,90,"#3fb68b");
-cx.font="12px monospace";cx.fillStyle="#d3a23e";cx.fillText("clamp N",12,16);
-cx.fillStyle="#e4572e";cx.fillText("motor °C",92,16);cx.fillStyle="#3fb68b";cx.fillText("battery %",172,16)},200);
-</script></body></html>
+</main>
+<footer>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</footer>
+<script src="telemetry-viz.js"></script>
+</body></html>
