@@ -8,6 +8,7 @@ artefacts are generated here and fire where their licence/machine exists.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -135,17 +136,116 @@ print("RENDERED", s.render.filepath)
 '''
 
 
-def grasshopper_datatree(spec: RobotSpec) -> str:
-    """Spec as a Grasshopper data tree: one branch per subsystem.
-    Branch path {{subsystem}} ; item index = part within subsystem."""
-    branch_of = {"base": "{0}", "mast": "{1}", "gripper": "{2}",
-                 "case": "{3}", "sensing": "{4}", "drive": "{5}"}
+BRANCH_OF = {"base": "{0}", "mast": "{1}", "gripper": "{2}",
+             "case": "{3}", "sensing": "{4}", "drive": "{5}"}
+SUBSYSTEM_ORDER = ["base", "mast", "gripper", "case", "sensing", "drive"]
+GH_COLORS = {"base": (66, 184, 170, 255), "mast": (160, 166, 176, 255),
+             "gripper": (211, 162, 62, 255), "case": (200, 120, 70, 255),
+             "sensing": (111, 168, 255, 255), "drive": (120, 128, 140, 255)}
+
+
+def _datatree_payload(spec: RobotSpec) -> dict:
     tree = {}
     for p in parts(spec):
-        tree.setdefault(branch_of[p["subsystem"]], []).append(p)
-    return json.dumps({"spec": spec.name, "tree": tree,
-                       "note": "Feed to a Grasshopper Python component; graft/flatten per subsystem."},
-                      indent=2)
+        tree.setdefault(BRANCH_OF[p["subsystem"]], []).append(p)
+    branches = []
+    for subsystem in SUBSYSTEM_ORDER:
+        path = BRANCH_OF[subsystem]
+        items = tree.get(path, [])
+        branches.append({"path": path, "subsystem": subsystem, "count": len(items),
+                         "item_paths": [f"{path}[{i}]" for i in range(len(items))]})
+    return {"format": "grasshopper-datatree/1.0", "spec": spec.name, "units": "m",
+            "tree": tree, "branches": branches,
+            "note": "Branch path is the subsystem index; item index is the part order in that subsystem. "
+                    "The same payload is embedded in the generated GhPython component."}
+
+
+def grasshopper_datatree(spec: RobotSpec) -> str:
+    """Spec as a Grasshopper data tree: one branch per subsystem."""
+    return json.dumps(_datatree_payload(spec), indent=2)
+
+
+def grasshopper_component(spec: RobotSpec) -> str:
+    """GhPython component script for Rhino 8 + Grasshopper (generated, not fired here).
+
+    Adds one named object per part on a subsystem layer with user strings for
+    subsystem and branch. Uses RhinoCommon geometry only; no Rhino licence is
+    needed to generate this text, but a live run needs Rhino 8 + Grasshopper.
+    """
+    payload = json.dumps(_datatree_payload(spec), indent=2)
+    template = '''# Generated GhPython component for "__SPEC__". Status: generated, not fired here.
+# Run inside Rhino 8 + Grasshopper (GhPython or Script component).
+# Reads the same data tree as datatree.json: one branch per subsystem, item index per part.
+import json
+import math
+import Rhino
+import rhinoscriptsyntax as rs
+import scriptcontext as sc
+import System.Drawing
+
+DATA = json.loads(r"""__PAYLOAD__""")
+LAYER_COLORS = {
+    "base": (66, 184, 170),
+    "mast": (160, 166, 176),
+    "gripper": (211, 162, 62),
+    "case": (200, 120, 70),
+    "sensing": (111, 168, 255),
+    "drive": (120, 128, 140),
+}
+
+
+def layer_index(subsystem):
+    name = "WH_" + subsystem
+    if not rs.IsLayer(name):
+        rs.AddLayer(name, System.Drawing.Color.FromArgb(*LAYER_COLORS[subsystem]))
+    return sc.doc.Layers.FindByFullPath(name, -1)
+
+
+added = 0
+# Branch keys are {0}..{5}; map them back through the metadata list.
+by_path = {b["path"]: b["subsystem"] for b in DATA["branches"]}
+for branch_path, items in DATA["tree"].items():
+    subsystem = by_path.get(branch_path, "base")
+    li = layer_index(subsystem)
+    for item in items:
+        cx, cy, cz = item["centre"]
+        sx, sy, sz = item["size"]
+        if item["kind"] == "box":
+            bb = Rhino.Geometry.BoundingBox(
+                Rhino.Geometry.Point3d(cx - sx / 2, cy - sy / 2, cz - sz / 2),
+                Rhino.Geometry.Point3d(cx + sx / 2, cy + sy / 2, cz + sz / 2))
+            brep = Rhino.Geometry.Brep.CreateFromBox(bb)
+        else:
+            plane = Rhino.Geometry.Plane(Rhino.Geometry.Point3d(cx, cy, cz - sy / 2),
+                                         Rhino.Geometry.Vector3d.ZAxis)
+            circle = Rhino.Geometry.Circle(plane, sx / 2)
+            brep = Rhino.Geometry.Cylinder(circle, sy).ToBrep(True, True)
+            if item["name"].startswith(("drive_wheel", "caster")):
+                xform = Rhino.Geometry.Transform.Rotation(
+                    math.pi / 2, Rhino.Geometry.Vector3d(1, 0, 0),
+                    Rhino.Geometry.Point3d(cx, cy, cz))
+                brep.Transform(xform)
+        attr = Rhino.DocObjects.ObjectAttributes()
+        attr.Name = item["name"]
+        attr.LayerIndex = li
+        attr.SetUserString("subsystem", subsystem)
+        attr.SetUserString("branch", branch_path)
+        if sc.doc.Objects.AddBrep(brep, attr):
+            added += 1
+print("Added %d parts for %s" % (added, DATA["spec"]))
+'''
+    return template.replace("__SPEC__", spec.name).replace("__PAYLOAD__", payload)
+
+
+def grasshopper_bundle(spec: RobotSpec, out_dir: str | Path) -> dict:
+    """Write both Grasshopper artefacts: data-tree JSON and GhPython component."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    datatree = out / EXT["grasshopper"]
+    component = out / EXTRA_FILES["grasshopper"][0]
+    datatree.write_text(grasshopper_datatree(spec))
+    component.write_text(grasshopper_component(spec))
+    return {"datatree": str(datatree), "component": str(component)}
 
 
 def onshape_featurescript(spec: RobotSpec) -> str:
@@ -179,33 +279,95 @@ export const robotBase = defineFeature(function(context is Context, id is Id, de
 
 
 def solidworks_vba(spec: RobotSpec) -> str:
-    L, W, H = (round(v * 1000) for v in (spec.base_length_m, spec.base_width_m, spec.base_height_m))
-    return f"""' Generated SolidWorks VBA macro for "{spec.name}" (dimensions mm).
-' Status: generated, fires on Windows with SolidWorks. Tools > Macro > Run.
-Dim swApp As Object, swModel As Object
+    """Full-part SolidWorks VBA macro (generated; needs Windows + SolidWorks).
+
+    Builds one named feature per part on Front/Top Plane sketches. Spec (x, y, z_up)
+    maps to SolidWorks (x, z_up, y) so Z remains up. Sketch/extrusion offsets are
+    written in metres; check body positions and units on the first licensed run.
+    """
+    ps = parts(spec)
+    calls = []
+    for p in ps:
+        cx, cy, cz = p["centre"]
+        sx, sy, sz = p["size"]
+        if p["kind"] == "box":
+            calls.append(f'    AddBox swModel, "{p["name"]}", {cx:.4f}, {cy:.4f}, {cz:.4f}, {sx:.4f}, {sy:.4f}, {sz:.4f}')
+        else:
+            plane = "Top Plane" if not p["name"].startswith(("drive_wheel", "caster")) else "Front Plane"
+            depth = sz if plane == "Top Plane" else sy
+            calls.append(f'    AddCylinder swModel, "{p["name"]}", "{plane}", {cx:.4f}, {cy:.4f}, {cz:.4f}, {sx / 2:.4f}, {depth:.4f}')
+    body_calls = "\n".join(calls)
+    return f"""' Generated SolidWorks VBA macro for "{spec.name}" - {len(ps)} parts, metres.
+' Status: generated, NOT fired on this machine. Needs Windows + SolidWorks licence.
+' How to run: SolidWorks > Tools > Macro > New, paste this module, run main.
+' Mapping: spec (x, y, z_up) -> SolidWorks (x, z_up, y). Front Plane = spec X/Z,
+' Top Plane = upright cylinders. Check body positions and units on the first run.
+Option Explicit
+
 Sub main()
+    Dim swModel As Object
     Set swApp = Application.SldWorks
-    Set swModel = swApp.NewDocument("", 0, 0, 0)
+    Set swModel = swApp.NewPart()
+    If swModel Is Nothing Then
+        MsgBox "Could not create a new part."
+        Exit Sub
+    End If
+{body_calls}
+    swModel.EditRebuild3
+    MsgBox "{len(ps)} parts created for {spec.name}; payload {spec.payload_kg} kg. " & _
+        "Check body positions and units before reuse."
+End Sub
+
+Private Sub AddBox(swModel As Object, pName As String, cx As Double, cy As Double, cz As Double, sx As Double, sy As Double, sz As Double)
+    Dim feat As Object
+    swModel.ClearSelection2 True
+    swModel.Extension.SelectByID2 "Front Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0
     swModel.SketchManager.InsertSketch True
-    swModel.SketchManager.CreateCornerRectangle -{L}/2000, -{W}/2000, 0, {L}/2000, {W}/2000, 0
+    swModel.SketchManager.AddToDB = True
+    swModel.SketchManager.CreateCornerRectangle cx - sx / 2, cz - sz / 2, 0#, cx + sx / 2, cz + sz / 2, 0#
+    swModel.SketchManager.AddToDB = False
     swModel.SketchManager.InsertSketch True
-    swModel.FeatureManager.FeatureExtrusion2 True, False, False, 0, 0, {H}/1000, 0, _
-        False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False
-    MsgBox "Base {L} x {W} x {H} mm created for {spec.name}; payload {spec.payload_kg} kg"
+    Set feat = swModel.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, sy, 0#, _
+        False, False, False, False, 0#, 0#, False, False, False, False, False, True, True, 0#, 0#, False)
+    If Not feat Is Nothing Then feat.Name = pName
+End Sub
+
+Private Sub AddCylinder(swModel As Object, pName As String, planeName As String, cx As Double, cy As Double, cz As Double, radius As Double, depth As Double)
+    Dim feat As Object
+    swModel.ClearSelection2 True
+    swModel.Extension.SelectByID2 planeName, "PLANE", 0, 0, 0, False, 0, Nothing, 0
+    swModel.SketchManager.InsertSketch True
+    swModel.SketchManager.AddToDB = True
+    If planeName = "Top Plane" Then
+        swModel.SketchManager.CreateCircleByRadius cx, -cy, 0#, radius
+    Else
+        swModel.SketchManager.CreateCircleByRadius cx, cz, 0#, radius
+    End If
+    swModel.SketchManager.AddToDB = False
+    swModel.SketchManager.InsertSketch True
+    Set feat = swModel.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, depth, 0#, _
+        False, False, False, False, 0#, 0#, False, False, False, False, False, True, True, 0#, 0#, False)
+    If Not feat Is Nothing Then feat.Name = pName
 End Sub
 """
 
 
 def ansys_apdl(spec: RobotSpec) -> str:
-    """Static structural APDL from the shared part list: one BLOCK per box part.
+    """Static structural APDL from the full shared part list.
 
-    Load case: payload weight down on the top face of the load part
-    (case_30kg, or the tallest part). Fixed: nodes at floor level (casters).
-    Cylinders are not meshed. Blocks touch or overlap, so glue/contact and
-    mesh quality must be checked in Ansys before stress values are trusted.
+    Boxes use BLOCK. Cylinders use CYL4 on the working plane (upright) or on a
+    local coordinate system rotated 90 degrees about X (wheel/caster axles along
+    Y). Load case: payload weight down on the top face of the load part
+    (case_30kg, or the tallest part). Fixed: nodes at floor level.
+
+    Status: generated only. Blocks touch or overlap, and the axle orientation
+    sign of LOCAL needs a first-run check in Ansys. Check glue/contact and mesh
+    quality before trusting stress values.
     """
     force_n = round(spec.payload_kg * 9.81)
-    boxes = [p for p in parts(spec) if p["kind"] == "box"]
+    ps = parts(spec)
+    boxes = [p for p in ps if p["kind"] == "box"]
+    cyls = [p for p in ps if p["kind"] != "box"]
     load = next((p for p in boxes if p["name"] == "case_30kg"),
                 max(boxes, key=lambda p: p["centre"][2] + p["size"][2] / 2))
     cx, cy, cz = load["centre"]
@@ -213,15 +375,35 @@ def ansys_apdl(spec: RobotSpec) -> str:
     z_top = cz + sz / 2
     lines = [
         f"! Generated Ansys APDL for \"{spec.name}\" - static structural design study.",
-        f"! Status: generated, fires with an Ansys licence. Payload load {force_n} N on top of {load['name']}.",
-        f"! {len(boxes)} box parts from the shared part list (cylinders not meshed). Units: m, kg, N.",
+        f"! Status: generated, NOT solved here. Needs an Ansys licence.",
+        f"! Payload load {force_n} N down on top of {load['name']}; fixed nodes at floor Z=0.",
+        f"! {len(ps)} parts: {len(boxes)} boxes (BLOCK) + {len(cyls)} cylinders (CYL4). Units: m, kg, N, Pa.",
         "! Blocks touch or overlap; glue/contact and mesh quality must be checked before trusting stress.",
-        "/PREP7", "ET,1,SOLID186", "MP,EX,1,2.0E11", "MP,PRXY,1,0.3", "MP,DENS,1,7850",
+        "/CLEAR,NOSTART", "/PREP7", "ET,1,SOLID186", "MP,EX,1,2.0E11", "MP,PRXY,1,0.3", "MP,DENS,1,7850",
     ]
     for p in boxes:
         px, py, pz = p["centre"]
         ax, ay, az = p["size"]
+        lines.append(f"! {p['subsystem']}: {p['name']}")
         lines.append(f"BLOCK,{px-ax/2:.3f},{px+ax/2:.3f},{py-ay/2:.3f},{py+ay/2:.3f},{pz-az/2:.3f},{pz+az/2:.3f}")
+    for p in cyls:
+        px, py, pz = p["centre"]
+        ax, ay, az = p["size"]
+        lines.append(f"! {p['subsystem']}: {p['name']}")
+        if p["name"].startswith(("drive_wheel", "caster")):
+            # Local Z points along global -Y with +90 deg about X; origin shifted by +h/2.
+            lines += [
+                f"LOCAL,11,0,{px:.3f},{py + ay/2:.3f},{pz:.3f},0,90,0",
+                "CSYS,11",
+                f"CYL4,0,0,{ax/2:.3f},0,{ax/2:.3f},360,{ay:.3f}",
+                "CSYS,0",
+            ]
+        else:
+            lines += [
+                f"WPAVE,{px:.3f},{py:.3f},{pz - ay/2:.3f}",
+                f"CYL4,0,0,{ax/2:.3f},0,{ax/2:.3f},360,{ay:.3f}",
+                "WPCSYS,-1,0",
+            ]
     lines += [
         "ESIZE,0.05", "VGLUE,ALL", "VMESH,ALL",
         "NSEL,S,LOC,Z,-0.01,0.01", "D,ALL,ALL,0", "ALLSEL",
@@ -230,7 +412,7 @@ def ansys_apdl(spec: RobotSpec) -> str:
         f"NSEL,R,LOC,Y,{cy-sy/2:.3f},{cy+sy/2:.3f}",
         f"F,ALL,FZ,-{force_n}", "ALLSEL",
         "FINISH", "/SOLU", "ANTYPE,STATIC", "SOLVE", "FINISH",
-        "/POST1", "PLNSOL,S,EQV", "",
+        "/POST1", "PLNSOL,S,EQV", "PLNSOL,U,SUM", "",
     ]
     return "\n".join(lines)
 
@@ -297,34 +479,55 @@ GENERATORS = {"blender": blender_script, "cadquery": cadquery_script, "grasshopp
               "ansys": ansys_apdl}
 EXT = {"blender": "build_blender.py", "cadquery": "build_cadquery.py", "grasshopper": "datatree.json",
        "onshape": "robot_base.fs", "solidworks": "build_base.bas", "ansys": "mast_static.apdl"}
+EXTRA_FILES = {"grasshopper": ("gh_component.py", grasshopper_component)}
 
 
 def build_rhino_3dm(spec: RobotSpec, out_path: str) -> dict:
-    """Fire headless Rhino authoring via rhino3dm; re-read to verify."""
+    """Fire headless Rhino authoring via rhino3dm; re-read to verify.
+
+    Each part gets an object name, a subsystem layer (WH_<subsystem>) with a
+    colour, and subsystem/branch user strings so the .3dm keeps the same tree
+    information as the Grasshopper export.
+    """
     import rhino3dm as r3
     model = r3.File3dm()
+    model.Settings.ModelUnitSystem = r3.UnitSystem.Meters
+    layer_index = {}
+    ps = parts(spec)
+    for sub in SUBSYSTEM_ORDER:
+        if hasattr(model.Layers, "AddLayer"):
+            layer_index[sub] = model.Layers.AddLayer("WH_" + sub, GH_COLORS[sub])
+        else:  # older rhino3dm fallback: keep object attributes only
+            layer_index[sub] = 0
     # rhino3dm 9.x renamed CreateFromBoundingBox to CreateFromBox; support both.
     # 8.x has both names, but there CreateFromBox takes a Box, not a BoundingBox.
     # Prefer CreateFromBoundingBox when it exists.
     make_box = getattr(r3.Brep, "CreateFromBoundingBox", None) or getattr(r3.Brep, "CreateFromBox", None)
-    for p in parts(spec):
+    for p in ps:
         cx, cy, cz = p["centre"]; sx, sy, sz = p["size"]
         if p["kind"] == "box":
             bbox = r3.BoundingBox(r3.Point3d(cx - sx/2, cy - sy/2, cz - sz/2),
                                   r3.Point3d(cx + sx/2, cy + sy/2, cz + sz/2))
-            model.Objects.AddBrep(make_box(bbox))
+            brep = make_box(bbox)
         else:
             cyl = r3.Cylinder(r3.Circle(r3.Point3d(cx, cy, cz - sy / 2), sx / 2), sy)
             brep = r3.Brep.CreateFromCylinder(cyl, True, True)
             if p["name"].startswith(("drive_wheel", "caster")):  # axle across width (Y axis)
-                import math
                 brep.Transform(r3.Transform.Rotation(
                     math.pi / 2, r3.Vector3d(1, 0, 0), r3.Point3d(cx, cy, cz)))
-            model.Objects.AddBrep(brep)
+        attr = r3.ObjectAttributes()
+        attr.Name = p["name"]
+        attr.LayerIndex = layer_index.get(p["subsystem"], 0)
+        attr.SetUserString("subsystem", p["subsystem"])
+        attr.SetUserString("branch", BRANCH_OF[p["subsystem"]])
+        model.Objects.AddBrep(brep, attr)
     model.Write(out_path, 7)
     reread = r3.File3dm.Read(out_path)
-    return {"path": out_path, "objects_written": len(parts(spec)),
-            "objects_reread": len(list(reread.Objects))}
+    names = [o.Attributes.Name for o in reread.Objects]
+    layers = [layer.Name for layer in reread.Layers]
+    return {"path": out_path, "objects_written": len(ps),
+            "objects_reread": len(names), "names_reread": len([n for n in names if n]),
+            "layers": layers, "units": str(reread.Settings.ModelUnitSystem)}
 
 
 def generate_all(spec: RobotSpec, out_dir: str) -> dict:
@@ -334,5 +537,8 @@ def generate_all(spec: RobotSpec, out_dir: str) -> dict:
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     written = []
     for target, fn in GENERATORS.items():
+        if target == "grasshopper":
+            written += list(grasshopper_bundle(spec, out).values())
+            continue
         path = out / EXT[target]; path.write_text(fn(spec)); written.append(str(path))
     return {"gate": report, "generated": written}

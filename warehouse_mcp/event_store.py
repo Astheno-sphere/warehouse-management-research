@@ -20,5 +20,13 @@ class EventStore:
     def all(self):
         rows = self.db.execute("SELECT payload FROM events ORDER BY id").fetchall()
         return [json.loads(r[0]) for r in rows]
+    def accepted(self):
+        """Only events that classified into a known failure mode.
+
+        Rejected rows stay in the raw store for audit, but must not affect
+        Pareto, fleet health, alerts or ECN drafts.
+        """
+        rows = self.db.execute("SELECT payload FROM events WHERE accepted=1 ORDER BY id").fetchall()
+        return [json.loads(r[0]) for r in rows]
     def count(self):
         return self.db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
