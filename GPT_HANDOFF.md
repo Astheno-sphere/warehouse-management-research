@@ -14,7 +14,7 @@ research around it.
   Grasshopper data trees, Blender, Ansys, SolidWorks, Onshape.
 - Work closer to Solwr: world-class open-source repos, images, CAD
   connected to his story. Grab is patented: study as problem, never
-  copy geometry. STARZZ experience only in Solwr hiring material.
+  copy geometry. STARZZ-only rule applies ONLY to Solwr hiring material (CV, portfolio, søknad), per Arshad in the CV chat 21 Dec. It does not restrict this GitHub repo or its research content.
 - Make code/MCPs/solvers/builders dynamic and "sentient": honest
   framing is observability, self-checks, refusal of bad numbers,
   recursive improvement. Never claim consciousness.
