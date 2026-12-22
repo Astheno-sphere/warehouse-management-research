@@ -45,6 +45,12 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type","text/html")
             self.send_header("Content-Length",str(len(body))); self.end_headers()
             return self.wfile.write(body)
+        if self.path in ("/telemetry-viz.css", "/telemetry-viz.js"):
+            body = pathlib.Path("docs" + self.path).read_bytes()
+            ctype = "text/css" if self.path.endswith(".css") else "application/javascript"
+            self.send_response(200); self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body))); self.end_headers()
+            return self.wfile.write(body)
         if self.path == "/ecn":
             body = ecn_draft(store.all(), "case-picker-30kg-v2").encode()
             self.send_response(200); self.send_header("Content-Type","text/markdown")
