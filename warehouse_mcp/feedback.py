@@ -17,7 +17,18 @@ MODES = {
  "scanner_false_stop": ("sensing", ["safety.speed_near_people_mps"], ["safety-ISO3691","poka-yoke"]),
  "tip_near_miss": ("base", ["reach_m","mass_kg"], ["axiomatic-design","stability"]),
  "throughput_miss": ("system", ["mast.lift_speed_mps","max_speed_mps"], ["takt","TOC","OEE"]),
+ "pneumatic_pressure_loss": ("gripper", ["gripper.clamp_force_n"], ["FMEA","reliability"]),
+ "hydraulic_leak": ("mast", ["mast.lift_speed_mps"], ["FMEA","reliability","SPC"]),
+ "motor_overheat": ("drive", ["drive_motors","max_speed_mps"], ["reliability","OEE"]),
+ "motor_torque_saturation": ("drive", ["drive_motors","mass_kg"], ["reliability","TOC"]),
+ "overweight_case": ("gripper", ["payload_kg","gripper.clamp_force_n"], ["QFD","poka-yoke"]),
+ "mast_stress_high": ("mast", ["mast.section_depth_m","mast.wall_m"], ["stiffness","FMEA"]),
+ "mast_strain_drift": ("mast", ["mast.section_depth_m"], ["tolerance","SPC"]),
+ "frame_fatigue_crack": ("base", ["mass_kg","mast.wall_m"], ["reliability","FMEA"]),
+ "bearing_wear": ("drive", ["drive_motors"], ["reliability","SPC"]),
+ "encoder_drift": ("sensing", ["safety.speed_near_people_mps"], ["tolerance","poka-yoke"]),
 }
+
 
 def ingest(event):
     mode = event.get("failure_mode")

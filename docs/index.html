@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Innovation — Solwr-centred live test bench</title>
+<style>
+body{margin:0;background:#18181b;color:#f5f0e6;font-family:Inter,system-ui,sans-serif}
+header{padding:30px 36px;border-bottom:3px solid #d3a23e}h1{font-size:42px;margin:0}
+.sub{color:#d3a23e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;padding:24px 36px}
+.card{background:#222226;border:1px solid #3a3a40;border-radius:16px;padding:20px}
+label{display:flex;justify-content:space-between;margin:12px 0 4px;color:#ccc}
+input[type=range]{width:100%}select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#18181b;color:#f5f0e6;margin-top:10px}
+button{background:#d3a23e;color:#18181b;font-weight:800;cursor:pointer}
+.big{font-size:38px;font-weight:900;color:#2da096}.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333}
+.pass{color:#5ac878}.fail{color:#e05a4e}footer{padding:0 36px 30px;color:#aaa59b}
+a{color:#d3a23e}</style></head><body>
+<header><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
+<div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div></header>
+<div class="grid">
+<div class="card"><h2>1 · TUNE THE ROBOT</h2>
+<label>Payload kg <b id="v_payload">30</b></label><input type="range" id="payload" min="5" max="60" value="30">
+<label>Clamp force N <b id="v_clamp">1200</b></label><input type="range" id="clamp" min="400" max="3000" step="50" value="1200">
+<label>Friction coeff <b id="v_fric">0.40</b></label><input type="range" id="fric" min="0.1" max="0.8" step="0.05" value="0.4">
+<label>Lift speed m/s <b id="v_lift">0.50</b></label><input type="range" id="lift" min="0.1" max="1.2" step="0.05" value="0.5">
+<label>Robot mass kg <b id="v_mass">420</b></label><input type="range" id="mass" min="200" max="800" step="10" value="420">
+<label>Mast section depth m <b id="v_mast">0.20</b></label><input type="range" id="mast" min="0.08" max="0.4" step="0.01" value="0.2">
+</div>
+<div class="card"><h2>2 · ENGINEERING GATE, LIVE</h2><div id="gate"></div></div>
+<div class="card"><h2>3 · INJECT A FIELD FAILURE</h2>
+<select id="mode">
+<option>case_drop</option><option>case_crush</option><option>vacuum_loss</option>
+<option>pneumatic_pressure_loss</option><option>hydraulic_leak</option>
+<option>motor_overheat</option><option>motor_torque_saturation</option>
+<option>overweight_case</option><option>mast_flex</option><option>mast_stress_high</option>
+<option>mast_strain_drift</option><option>frame_fatigue_crack</option>
+<option>bearing_wear</option><option>encoder_drift</option>
+<option>scanner_false_stop</option><option>throughput_miss</option></select>
+<button onclick="inject()">Inject event into fleet</button>
+<div id="fleet" style="margin-top:14px"></div></div>
+<div class="card"><h2>4 · WHAT THE SYSTEM SAYS</h2><div id="advice"></div>
+<p><a href="https://github.com/Astheno-sphere/warehouse-management-research">Clone the repo</a> ·
+<a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/feedback-to-production.md">Feedback architecture</a></p></div>
+</div>
+<footer>Same formulas family as the Python gate in warehouse_mcp/spec.py, simplified for the browser.
+Full system: MCP 16 tools, design loop, FRACAS feedback, fleet health. Synthetic sandbox, human approves every fix.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const MODES={case_drop:["gripper","clamp force + friction","FMEA, poka-yoke"],case_crush:["gripper","clamp force down","FMEA, TRIZ"],
+vacuum_loss:["gripper","cup diameter","FMEA, SPC"],pneumatic_pressure_loss:["gripper","clamp force, seals","FMEA, reliability"],
+hydraulic_leak:["mast","lift speed, seals","FMEA, SPC"],motor_overheat:["drive","motor count, speed","reliability, OEE"],
+motor_torque_saturation:["drive","motor count, mass","reliability, TOC"],overweight_case:["gripper","payload rating, clamp","QFD, poka-yoke"],
+mast_flex:["mast","section depth","stiffness"],mast_stress_high:["mast","section depth, wall","stiffness, FMEA"],
+mast_strain_drift:["mast","section depth","tolerance, SPC"],frame_fatigue_crack:["base","mass, wall","reliability, FMEA"],
+bearing_wear:["drive","motor count","reliability, SPC"],encoder_drift:["sensing","speed near people","tolerance, poka-yoke"],
+scanner_false_stop:["sensing","speed near people","ISO 3691-4"],throughput_miss:["system","lift speed","takt, TOC"]};
+let events={};
+function calc(){
+ const p=+$("payload").value,c=+$("clamp").value,f=+$("fric").value,l=+$("lift").value,m=+$("mass").value,d=+$("mast").value;
+ $("v_payload").textContent=p;$("v_clamp").textContent=c;$("v_fric").textContent=f.toFixed(2);
+ $("v_lift").textContent=l.toFixed(2);$("v_mass").textContent=m;$("v_mast").textContent=d.toFixed(2);
+ const clampSF=(2*f*c)/(p*9.81), liftP=p*9.81*l/0.85, cycle=6/1.4+2*1.8/l+4, picks=Math.round(3600/cycle);
+ const stress=(p*9.81*0.65*(d/2))/(0.12*d*d*d/12)/1e6, tip=(m*0.45)/(p*0.65);
+ const rows=[["Clamp hold SF",clampSF.toFixed(2),clampSF>=1.5],["Tip-over factor",tip.toFixed(1),tip>=1.5],
+ ["Lift power W",Math.round(liftP),liftP<800],["Mast stress MPa",stress.toFixed(1),stress<120],
+ ["Throughput /h est",picks,picks>=150]];
+ const pass=rows.every(r=>r[2]);
+ $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
+  rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="${r[2]?"pass":"fail"}">${r[1]}</b></div>`).join("");
+ $("advice").innerHTML=pass?"Gate green. Inject failures on the left and watch the Pareto tell you which lever owns the week."
+  :"Gate red. The failing row names the lever: clamp, friction, mass, mast depth or lift speed. That is the design loop in miniature.";
+}
+function inject(){
+ const mode=$("mode").value; events[mode]=(events[mode]||0)+1;
+ const sorted=Object.entries(events).sort((a,b)=>b[1]-a[1]);
+ $("fleet").innerHTML=sorted.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join("");
+ const m=MODES[mode];
+ $("advice").innerHTML=`<b>${mode}</b> → subsystem ${m[0]}. Investigate ${m[1]}. Theory: ${m[2]}.
+ ECN draft would carry this evidence to a human engineer. AI proposes, gate disposes.`;
+}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));calc();
+</script></body></html>

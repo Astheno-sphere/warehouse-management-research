@@ -14,6 +14,14 @@ Logistics (HiMolde). The thesis of this repo: warehouse robots fail at the
 seam between logistics pain and mechanical design. One person who can read
 both sides, and automate the loop between them, designs better products.
 
+## Live test bench
+
+People can test the gate and inject field failures in the browser:
+`docs/index.html` (GitHub Pages source, docs folder). Tune payload,
+clamp, friction, lift, mass and mast depth; gate verdict updates live;
+inject pneumatics, hydraulics, motor, weight, stress and strain
+failures and see subsystem, lever and theory named.
+
 ## The two goals
 
 1. **Library** (`library/`) — 26 frontier systems across 6 architectures,
