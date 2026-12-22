@@ -304,7 +304,9 @@ def build_rhino_3dm(spec: RobotSpec, out_path: str) -> dict:
     import rhino3dm as r3
     model = r3.File3dm()
     # rhino3dm 9.x renamed CreateFromBoundingBox to CreateFromBox; support both.
-    make_box = getattr(r3.Brep, "CreateFromBox", None) or r3.Brep.CreateFromBoundingBox
+    # 8.x has both names, but there CreateFromBox takes a Box, not a BoundingBox.
+    # Prefer CreateFromBoundingBox when it exists.
+    make_box = getattr(r3.Brep, "CreateFromBoundingBox", None) or getattr(r3.Brep, "CreateFromBox", None)
     for p in parts(spec):
         cx, cy, cz = p["centre"]; sx, sy, sz = p["size"]
         if p["kind"] == "box":
