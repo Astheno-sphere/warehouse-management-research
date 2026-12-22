@@ -8,6 +8,15 @@ from warehouse_mcp.event_store import EventStore
 from warehouse_mcp.feedback import aggregate, ecn_draft
 from warehouse_mcp.health import alerts, fleet_health
 store = EventStore(sys.argv[2] if len(sys.argv) > 2 else "events.db")
+import os, urllib.request
+TOKEN = os.environ.get("TELEMETRY_TOKEN")  # env only, never repo/chat
+WEBHOOK = os.environ.get("ALERT_WEBHOOK_URL")
+def notify(alert_list):
+    if not WEBHOOK or not alert_list: return
+    req = urllib.request.Request(WEBHOOK, data=json.dumps({"alerts":alert_list}).encode(),
+        headers={"Content-Type":"application/json"})
+    try: urllib.request.urlopen(req, timeout=5)
+    except Exception: pass  # alerting must never break ingestion
 class H(BaseHTTPRequestHandler):
     def _send(self, obj, code=200):
         body = json.dumps(obj).encode()
@@ -16,11 +25,15 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
     def do_POST(self):
         if self.path != "/events": return self._send({"error":"not found"},404)
+        if TOKEN and self.headers.get("X-Telemetry-Token") != TOKEN:
+            return self._send({"error":"unauthorized"},401)
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         events = data if isinstance(data, list) else [data]
         results = [store.add(e) for e in events]
+        crit = [a for a in alerts(store.all()) if a["status"]=="CRITICAL"]
+        notify(crit)
         self._send({"stored": len(events), "accepted": sum(r["accepted"] for r in results),
-                    "total_in_store": store.count()})
+                    "total_in_store": store.count(), "critical_alerts": len(crit)})
     def do_GET(self):
         if self.path == "/health": return self._send({"ok":True,"events":store.count()})
         if self.path == "/pareto": return self._send(aggregate(store.all()))
