@@ -16,7 +16,7 @@ const SIGNALS=[
  {key:"picks",label:"Throughput",unit:"picks/h",color:"#9d8df1",alias:["picks","picks_h","picks_per_h","throughput"],gaugeMin:0,gaugeMax:400,direction:"low",watch:150,crit:100,decimals:0,valueId:"gPick"}
 ];
 const byKey=Object.fromEntries(SIGNALS.map(s=>[s.key,s]));
-SIGNALS.forEach(s=>{s.visible=true;s.current=NaN;s.currentT=null;s.lastState=null;});
+SIGNALS.forEach(s=>{s.visible=true;s.current=NaN;s.currentT=null;s.lastState=null;s.shown=NaN;});
 const ALIAS={};SIGNALS.forEach(s=>{ALIAS[s.key]=s.key;s.alias.forEach(a=>ALIAS[a]=s.key);ALIAS[s.label.toLowerCase().replace(/\s+/g,"_")]=s.key;});
 const EMPTY="off";
 const RANK={ok:0,watch:1,crit:2,off:-1};
@@ -33,6 +33,7 @@ function stateOf(sig,v,prev){
  return v>=sig.watch?"watch":"ok";
 }
 function fmt(v,d){return Number.isFinite(v)?Number(v).toFixed(d==null?1:d):"–";}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;}
 function limitText(s){return (s.direction==="low"?"min":"max")+" "+s.watch+" "+s.unit}
 /* ---------- ring buffers, markers, console ---------- */
 const MAX_POINTS=900;
@@ -49,11 +50,12 @@ function log(msg,level){
  el.innerHTML=logs.slice(-30).map(l=>`<div class="${esc(l.level)}">[${esc(l.t)}s] ${esc(l.msg)}</div>`).join("");
  el.scrollTop=el.scrollHeight;
 }
-function pushSample(key,v,t){
+function pushSample(key,v,t,smooth){
  const s=byKey[key];if(!s||!Number.isFinite(v))return false;
  const arr=buffers.get(key);
  arr.push({t,v});if(arr.length>MAX_POINTS)arr.shift();
  s.current=v;s.currentT=t;
+ if(!smooth||!Number.isFinite(s.shown))s.shown=v;
  const st=stateOf(s,v,s.lastState);
  if(st!==s.lastState){
   if(s.lastState!==null&&s.lastState!==EMPTY){
@@ -107,12 +109,14 @@ function ingestLine(rawLine){
 /* ---------- gauges ---------- */
 const gaugeEls={};
 function arcPoint(frac){const a=Math.PI+Math.PI*Math.min(1,Math.max(0,frac));return {x:60+46*Math.cos(a),y:58+46*Math.sin(a)};}
+function gaugeTicks(){return [0.2,0.4,0.6,0.8].map(f=>{const a=Math.PI+Math.PI*f,x1=60+38*Math.cos(a),y1=58+38*Math.sin(a),x2=60+42*Math.cos(a),y2=58+42*Math.sin(a);return `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`;}).join(" ");}
+function motionReduced(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
 function buildGauges(){
  const wrap=$("gauges");wrap.innerHTML="";
  for(const s of SIGNALS){
   const el=document.createElement("div");el.className="gauge";
   el.innerHTML=`<div class="g-head"><span class="g-name">${esc(s.label)}</span><span class="g-state" data-state>–</span></div>`+
-   `<svg viewBox="0 0 120 70" aria-hidden="true"><path class="g-track" d="M14 58 A46 46 0 0 1 106 58"/><path class="g-fill" data-fill d=""/><line data-limit stroke="${C.muted}" stroke-width="2" stroke-linecap="round"/></svg>`+
+   `<svg viewBox="0 0 120 70" aria-hidden="true"><path class="g-track" d="M14 58 A46 46 0 0 1 106 58"/><path class="g-ticks" d="${gaugeTicks()}"/><path class="g-fill" data-fill d=""/><line data-limit stroke="${C.muted}" stroke-width="2" stroke-linecap="round"/></svg>`+
    `<div class="g-val"><b id="${s.valueId}">–</b><span>${esc(s.unit)}</span></div>`+
    `<div class="g-lim">${esc(limitText(s))}</div>`;
   wrap.appendChild(el);
@@ -123,16 +127,22 @@ function buildGauges(){
   gaugeEls[s.key]={fill:el.querySelector("[data-fill]"),state:el.querySelector("[data-state]"),val:el.querySelector("b")};
  }
 }
-function updateGauges(){
+function updateGauges(dt){
+ const reduce=motionReduced();
  for(const s of SIGNALS){
   const g=gaugeEls[s.key],v=s.current,st=s.lastState||stateOf(s,v);
-  const frac=Number.isFinite(v)?(v-s.gaugeMin)/(s.gaugeMax-s.gaugeMin):0;
+  if(Number.isFinite(v)){
+   if(!Number.isFinite(s.shown)||reduce||!dt)s.shown=v;
+   else s.shown+=(v-s.shown)*(1-Math.exp(-dt/130));
+  }
+  const sv=Number.isFinite(s.shown)?s.shown:v;
+  const frac=Number.isFinite(sv)?(sv-s.gaugeMin)/(s.gaugeMax-s.gaugeMin):0;
   if(frac<=0.001){g.fill.setAttribute("d","M14 58");}
   else{const p=arcPoint(frac);g.fill.setAttribute("d",`M14 58 A46 46 0 ${frac>0.999?1:0} 1 ${p.x.toFixed(2)} ${p.y.toFixed(2)}`);}
   g.fill.style.stroke=st==="crit"?C.crit:st==="watch"?C.watch:s.color;
   g.state.textContent=Number.isFinite(v)?(st===EMPTY?"–":st.toUpperCase()):"–";
   g.state.className="g-state "+(st===EMPTY?"":st);
-  g.val.textContent=fmt(v,s.decimals);
+  g.val.textContent=fmt(sv,s.decimals);
  }
 }
 /* ---------- chart: stacked tracks, pan, zoom, hover ---------- */
@@ -215,11 +225,19 @@ function drawChart(){
   const pts=[];
   for(const p of inView){if(p.t>t1)break;pts.push({x:xOf(p.t),y:yOf(p.v),t:p.t,v:p.v});}
   if(pts.length>1){
+   const last=pts[pts.length-1];
    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-   for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
-   ctx.strokeStyle=s.color;ctx.lineWidth=1.7;ctx.lineJoin="round";ctx.stroke();
-   ctx.lineTo(pts[pts.length-1].x,bot);ctx.lineTo(pts[0].x,bot);ctx.closePath();
-   ctx.globalAlpha=.08;ctx.fillStyle=s.color;ctx.fill();ctx.globalAlpha=1;
+   for(let i=1;i<pts.length-1;i++){
+    const p=pts[i],n=pts[i+1],mx=(p.x+n.x)/2,my=(p.y+n.y)/2;
+    ctx.quadraticCurveTo(p.x,p.y,mx,my);
+   }
+   ctx.lineTo(last.x,last.y);
+   ctx.strokeStyle=s.color;ctx.lineWidth=1.6;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+   ctx.lineTo(last.x,bot);ctx.lineTo(pts[0].x,bot);ctx.closePath();
+   const grad=ctx.createLinearGradient?ctx.createLinearGradient(0,top,0,bot):null;
+   if(grad){grad.addColorStop(0,rgba(s.color,.13));grad.addColorStop(1,rgba(s.color,0));ctx.fillStyle=grad;}
+   else{ctx.globalAlpha=.08;ctx.fillStyle=s.color;}
+   ctx.fill();ctx.globalAlpha=1;
   }
   if(pts.length){const last=pts[pts.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();}
   if(hover){
@@ -312,27 +330,43 @@ function updateStats(){
  $("hists").innerHTML=html;
 }
 /* ---------- render loop ---------- */
-let raf=null,lastHeavy=-1000;
+let raf=null,lastHeavy=-1000,lastFrame=0;
+function shouldAnimate(){return !motionReduced()&&!frozen&&!document.hidden&&follow;}
 function scheduleRender(){
  if(raf)return;
- raf=requestAnimationFrame(()=>{
-  raf=null;
-  drawChart();updateGauges();drawStrip();
-  const now=performance.now();
-  if(now-lastHeavy>500){lastHeavy=now;updateStats();}
- });
+ raf=requestAnimationFrame(frame);
 }
-/* ---------- synthetic signal generator (labelled demo) ---------- */
+function frame(ts){
+ raf=null;
+ const dt=lastFrame?Math.min(80,Math.max(8,ts-lastFrame)):16;lastFrame=ts;
+ drawChart();updateGauges(dt);drawStrip();
+ if(ts-lastHeavy>500){lastHeavy=ts;updateStats();}
+ if(shouldAnimate())scheduleRender();else lastFrame=0;
+}
+/* ---------- synthetic signal generator (labelled demo, duty-cycle pick model) ---------- */
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
-let simT=0;
+const sim={clock:0,temp:61,batt:78,picks:318,cycle:11.2,phase:3.4};
+function simStep(dt,t){
+ sim.clock+=dt;sim.phase+=dt;
+ if(sim.phase>=sim.cycle){sim.phase-=sim.cycle;sim.cycle=10.8+Math.random()*0.9;}
+ const lifting=sim.phase>1.2&&sim.phase<6.2;
+ const releasing=sim.phase>sim.cycle-1.0;
+ let clampTarget=1240+18*Math.sin(sim.clock/55);
+ if(releasing)clampTarget=1140+12*Math.sin(sim.clock*0.4);
+ else if(sim.phase<0.7)clampTarget=1280;
+ pushSample("clamp",clampTarget+gauss()*6,t,true);
+ const tempTarget=58+11*(lifting?1:0)+0.7*Math.sin(sim.clock/43);
+ sim.temp+=(tempTarget-sim.temp)*Math.min(1,dt/26)+gauss()*0.12;
+ pushSample("temp",sim.temp,t,true);
+ sim.batt-=dt*0.028;if(sim.batt<20)sim.batt=92;
+ pushSample("batt",sim.batt-(lifting?0.7:0)+gauss()*0.08,t,true);
+ const pickTarget=3600/sim.cycle+8*Math.sin(sim.clock/19);
+ sim.picks+=(pickTarget-sim.picks)*Math.min(1,dt/3)+gauss()*1.2;
+ pushSample("picks",sim.picks,t,true);
+}
 function genTick(){
  if(frozen||document.hidden)return;
- simT+=0.2;
- const t=performance.now();
- pushSample("clamp",1200+150*Math.sin(simT*0.7)+gauss()*14,t);
- pushSample("temp",61+14*Math.sin(simT/3)+gauss()*0.8,t);
- pushSample("batt",78-((simT*0.5)%60),t);
- pushSample("picks",232+90*Math.sin(simT/2.3)+gauss()*6,t);
+ simStep(0.2,performance.now());
  scheduleRender();
 }
 /* ---------- console + legend + controls ---------- */
@@ -475,16 +509,10 @@ async function tick(){
 }
 /* ---------- boot ---------- */
 buildGauges();buildLegend();wireControls();wireChart();
-log("Browser demo · synthetic signal generator, 5 Hz · no production telemetry","info");
+log("Browser demo · synthetic signal generator, 5 Hz duty-cycle pick model · no production telemetry","info");
 render(fallback,false);tick();setInterval(tick,2000);
 const boot=performance.now();
-for(let i=0;i<70;i++){
- simT+=0.2;const tt=boot-(70-i)*200;
- pushSample("clamp",1200+150*Math.sin(simT*0.7)+gauss()*14,tt);
- pushSample("temp",61+14*Math.sin(simT/3)+gauss()*0.8,tt);
- pushSample("batt",78-((simT*0.5)%60),tt);
- pushSample("picks",232+90*Math.sin(simT/2.3)+gauss()*6,tt);
-}
+for(let i=0;i<70;i++)simStep(0.2,boot-(70-i)*200);
 setInterval(genTick,200);
 scheduleRender();
 if(globalThis.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode("browser-demo|CP-007|case_drop|synthetic")).then(b=>{$("digest").textContent="Digest demonstration only · sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");});}
