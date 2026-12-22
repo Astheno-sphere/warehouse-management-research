@@ -1,6 +1,6 @@
 # Start here
 
-> Company studied: [Solwr Robotics](https://www.solwr-robotics.com/company/about-us), part of [WITRON Group](https://witron.de/en/solwr). Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.
+> <img src="docs/assets/solwr-logo.svg" width="42" alt="Solwr logo"> Company studied: [Solwr Robotics](https://www.solwr-robotics.com/company/about-us), part of [WITRON Group](https://witron.de/en/solwr). Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.
 
 ![Fleet telemetry console](docs/assets/telemetry-console.svg)
 
