@@ -71,7 +71,7 @@
     </div>
   </div>
 
-  <div class="gauges" id="gauges" aria-label="Current signal gauges"></div>
+  <section class="mission" aria-label="Incident investigation"><div class="mission-head"><strong>Incident investigation</strong><span class="small">Browser signal buffer · not a production recording</span></div><div class="viz-actions"><button class="btn" id="invest15">15 s</button><button class="btn" id="invest60">60 s</button><button class="btn" id="invest120">120 s</button><button class="btn" id="investCapture">Capture window</button><button class="btn" id="investDownload" disabled>Export evidence JSON</button></div><label for="investCursor">History position</label><input id="investCursor" type="range" min="0" max="100" value="100"><div id="investSummary" class="small" role="status">Select a time window or capture evidence.</div></section><div class="gauges" id="gauges" aria-label="Current signal gauges"></div>
   <div class="chart-wrap">
     <canvas id="liveChart" tabindex="0" role="img" aria-label="Four stacked time-series tracks for clamp force, motor temperature, battery state and picks per hour. Use arrow keys to pan, plus and minus to zoom, Home to reset."></canvas>
     <div id="chartTip" hidden></div>
@@ -215,7 +215,7 @@
 <script src="telemetry-chart.js"></script>
 <script src="telemetry-model.js"></script>
 <script src="telemetry-orders.js"></script>
-<script src="telemetry-viz.js"></script>
+<script src="telemetry-viz.js"></script><script src="telemetry-investigate.js"></script>
 <script>
 (function () {
   var el = document.getElementById("haltState");
