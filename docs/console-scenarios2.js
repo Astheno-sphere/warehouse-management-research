@@ -147,3 +147,6 @@ Object.assign(SCENARIO_MODES, {
   }
 });
 Object.assign(CONSOLE_MODES, SCENARIO_MODES);
+/* The first scenario file creates the stable array used by every surface. Refresh it
+   after part 2 extends the registry so all eight hypotheses render everywhere. */
+SCENARIO_LIST.splice(0, SCENARIO_LIST.length, ...Object.keys(SCENARIO_MODES));

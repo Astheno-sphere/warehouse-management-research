@@ -7,13 +7,14 @@
 <meta name="description" content="Merged warehouse engineering console: prevent by design, predict in operations, halt, diagnosis, engineer note, ECN and release on one shared state bus. Labelled synthetic demo.">
 <title>Merged console | Warehouse engineering system</title>
 <link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="science-console.css">
 </head>
 <body>
 <header class="top">
   <div>
     <div class="eyebrow">Warehouse engineering system · merged console</div>
     <h1>One loop: design, halt, diagnosis, repair, release</h1>
-    <p>Left: prevent by design. Right: predict in operations. Both views share one state bus. Labelled synthetic demo. No production telemetry, FRACAS or ECN system is connected.</p>
+    <p>Prevent by design, detect in operation, diagnose with evidence, verify before release. One shared state model. Labelled synthetic study; no production Solwr telemetry, FRACAS or released work instruction is connected.</p>
   </div>
   <div class="top-meta">
     <span id="busMode" class="chip"><span class="dot"></span>Shared bus: local</span>
@@ -23,15 +24,13 @@
 <nav class="links" aria-label="Site links">
   <a href="./">Home · concordance</a>
   <a href="telemetry.html">Telemetry console</a>
-  <a href="god.html">God view</a>
-  <a href="preview-merged.html">View-in-view preview</a>
   <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a>
 </nav>
 <main>
 <div class="split">
   <section class="panel" aria-labelledby="designTitle">
     <h2 id="designTitle">1 · Prevent by design</h2>
-    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move. A production scenario sets the operating condition and halts one unit.</p>
+    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move. An operating hypothesis sets the study condition and halts one labelled study unit.</p>
     <div class="slider"><label for="payload">Payload kg <b id="vPayload">30</b></label><input id="payload" type="range" min="5" max="60" value="30"></div>
     <div class="slider"><label id="labClamp" for="clamp">Clamp force N <b id="vClamp">1200</b></label><input id="clamp" type="range" min="400" max="2400" value="1200"></div>
     <div class="slider"><label id="labFriction" for="friction">Friction <b id="vFriction">0.40</b></label><input id="friction" type="range" min="10" max="80" value="40"></div>
@@ -42,9 +41,9 @@
       <span>Picks/h <b id="picks">232</b></span>
     </div>
     <p id="gateNote" class="small ok">Gate PASS.</p>
-    <h3>Production scenarios · Grab and Sort</h3>
+    <h3>Operating hypotheses · Grab and Sort</h3>
     <p class="small">One click sets the condition, halts the unit on the shared bus and fills the workbench. The gate must PASS and the note must be saved before restart.</p>
-    <div id="scenarioBtns" class="scenarios" role="group" aria-label="Production scenarios"></div>
+    <div id="scenarioBtns" class="scenarios" role="group" aria-label="Operating hypotheses"></div>
     <p id="scenarioOut" class="small"></p>
     <div class="actions" role="group" aria-label="Failure injection and repair">
       <button type="button" class="danger" id="btnHaltCase" data-halt="case_drop">Halt: case drop</button>
@@ -68,6 +67,39 @@
     </table>
   </section>
 </div>
+
+<section class="panel science-review" aria-labelledby="scienceTitle">
+  <div class="science-head">
+    <div>
+      <div class="eyebrow">Decision science · evidence boundary</div>
+      <h2 id="scienceTitle">From symptom to a testable engineering decision</h2>
+      <p class="small">Every value is classified as reported, calculated, simulated, assumed or proposed. Select the depth a CEO, reliability engineer or design reviewer needs.</p>
+    </div>
+    <div class="science-ready"><span>Evidence readiness</span><b id="scienceReadiness">instrument first</b></div>
+  </div>
+  <div class="science-toolbar">
+    <div class="science-views" role="group" aria-label="Review depth">
+      <button type="button" data-science-view="executive" aria-pressed="true">Executive</button>
+      <button type="button" data-science-view="reliability" aria-pressed="false">Reliability</button>
+      <button type="button" data-science-view="methods" aria-pressed="false">Methods</button>
+    </div>
+    <div class="science-controls">
+      <label><input type="checkbox" id="scienceAssumptions" checked> Show assumptions</label>
+      <button type="button" id="scienceRun">Run selected hypothesis</button>
+    </div>
+  </div>
+  <div class="science-question"><b id="scienceScenario">Peak surge · Grab</b><span id="scienceQuestion"></span></div>
+  <div id="scienceLedger" class="science-ledger" aria-label="Evidence classification"></div>
+  <div id="scienceBody" class="science-body" aria-live="polite"></div>
+  <div class="science-compare">
+    <h3>Scenario validation matrix</h3>
+    <p class="small">All eight rows are simulated hypotheses. The right-hand column states the next measurement needed before a real engineering decision.</p>
+    <div class="science-table-wrap"><table class="science-table">
+      <thead><tr><th>Hypothesis</th><th>Current evidence</th><th>Readiness</th><th>Next validation</th></tr></thead>
+      <tbody id="scienceComparisonBody"></tbody>
+    </table></div>
+  </div>
+</section>
 
 <section class="panel workbench" aria-labelledby="wbTitle">
   <div class="wb-head">
@@ -134,11 +166,13 @@
 </div>
 </main>
 <footer>
-  <p>Aerospace-shaped reliability discipline at warehouse scale: FMEA severity, poka-yoke interlocks, tribology, thermal derating, SPC, reliability, TOC/OEE, ISO 3691-4 safety state. Values are study targets for the synthetic case-picker demo, not a released work instruction. A human engineer stays responsible for every release.</p>
+  <p>Traceable reliability and engineering-change study: FMEA, poka-yoke, tribology, thermal derating, SPC, TOC/OEE and ISO 3691-4 are method references, not claims of compliance. Values are classified by evidence status. A qualified human remains responsible for every test, safety decision and release.</p>
 </footer>
 <script src="console-data.js"></script>
 <script src="console-scenarios.js"></script>
 <script src="console-scenarios2.js"></script>
+<script src="science-data.js"></script>
 <script src="console.js"></script>
+<script src="science-console.js"></script>
 </body>
 </html>

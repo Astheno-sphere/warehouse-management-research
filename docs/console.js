@@ -80,7 +80,7 @@ function setHalt(mode, unit) {
   renderAll();
   busPush(isScenario(mode) ? "SCENARIO" : "HALT", mode + " on " + state.unit + (isScenario(mode) ? " · " + d.family : ""));
   if (d.lever) highlight(d.lever, mode, true);
-  if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(mode) ? "Active scenario: " + d.label + " · order: " + d.order : "";
+  if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(mode) ? "Active hypothesis: " + d.label + " · proposed order: " + d.order : "";
 }
 function repair() {
   if (!state.mode || state.released) { stateMsg("No active halt to repair.", "warn"); return; }
@@ -134,7 +134,7 @@ function renderScenarios() {
   const wrap = $("scenarioBtns"); if (!wrap) return;
   wrap.innerHTML = SCENARIO_LIST.map(k => {
     const d = SCENARIO_MODES[k];
-    return `<button type="button" class="scen ${d.family === "Sort" ? "sort" : ""}" data-scenario="${esc(k)}" title="${esc(d.root)}"><b>${esc(d.label)}</b><span>${esc(d.family)} · ${esc(d.unit)}</span></button>`;
+    return `<button type="button" class="scen ${d.family === "Sort" ? "sort" : ""}" data-scenario="${esc(k)}" title="Hypothesis: ${esc(d.root)}"><b>${esc(d.label)}</b><span>${esc(d.family)} · ${esc(d.unit)}</span></button>`;
   }).join("");
   wrap.querySelectorAll("[data-scenario]").forEach(b => b.addEventListener("click", () => setHalt(b.dataset.scenario)));
 }
@@ -164,7 +164,7 @@ function renderDiag() {
   const d = CONSOLE_MODES[mode];
   empty.hidden = true; body.hidden = false;
   $("diagTitle").textContent = d.label + " · " + state.unit + (state.mode ? "" : " · preview from Pareto");
-  $("diagMeta").textContent = d.subsystem + " · " + d.severity + " · " + d.downtime;
+  $("diagMeta").textContent = d.subsystem + " · " + d.severity + " · study estimate: " + d.downtime;
   $("diagRoot").textContent = "Diagnosis: " + d.root;
   $("diagChecks").innerHTML = d.checks.map(c => `<li>${esc(c)}</li>`).join("");
   $("diagTheory").innerHTML = d.theory.map(x => `<li><b>${esc(x.t)}</b><span>${esc(x.w)}</span></li>`).join("");
@@ -271,7 +271,7 @@ function syncFromBus() {
       applyEffect(h.mode);
       calc(false);
       renderAll();
-      if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(h.mode) ? "Active scenario: " + CONSOLE_MODES[h.mode].label + " · order: " + CONSOLE_MODES[h.mode].order : "";
+      if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(h.mode) ? "Active hypothesis: " + CONSOLE_MODES[h.mode].label + " · proposed order: " + CONSOLE_MODES[h.mode].order : "";
     }
   }
   renderTimeline(); renderFracas();
