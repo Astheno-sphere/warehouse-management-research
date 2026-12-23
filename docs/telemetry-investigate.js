@@ -1,0 +1,9 @@
+/* Incident investigation: bounded history and immutable local evidence capture. */
+(()=>{let capture=null;const el=id=>document.getElementById(id);
+function bounds(){let lo=Infinity,hi=-Infinity;for(const a of buffers.values()){if(a.length){lo=Math.min(lo,a[0].t);hi=Math.max(hi,a[a.length-1].t)}}return {lo,hi}}
+function span(ms){viewSpan=Math.max(MIN_SPAN,Math.min(MAX_SPAN,ms));clampView();scheduleRender();el('investSummary').textContent='Window: '+Math.round(viewSpan/1000)+' seconds'}
+for(const n of [15,60,120])el('invest'+n).onclick=()=>span(n*1000);
+el('investCursor').oninput=()=>{const {lo,hi}=bounds();if(!Number.isFinite(lo))return;follow=false;hover=null;viewEnd=Math.min(hi,lo+viewSpan)+Math.max(0,hi-lo-viewSpan)*Number(el('investCursor').value)/100;clampView();scheduleRender();el('investSummary').textContent='Historical window ending '+new Date(wallStart+viewEnd).toISOString()};
+el('investCapture').onclick=()=>{const end=viewEnd,start=end-viewSpan;capture={schema:'warehouse.evidence-window.v1',captured_at:new Date().toISOString(),asset:currentUnit,source:'browser buffer: synthetic and/or manually entered samples; local API snapshots separate',start_ms:start,end_ms:end,signals:SIGNALS.map(s=>({key:s.key,unit:s.unit,samples:buffers.get(s.key).filter(p=>p.t>=start&&p.t<=end).map(p=>({...p}))}))};const count=capture.signals.reduce((n,s)=>n+s.samples.length,0);el('investDownload').disabled=!count;el('investSummary').textContent='Captured '+count+' samples for '+capture.asset+'; fixed snapshot, unaffected by later feed updates.'};
+el('investDownload').onclick=()=>{if(capture)download('evidence-'+capture.asset+'.json',new Blob([JSON.stringify(capture,null,2)],{type:'application/json'}))};
+})();
