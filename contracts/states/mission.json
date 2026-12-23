@@ -1,0 +1,15 @@
+{
+  "name": "mission",
+  "initial": "queued",
+  "terminal": ["completed", "failed", "cancelled"],
+  "compare_and_set": "Every transition carries if_state and fails on mismatch.",
+  "transitions": {
+    "queued": ["starting", "cancelled"],
+    "starting": ["running", "cancelled"],
+    "running": ["paused", "completed", "failed"],
+    "paused": ["running", "cancelled"],
+    "completed": [],
+    "failed": [],
+    "cancelled": []
+  }
+}
