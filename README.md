@@ -1,5 +1,11 @@
 # Warehouse Innovation System
 
+**Robot operations intelligence · Fleet observability · Reliability engineering · CAD/CAE digital thread**
+
+[Launch workspace](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet map](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html) · [Canonical operations contracts](docs/operations-contracts.md)
+
+Independent engineering research connecting warehouse demand, robot missions, physical failure evidence and verified design improvement. Public interfaces are simulation sandboxes, not connected production controllers.
+
 A broad warehouse research and building system: frontier library,
 robot MCP, CAD/CAE adapters, design loop, and a feedback-to-production
 digital thread. **Solwr Robotics is the anchor case inside it**, Grab
@@ -63,7 +69,7 @@ both sides, and automate the loop between them, designs better products.
   then `python3 scripts/fleet_simulator.py` and open the dashboard.
 
 
-## Team walkthrough tomorrow
+## Team walkthrough
 
 Start with the [interactive test bench](https://astheno-sphere.github.io/warehouse-management-research/),
 then open the [fleet reliability view](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html).
