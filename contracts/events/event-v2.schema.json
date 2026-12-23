@@ -18,7 +18,9 @@
         "order.created", "mission.created", "mission.transition",
         "asset.mode.changed", "telemetry.observed", "screen.calculated",
         "incident.opened", "incident.transition", "engineering.note",
-        "gate.evaluated", "verification.recorded", "approval.recorded"
+        "gate.evaluated", "verification.recorded", "approval.recorded",
+        "incident.alias.bound", "incident.comment.recorded",
+        "incident.attachment.recorded", "repair.action.recorded"
       ]
     },
     "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
