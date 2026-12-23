@@ -113,7 +113,24 @@ document.getElementById("sortOut").textContent=o[m];}
 <script src="console-data.js"></script>
 <script src="console-scenarios.js"></script>
 <script src="console-scenarios2.js"></script>
-<script src="concordance.js"></script></header>
+<script src="concordance.js"></script><section class="machine-visual" style="padding:20px 36px;border-bottom:1px solid #3a3a40">
+<h2>THE MACHINE, GRAB AND SORT</h2>
+<svg viewBox="0 0 1100 360" style="width:100%;background:#10141a;border:1px solid #3a3a40;border-radius:14px">
+<rect x="60" y="60" width="180" height="240" fill="none" stroke="#6e7b8a"/><text x="80" y="50" fill="#c9d1d9">RACK</text>
+<rect x="330" y="200" width="220" height="90" fill="#222226" stroke="#d3a23e"/><text x="350" y="190" fill="#d3a23e">GRAB 30 kg</text>
+<rect x="430" y="70" width="24" height="140" fill="#2da096"/><rect x="454" y="100" width="120" height="18" fill="#2da096"/>
+<rect x="560" y="90" width="70" height="50" fill="none" stroke="#f5f0e6"/><text x="560" y="80" fill="#f5f0e6">CASE</text>
+<circle cx="380" cy="305" r="24" fill="none" stroke="#c9d1d9"/><circle cx="500" cy="305" r="24" fill="none" stroke="#c9d1d9"/>
+<rect x="720" y="220" width="280" height="24" fill="#222226" stroke="#5ac878"/><text x="720" y="210" fill="#5ac878">SORT LANE 300-600/h</text>
+<rect x="760" y="150" width="180" height="60" fill="none" stroke="#c9d1d9"/><text x="780" y="140" fill="#c9d1d9">PALLET GRADE A</text>
+<path d="M640 160 L720 220" stroke="#d3a23e" fill="none"/>
+<text x="60" y="345" fill="#aaa59b">clamp + vacuum + fork · 360 vision · incident halt · engineer repair</text></svg>
+<div class="conc-grid">
+<div class="conc-tile"><h3>INCIDENT</h3><p>Severity, sustained rule, auto/manual action, FRACAS.</p></div>
+<div class="conc-tile"><h3>MISSION</h3><p>Picks, sort grade, reject rate, OEE per shift.</p></div>
+<div class="conc-tile"><h3>CONFIG</h3><p>Site, zone, unit scopes. Inherit and override.</p></div>
+<div class="conc-tile"><h3>INTEROP</h3><p>VDA 5050, Open-RMF, Edge SDK path.</p></div></div>
+</section></header>
 <div class="grid">
 <div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
