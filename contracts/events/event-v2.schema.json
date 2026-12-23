@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astheno-sphere.github.io/warehouse-management-research/contracts/events/event-v2.schema.json",
+  "title": "warehouse.event/2.0",
+  "description": "Additive v2 canonical event envelope. v1 warehouse.telemetry/1.0 remains valid and unchanged. Validation of semantics (latency bounds, sequence monotonicity, release rules) lives in contracts/events/event_v2.py and adapters/replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "event_id", "event_type", "correlation_id",
+    "occurred_at", "observed_at", "asset", "context", "source",
+    "evidence_status", "measurements"
+  ],
+  "properties": {
+    "schema_version": { "const": "warehouse.event/2.0" },
+    "event_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "event_type": {
+      "enum": [
+        "order.created", "mission.created", "mission.transition",
+        "asset.mode.changed", "telemetry.observed", "screen.calculated",
+        "incident.opened", "incident.transition", "engineering.note",
+        "gate.evaluated", "verification.recorded", "approval.recorded"
+      ]
+    },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "ingested_at": { "type": "string", "format": "date-time" },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "class", "configuration_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "class": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "configuration_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location_id", "area_id"],
+      "properties": {
+        "location_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "area_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "map_id": { "type": "string", "maxLength": 128 },
+        "zone_id": { "type": "string", "maxLength": 128 },
+        "order_id": { "type": "string", "maxLength": 128 },
+        "mission_id": { "type": "string", "maxLength": 128 },
+        "workflow_run_id": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "maxLength": 128 },
+        "incident_id": { "type": "string", "maxLength": 128 },
+        "fracas_id": { "type": "string", "maxLength": 128 },
+        "change_id": { "type": "string", "maxLength": 128 },
+        "analysis_job_id": { "type": "string", "maxLength": 128 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "sequence"],
+      "properties": {
+        "kind": { "enum": ["mqtt", "ros2", "opcua", "http", "replay", "wms", "manual"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "sequence": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "evidence_status": {
+      "enum": ["REPORTED", "CALCULATED", "SIMULATED", "ASSUMED", "PROPOSED"]
+    },
+    "measurements": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signal", "value", "unit", "quality"],
+        "properties": {
+          "signal": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+          "value": { "type": "number" },
+          "unit": {
+            "enum": ["N", "mm", "m", "m/s", "C", "K", "%", "Pa", "bar", "kg", "V", "A", "s", "h", "count", "1"]
+          },
+          "quality": { "enum": ["good", "uncertain", "bad", "missing"] }
+        }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-specific data. Bounded to 4096 bytes canonical JSON, depth 4, 64 items, 512 text characters.",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event_type": { "const": "telemetry.observed" } } },
+      "then": { "properties": { "measurements": { "minItems": 1 } } }
+    }
+  ]
+}
