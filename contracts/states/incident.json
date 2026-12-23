@@ -1,0 +1,27 @@
+{
+  "name": "incident",
+  "initial": "detected",
+  "terminal": ["closed"],
+  "compare_and_set": "Every transition carries if_state and fails on mismatch.",
+  "required_evidence_for_released": [
+    "gate PASS for the same incident and asset after the incident opened",
+    "engineer note saved for the same incident (demo FRACAS link)",
+    "recorded verification with result pass",
+    "recorded human approval with decision approved"
+  ],
+  "transitions": {
+    "detected": ["triaged"],
+    "triaged": ["contained"],
+    "contained": ["diagnosed"],
+    "diagnosed": ["corrected"],
+    "corrected": ["verified"],
+    "verified": ["released", "diagnosed"],
+    "released": ["monitoring"],
+    "monitoring": ["closed", "detected"],
+    "closed": []
+  },
+  "guards": {
+    "verified->diagnosed": "verification failed",
+    "monitoring->detected": "recurrence"
+  }
+}
