@@ -21,6 +21,13 @@ READ_ROUTES = (
     "GET /v1/kpis",
 )
 
+INCIDENT_VIEW_ROUTES = (
+    "GET /v1/incidents/{incident_id}/executive",
+    "GET /v1/incidents/{incident_id}/reliability",
+    "GET /v1/incidents/{incident_id}/methods",
+    "GET /v1/incidents/{incident_id}/bundle",
+)
+
 COMMAND_DISABLED = (
     "Read-only replay model. Commands need scoped identity, lock, idempotency "
     "and an auditable receipt; none are connected in this slice."
@@ -107,6 +114,18 @@ class ReadOnlyApi:
                 rows = [row for row in self.model["modes"].get(asset_id, [])
                         if self._in_range(row["at"], start, end)]
                 return 200, self._envelope({"asset_id": asset_id, "modes": rows})
+            if len(parts) == 4 and parts[:2] == ["v1", "incidents"] \
+                    and parts[3] in ("executive", "reliability", "methods", "bundle"):
+                incident = self.model["incidents"].get(parts[2])
+                if incident is None:
+                    return self._error(404, "incident not found")
+                if parts[3] == "bundle":
+                    return 200, self._envelope({"bundle": incident["evidence_bundle"]})
+                return 200, self._envelope({
+                    "incident_id": incident["incident_id"],
+                    "depth": parts[3],
+                    "view": incident["views"][parts[3]],
+                })
             if len(parts) == 3 and parts[0] == "v1":
                 collection = {"orders": "orders", "missions": "missions",
                               "incidents": "incidents"}.get(parts[1])
