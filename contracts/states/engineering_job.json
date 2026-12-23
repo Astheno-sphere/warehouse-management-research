@@ -1,0 +1,18 @@
+{
+  "name": "engineering_job",
+  "initial": "generated",
+  "terminal": ["failed", "cancelled", "released"],
+  "compare_and_set": "Every transition carries if_state and fails on mismatch.",
+  "note": "Public MCP packages stay generated only. Later states need scoped identity, receipts and human approval.",
+  "transitions": {
+    "generated": ["approved", "cancelled", "failed"],
+    "approved": ["dispatched", "cancelled", "failed"],
+    "dispatched": ["executed", "failed", "cancelled"],
+    "executed": ["receipt-verified", "failed"],
+    "receipt-verified": ["result-verified", "failed"],
+    "result-verified": ["released", "failed"],
+    "failed": [],
+    "cancelled": [],
+    "released": []
+  }
+}
