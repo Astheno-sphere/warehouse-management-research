@@ -11,6 +11,7 @@ BLOCKER_GATE = "gate PASS after incident opened is missing"
 BLOCKER_NOTE = "engineer note for this incident is missing"
 BLOCKER_VERIFICATION = "passing replayed verification is missing"
 BLOCKER_APPROVAL = "human approval is missing"
+BLOCKER_EVIDENCE = "evidence window has no telemetry or screen for this incident asset"
 
 
 def grip_sf(friction_coeff: float, clamp_force_n: float, payload_kg: float,
@@ -35,7 +36,8 @@ def release_blockers(incident: Mapping[str, Any],
                      gate: Mapping[str, Any] | None,
                      notes: list[Mapping[str, Any]],
                      verifications: list[Mapping[str, Any]],
-                     approvals: list[Mapping[str, Any]]) -> list[str]:
+                     approvals: list[Mapping[str, Any]],
+                     evidence_count: int | None = None) -> list[str]:
     """Return the list of missing conditions. Empty list means release is allowed.
 
     A repair note alone never releases a unit. The gate must PASS, the
@@ -44,6 +46,9 @@ def release_blockers(incident: Mapping[str, Any],
     """
     blockers: list[str] = []
     opened_at = incident.get("opened_at", "")
+    reopened = [r.get("at", "") for r in (incident.get("recurrences") or [])]
+    if reopened and max(reopened) > opened_at:
+        opened_at = max(reopened)
     if not gate or not gate.get("pass") or gate.get("at", "") < opened_at:
         blockers.append(BLOCKER_GATE)
     if not any(note.get("at", "") >= opened_at and note.get("text")
@@ -57,4 +62,6 @@ def release_blockers(incident: Mapping[str, Any],
                and bool(a.get("approver"))
                and a.get("at", "") >= opened_at for a in approvals):
         blockers.append(BLOCKER_APPROVAL)
+    if evidence_count is not None and evidence_count <= 0:
+        blockers.append(BLOCKER_EVIDENCE)
     return blockers
