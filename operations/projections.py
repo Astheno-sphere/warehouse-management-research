@@ -12,6 +12,7 @@ from typing import Any, Mapping
 
 from contracts.events import digest
 from contracts.states import TransitionError, transition as state_transition
+from operations.incidents import release_blockers
 from operations.registry import ASSET_REGISTRY, HUMAN_APPROVER_ROLES, KNOWN_FAILURE_MODES
 from operations.views import (
     GATE_EQUATION, apply_gate, apply_screen, finalize_projection,
