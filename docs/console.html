@@ -21,8 +21,9 @@
   </div>
 </header>
 <nav class="links" aria-label="Site links">
-  <a href="./">Test bench</a>
+  <a href="./">Home · concordance</a>
   <a href="telemetry.html">Telemetry console</a>
+  <a href="god.html">God view</a>
   <a href="preview-merged.html">View-in-view preview</a>
   <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a>
 </nav>
@@ -30,7 +31,7 @@
 <div class="split">
   <section class="panel" aria-labelledby="designTitle">
     <h2 id="designTitle">1 · Prevent by design</h2>
-    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move.</p>
+    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move. A production scenario sets the operating condition and halts one unit.</p>
     <div class="slider"><label for="payload">Payload kg <b id="vPayload">30</b></label><input id="payload" type="range" min="5" max="60" value="30"></div>
     <div class="slider"><label id="labClamp" for="clamp">Clamp force N <b id="vClamp">1200</b></label><input id="clamp" type="range" min="400" max="2400" value="1200"></div>
     <div class="slider"><label id="labFriction" for="friction">Friction <b id="vFriction">0.40</b></label><input id="friction" type="range" min="10" max="80" value="40"></div>
@@ -41,6 +42,10 @@
       <span>Picks/h <b id="picks">232</b></span>
     </div>
     <p id="gateNote" class="small ok">Gate PASS.</p>
+    <h3>Production scenarios · Grab and Sort</h3>
+    <p class="small">One click sets the condition, halts the unit on the shared bus and fills the workbench. The gate must PASS and the note must be saved before restart.</p>
+    <div id="scenarioBtns" class="scenarios" role="group" aria-label="Production scenarios"></div>
+    <p id="scenarioOut" class="small"></p>
     <div class="actions" role="group" aria-label="Failure injection and repair">
       <button type="button" class="danger" id="btnHaltCase" data-halt="case_drop">Halt: case drop</button>
       <button type="button" class="danger" id="btnHaltMotor" data-halt="motor_overheat">Halt: motor overheat</button>
@@ -132,6 +137,8 @@
   <p>Aerospace-shaped reliability discipline at warehouse scale: FMEA severity, poka-yoke interlocks, tribology, thermal derating, SPC, reliability, TOC/OEE, ISO 3691-4 safety state. Values are study targets for the synthetic case-picker demo, not a released work instruction. A human engineer stays responsible for every release.</p>
 </footer>
 <script src="console-data.js"></script>
+<script src="console-scenarios.js"></script>
+<script src="console-scenarios2.js"></script>
 <script src="console.js"></script>
 </body>
 </html>

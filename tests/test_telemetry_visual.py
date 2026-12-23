@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "telemetry.html"
 CSS = ROOT / "docs" / "telemetry-viz.css"
-JS_FILES = ["telemetry-data.js", "telemetry-chart.js", "telemetry-model.js", "telemetry-viz.js"]
+JS_FILES = ["console-data.js", "console-scenarios.js", "console-scenarios2.js", "telemetry-data.js", "telemetry-chart.js", "telemetry-model.js", "telemetry-orders.js", "telemetry-viz.js"]
 JS = ROOT / "docs" / "telemetry-viz.js"
 TOOLS = ROOT / "library" / "tools.json"
 
@@ -96,11 +96,15 @@ class TestTelemetryVisual(unittest.TestCase):
             "mission", "phaseList", "cycleFill", "cycleTime", "pickTotal",
             "lastPick", "battMeta", "alarmState", "unitSel", "eventLog",
             "feedMeta", "btnFault", "unitNote", "haltState",
+            "orderState", "engineerOrders", "orderTitle", "orderChecks",
+            "btnRelease", "releaseState", "orderConsoleLink", "dutyClamp", "dutyLift",
         ]
         for node_id in need:
             self.assertIn(node_id, self.parser.ids, node_id)
         for token in ("UNITS", "missionStep", "signalsStep", "arNoise", "mulberry32",
-                      "injectFault", "AbortController", "pollDelay", "computeAlarm"):
+                      "injectFault", "AbortController", "pollDelay", "computeAlarm",
+                      "DUTY", "loopHaltedHere", "loopRelease", "loopGateState", "loopNoteFor",
+                      "loopSelectMode", "warehouse_gate", "warehouse_fracas", "REPAIR_BLOCKED"):
             self.assertIn(token, self.js, token)
         self.assertIn("seeded synthetic mission model", self.js)
         self.assertNotIn("setInterval(()=>{n++;const u=document.getElementById", self.html)

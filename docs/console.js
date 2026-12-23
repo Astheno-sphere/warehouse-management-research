@@ -2,15 +2,17 @@
 /* Merged console state and shared event bus.
    Shared keys (same as docs/index.html bench and docs/telemetry.html):
      warehouse_halt   active halt object {mode, unit, ts, state}
+     warehouse_gate   latest gate result {pass, sf, ts, payload, clamp, friction, lift}
      warehouse_bus    event list [{ts, type, mode, unit, detail}]
      warehouse_fracas engineer note records (browser demo FRACAS store)
    Labelled synthetic demo. No production system is connected. */
 const $ = id => document.getElementById(id);
-const KEY_BUS = "warehouse_bus", KEY_HALT = "warehouse_halt", KEY_FRACAS = "warehouse_fracas";
+const KEY_BUS = "warehouse_bus", KEY_HALT = "warehouse_halt", KEY_FRACAS = "warehouse_fracas", KEY_GATE = "warehouse_gate";
 const FLOW = ["HALT", "DIAGNOSED", "NOTE", "ECN", "GATE", "RELEASE"];
 const state = { mode: null, preview: null, unit: "CP-007", haltedAt: null, noteSaved: false, ecnReady: false, released: false, gatePass: true };
 let channel = null;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isScenario = mode => typeof SCENARIO_MODES === "object" && !!SCENARIO_MODES[mode];
 
 function readJson(key, dflt) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : dflt; } catch (_) { return dflt; } }
 function writeJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) { } }
@@ -44,22 +46,41 @@ function calc(logGate) {
       : "Gate FAIL: SF " + sf.toFixed(2) + " is below 1.5. Raise clamp or friction, lower payload, or slow lift.";
     note.className = "small " + (pass ? "ok" : "crit");
   }
+  const gate = { pass, sf: +sf.toFixed(2), ts: nowIso(), payload: p, clamp: c, friction: +f.toFixed(2), lift: +l.toFixed(2), mode: state.mode || "" };
+  writeJson(KEY_GATE, gate);
+  broadcast();
   if (logGate) busPush(pass ? "GATE" : "GATE_FAIL", "clamp SF " + sf.toFixed(2));
   renderFlow();
   return pass;
+}
+/* Apply the operating condition of a scenario to the design sliders.
+   The engineer must restore the gate before restart. */
+function applyEffect(mode) {
+  const d = CONSOLE_MODES[mode];
+  if (!d || !d.effect) return;
+  let changed = false;
+  Object.keys(d.effect).forEach(id => {
+    const el = $(id);
+    if (el && el.value !== String(d.effect[id])) { el.value = d.effect[id]; changed = true; }
+  });
+  if (changed) calc(true);
 }
 
 /* ---------- halt, repair, release ---------- */
 function setHalt(mode, unit) {
   if (!CONSOLE_MODES[mode]) return;
-  state.mode = mode; state.unit = unit || "CP-007"; state.haltedAt = nowIso();
+  const d = CONSOLE_MODES[mode];
+  state.mode = mode; state.unit = unit || d.unit || "CP-007"; state.haltedAt = nowIso();
   state.released = false; state.noteSaved = false; state.ecnReady = false; state.preview = null;
   if ($("ecnOut")) $("ecnOut").hidden = true;
   if ($("noteState")) stateMsg("", "");
   writeJson(KEY_HALT, { mode: state.mode, unit: state.unit, ts: state.haltedAt, state: "HALTED" });
+  applyEffect(mode);
+  calc(false);
   renderAll();
-  busPush("HALT", mode + " on " + state.unit);
-  if (CONSOLE_MODES[mode].lever) highlight(CONSOLE_MODES[mode].lever, mode, true);
+  busPush(isScenario(mode) ? "SCENARIO" : "HALT", mode + " on " + state.unit + (isScenario(mode) ? " · " + d.family : ""));
+  if (d.lever) highlight(d.lever, mode, true);
+  if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(mode) ? "Active scenario: " + d.label + " · order: " + d.order : "";
 }
 function repair() {
   if (!state.mode || state.released) { stateMsg("No active halt to repair.", "warn"); return; }
@@ -69,6 +90,7 @@ function repair() {
   state.released = true;
   busPush("REPAIR", state.mode + " on " + state.unit + " · note saved · gate PASS · human release");
   stateMsg("Released: " + state.unit + " restarted after note and gate check.", "ok");
+  broadcast();
   renderAll();
 }
 
@@ -80,23 +102,41 @@ function renderBanner() {
     b.textContent = "SYSTEM HALT: " + state.mode + " on " + state.unit + " at " + hhmmss(state.haltedAt) + " — unit stopped, diagnosis ready, repair note required before restart";
   } else if (state.mode && state.released) {
     b.className = "halt-banner repaired";
-    b.textContent = "CP-007 repaired and restarted · " + state.mode + " released on this browser · fleet running";
+    b.textContent = state.unit + " repaired and restarted · " + state.mode + " released on this browser · fleet running";
   } else {
     b.className = "halt-banner";
-    b.textContent = "Fleet running · no halt · 4 study units, synthetic snapshot";
+    b.textContent = "Fleet running · no halt · study units, synthetic snapshot";
   }
 }
 function renderFleet() {
+  const active = state.mode && !state.released;
   const rows = [
-    ["CP-007", state.mode && !state.released ? 41 : state.released ? 68 : 62, state.mode && !state.released ? "HALTED" : "WATCH", state.mode || "vacuum_loss"],
+    ["CP-007", 62, "WATCH", "vacuum_loss"],
     ["CP-014", 66, "WATCH", "throughput_miss"],
     ["CP-003", 83, "HEALTHY", "case_drop"],
-    ["CP-011", 71, "WATCH", "vacuum_loss"]
+    ["SR-001", 79, "HEALTHY", "pallet_reject"],
+    ["SR-002", 88, "HEALTHY", "mixed_pallet"]
   ];
+  if (active) {
+    const row = rows.find(r => r[0] === state.unit);
+    if (row) { row[1] = 41; row[2] = "HALTED"; row[3] = state.mode; }
+    else rows.unshift([state.unit, 41, "HALTED", state.mode]);
+  } else if (state.mode && state.released) {
+    const row = rows.find(r => r[0] === state.unit);
+    if (row) { row[1] = 68; row[2] = "WATCH"; row[3] = state.mode; }
+  }
   $("fleetBody").innerHTML = rows.map(r => {
     const cls = r[2] === "HALTED" ? "crit" : r[2] === "WATCH" ? "warn" : "ok";
     return `<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="${cls}">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`;
   }).join("");
+}
+function renderScenarios() {
+  const wrap = $("scenarioBtns"); if (!wrap) return;
+  wrap.innerHTML = SCENARIO_LIST.map(k => {
+    const d = SCENARIO_MODES[k];
+    return `<button type="button" class="scen ${d.family === "Sort" ? "sort" : ""}" data-scenario="${esc(k)}" title="${esc(d.root)}"><b>${esc(d.label)}</b><span>${esc(d.family)} · ${esc(d.unit)}</span></button>`;
+  }).join("");
+  wrap.querySelectorAll("[data-scenario]").forEach(b => b.addEventListener("click", () => setHalt(b.dataset.scenario)));
 }
 function renderPareto() {
   const body = $("paretoTable").querySelector("tbody");
@@ -146,16 +186,18 @@ function renderFlow() {
 }
 function highlight(lever, mode, fromHalt) {
   document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
-  const input = $(lever);
-  if (input) {
-    input.classList.add("hl");
-    const lab = document.querySelector('label[for="' + lever + '"]');
-    if (lab) lab.classList.add("hl");
-    try { input.focus({ preventScroll: false }); } catch (_) { }
+  if (lever) {
+    const input = $(lever);
+    if (input) {
+      input.classList.add("hl");
+      const lab = document.querySelector('label[for="' + lever + '"]');
+      if (lab) lab.classList.add("hl");
+      try { input.focus({ preventScroll: false }); } catch (_) { }
+    }
   }
   document.querySelectorAll("#paretoTable tr").forEach(tr => tr.classList.toggle("clicked", tr.dataset.mode === mode));
   if (mode && CONSOLE_MODES[mode] && !state.mode) { state.preview = mode; renderDiag(); renderFlow(); }
-  if (!fromHalt) busPush("PARETO_CLICK", (mode || "") + " -> lever " + lever);
+  if (!fromHalt) busPush("PARETO_CLICK", (mode || "") + " -> lever " + (lever || "order"));
 }
 function renderAll() { renderBanner(); renderFleet(); renderDiag(); renderFlow(); renderTimeline(); renderFracas(); }
 
@@ -188,6 +230,7 @@ async function saveNote() {
   if ($("ecnOut")) $("ecnOut").hidden = true;
   stateMsg("Saved " + rec.id + " to FRACAS demo store · sha256 " + rec.digest.slice(0, 12) + "…", "ok");
   busPush("ENGINEER_NOTE", state.mode + " on " + state.unit + " · " + rec.id);
+  broadcast();
   renderFracas(); renderFlow();
 }
 function draftEcn() {
@@ -212,18 +255,23 @@ function draftEcn() {
   $("ecnOut").hidden = false; $("ecnOut").textContent = lines.join("\n");
   state.ecnReady = true;
   busPush("ECN_DRAFT", "ECN for " + state.mode + " on " + state.unit);
+  broadcast();
   renderFlow();
 }
 
-/* ---------- shared bus sync with bench and telemetry pages ---------- */
+/* ---------- shared bus sync with bench, telemetry and home pages ---------- */
 function syncFromBus() {
   const h = readJson(KEY_HALT, null);
   if (h && h.mode && CONSOLE_MODES[h.mode]) {
     if (!state.mode || state.haltedAt !== h.ts || state.released || state.mode !== h.mode) {
-      state.mode = h.mode; state.unit = h.unit || "CP-007"; state.haltedAt = h.ts || nowIso();
+      state.mode = h.mode; state.unit = h.unit || CONSOLE_MODES[h.mode].unit || "CP-007"; state.haltedAt = h.ts || nowIso();
       state.released = false; state.noteSaved = false; state.ecnReady = false; state.preview = null;
       if ($("ecnOut")) $("ecnOut").hidden = true;
+      if ($("noteState")) stateMsg("", "");
+      applyEffect(h.mode);
+      calc(false);
       renderAll();
+      if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(h.mode) ? "Active scenario: " + CONSOLE_MODES[h.mode].label + " · order: " + CONSOLE_MODES[h.mode].order : "";
     }
   }
   renderTimeline(); renderFracas();
@@ -242,13 +290,14 @@ function init() {
   $("btnSaveNote").addEventListener("click", saveNote);
   $("btnEcn").addEventListener("click", draftEcn);
   $("note").addEventListener("input", e => { e.target.dataset.touched = "1"; });
-  window.addEventListener("storage", e => { if (!e.key || e.key === KEY_BUS || e.key === KEY_HALT || e.key === KEY_FRACAS) syncFromBus(); });
+  window.addEventListener("storage", e => { if (!e.key || e.key === KEY_BUS || e.key === KEY_HALT || e.key === KEY_FRACAS || e.key === KEY_GATE) syncFromBus(); });
   const tick = () => { $("clock").textContent = nowIso().slice(11, 19) + " UTC"; };
   tick(); setInterval(tick, 1000);
+  renderScenarios();
   calc(false); renderPareto(); renderFlow(); renderFracas(); renderBanner(); renderFleet(); renderDiag();
   const m = (location.hash.match(/halt=([a-z_]+)/) || [])[1];
   syncFromBus();
-  if (m && CONSOLE_MODES[m] && !state.mode) setHalt(m, "CP-007");
+  if (m && CONSOLE_MODES[m] && !state.mode) setHalt(m, CONSOLE_MODES[m].unit);
   busPush("CONSOLE", "merged console ready · shared bus local");
 }
 init();
