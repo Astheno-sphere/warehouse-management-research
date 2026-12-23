@@ -99,6 +99,10 @@ python3 -m unittest discover -s tests
 - Existing frozen-condensation fixture still replays clean (22 accepted,
   0 violations, `monitoring`) and now also has a snapshot, views and bundle.
 
+## Follow-up slice
+
+Sustained alarm rules and the notification outbox are in `docs/alarms-notifications.md`.
+
 ## Not claimed / boundaries
 
 - Replay only. Evidence labels are `REPORTED`, `SIMULATED`, `CALCULATED` or
