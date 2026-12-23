@@ -8,6 +8,7 @@ from contracts.events import EVIDENCE_STATUS, digest
 from operations.alarms import evaluate_alarms
 from operations.incident_views import finalize_incident_product
 from operations.incidents import gate_passes, release_blockers, screened_sf
+from operations.missions import finalize_missions, new_mission_state
 from operations.registry import (
     ACTIVE_INCIDENT_STATES, GATE_PASS_LIMIT, GRAVITY,
 )
@@ -39,7 +40,7 @@ def projection_stats(stats: Any) -> dict[str, Any]:
 
 def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, observations,
                         orders, missions, incidents, screens, event_index,
-                        evidence_counts, violations) -> dict[str, Any]:
+                        evidence_counts, violations, mission_state=None) -> dict[str, Any]:
     # Post-pass: attach gate, screens, evidence window, release state.
     for incident in incidents.values():
         gate = incident["gates"][-1] if incident["gates"] else None
@@ -124,6 +125,10 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
     alarms, notifications = evaluate_alarms(
         observations=observations, screens=screens, modes=modes,
         incidents=incidents, event_index=event_index)
+    last_at = max((row["occurred_at"] for row in event_index), default=None)
+    mission_summary = finalize_missions(
+        missions, mission_state or new_mission_state(), last_at, event_index)
+    completed_work = mission_summary["completed_work"]
 
     # KPIs. Lost picks are an assumption, never a measured production loss.
     lost_picks = 0.0
@@ -153,6 +158,8 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         "alarms_total": len(alarms),
         "alarms_active": sum(1 for a in alarms if a["state"] == "active"),
         "notifications_total": len(notifications),
+        "missions_completed": len(completed_work),
+        "orders_completed": mission_summary["orders_completed"],
         "lost_picks_estimate": {
             "value": round(lost_picks, 2), "unit": "picks",
             "status": "ASSUMED",
@@ -179,6 +186,10 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         "observations": observations,
         "alarms": alarms,
         "notifications": notifications,
+        "queues": mission_summary["queues"],
+        "dispatches": mission_summary["dispatches"],
+        "workflows": mission_summary["workflows"],
+        "completed_work": completed_work,
         "kpis": kpis,
         "gaps": list(replay_result.get("gaps", [])),
         "violations": violations,
