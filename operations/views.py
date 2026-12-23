@@ -5,6 +5,7 @@ import math
 from typing import Any, Mapping
 
 from contracts.events import EVIDENCE_STATUS, digest
+from operations.alarms import evaluate_alarms
 from operations.incident_views import finalize_incident_product
 from operations.incidents import gate_passes, release_blockers, screened_sf
 from operations.registry import (
@@ -120,6 +121,10 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         asset["missions"] = sorted(m["mission_id"] for m in missions.values()
                                    if m["asset_id"] == asset_id)
 
+    alarms, notifications = evaluate_alarms(
+        observations=observations, screens=screens, modes=modes,
+        incidents=incidents, event_index=event_index)
+
     # KPIs. Lost picks are an assumption, never a measured production loss.
     lost_picks = 0.0
     lost_basis: list[str] = []
@@ -145,6 +150,9 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
                               if i["state"] not in ("closed",)),
         "units_unavailable": sum(1 for a in assets.values() if not a["available"]),
         "engineer_notes": sum(len(i["notes"]) for i in incidents.values()),
+        "alarms_total": len(alarms),
+        "alarms_active": sum(1 for a in alarms if a["state"] == "active"),
+        "notifications_total": len(notifications),
         "lost_picks_estimate": {
             "value": round(lost_picks, 2), "unit": "picks",
             "status": "ASSUMED",
@@ -169,6 +177,8 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         "incidents": incidents,
         "modes": modes,
         "observations": observations,
+        "alarms": alarms,
+        "notifications": notifications,
         "kpis": kpis,
         "gaps": list(replay_result.get("gaps", [])),
         "violations": violations,

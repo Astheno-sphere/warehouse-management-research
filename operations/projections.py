@@ -80,6 +80,7 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
             "asset_id": event["asset"]["id"],
             "correlation_id": event["correlation_id"],
             "incident_id": context.get("incident_id"),
+            "evidence_status": event["evidence_status"],
         })
 
         if etype == "order.created":

@@ -28,6 +28,12 @@ INCIDENT_VIEW_ROUTES = (
     "GET /v1/incidents/{incident_id}/bundle",
 )
 
+ALARM_ROUTES = (
+    "GET /v1/alarms?asset_id=&state=",
+    "GET /v1/alarms/{alarm_id}",
+    "GET /v1/notifications?kind=&incident_id=&severity=",
+)
+
 COMMAND_DISABLED = (
     "Read-only replay model. Commands need scoped identity, lock, idempotency "
     "and an auditable receipt; none are connected in this slice."
@@ -126,6 +132,33 @@ class ReadOnlyApi:
                     "depth": parts[3],
                     "view": incident["views"][parts[3]],
                 })
+            if parts == ["v1", "alarms"]:
+                rows = list(self.model.get("alarms", []))
+                asset_id = self._first(params, "asset_id")
+                state = self._first(params, "state")
+                if asset_id:
+                    rows = [row for row in rows if row["asset_id"] == asset_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                return 200, self._envelope({"alarms": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "alarms"]:
+                row = next((a for a in self.model.get("alarms", [])
+                            if a["alarm_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "alarm not found")
+                return 200, self._envelope({"alarm": row})
+            if parts == ["v1", "notifications"]:
+                rows = list(self.model.get("notifications", []))
+                kind = self._first(params, "kind")
+                incident_id = self._first(params, "incident_id")
+                severity = self._first(params, "severity")
+                if kind:
+                    rows = [row for row in rows if row["kind"] == kind]
+                if incident_id:
+                    rows = [row for row in rows if row["incident_id"] == incident_id]
+                if severity:
+                    rows = [row for row in rows if row["severity"] == severity]
+                return 200, self._envelope({"notifications": rows})
             if len(parts) == 3 and parts[0] == "v1":
                 collection = {"orders": "orders", "missions": "missions",
                               "incidents": "incidents"}.get(parts[1])
