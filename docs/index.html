@@ -65,7 +65,19 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 </div>
 <p><a href="console.html" style="font-size:18px">Open merged console</a> · <a href="telemetry.html">Telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo and library</a></p>
 <img src="assets/system-map.svg" alt="Warehouse innovation system map" style="width:100%;max-width:1100px;border:1px solid #3a3a40;border-radius:12px">
-</section><section class="conc" style="padding:16px 36px;border-bottom:1px solid #1e2630" aria-label="Concordance">
+<div class="conc-tile"><h3>SORT BEHAVIOUR</h3>
+<p id="sortState">Sort lane running 312 pallets/h, quality grade A, reject 2%</p>
+<p><button onclick="sortFail('broken_board')">Inject broken board</button>
+<button onclick="sortFail('mixed_type')">Inject mixed pallet type</button>
+<button onclick="sortFail('vision_glare')">Inject vision glare</button></p>
+<p id="sortOut">Grab picks cases, Sort grades empty pallets. Injecting a Sort failure stops the lane, raises reject rate, engineer order appears.</p></div>
+<script>
+function sortFail(m){const o={broken_board:"Sort halt: broken board detected by 360 vision, pallet rejected, lane stopped. Repair: clear reject, supplier feedback. Long-term: pool quality standard.",
+mixed_type:"Sort slows: EUR/CHEP/disposable mixed, classification uncertain. Repair: type lanes. Long-term: vision retrain loop.",
+vision_glare:"Sort false grade: shrink-wrap glare. Repair: clean optics, polarising filter. Long-term: dual-angle vision."};
+document.getElementById("sortState").textContent="Sort lane HALTED, reject rate rising";
+document.getElementById("sortOut").textContent=o[m];}
+</script></section><section class="conc" style="padding:16px 36px;border-bottom:1px solid #1e2630" aria-label="Concordance">
 <h2>CONCORDANCE · ONE STATE, WHOLE SYSTEM</h2>
 <p style="font-family:monospace"><a href="telemetry.html" style="font-size:18px">OPEN TELEMETRY CONSOLE</a> · <a href="console.html">Merged console</a> · <a href="telemetry.html">Telemetry</a> · <a href="god.html">God view</a> · <a href="./#bench">Test bench below</a></p>
 <p style="font-family:monospace"><b>Design</b> bench sliders and gate below · <b>Operations</b> telemetry <span id="concHalt" class="pass">Fleet running · no halt</span> · <b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor · <b>Test</b> 14-check gate · <b>Thread</b> envelope, sha256 digest, FRACAS, ECN</p>
