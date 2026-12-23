@@ -16,3 +16,6 @@
 3. AGENT_TASKS.md — Buffy queue, claim on Issue #1
 4. Live test bench: https://astheno-sphere.github.io/warehouse-management-research/
 5. Run: python3 -m unittest discover -s tests
+
+
+Canonical blueprint: docs/robot-operations-control-plane.md. Muse lane IA five depths, Buffy contracts/backend, Codex integration gates.

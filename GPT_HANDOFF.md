@@ -101,3 +101,6 @@ research around it.
 3. Run telemetry server + simulator, open dashboard, inject failures.
 4. Pick top queue item not claimed by Buffy. Small PR, tests, proof.
 5. Report on Issue #1 with fired vs generated honesty.
+
+
+Canonical blueprint: docs/robot-operations-control-plane.md. Muse lane IA five depths, Buffy contracts/backend, Codex integration gates.

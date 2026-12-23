@@ -5,6 +5,16 @@ robot MCP, CAD/CAE adapters, design loop, and a feedback-to-production
 digital thread. **Solwr Robotics is the anchor case inside it**, Grab
 and Sort studied in depth, not the boundary of the system.
 
+## RobOps control plane
+
+Robot operations, design and engineering change in one concordant system:
+incident definitions with severity and actions, sustained alarm rules,
+configuration scopes site/zone/unit, role depths Executive to Integration,
+mission KPI, incident replay, VDA 5050 and Open-RMF interoperability path.
+Blueprint: [robot operations control plane](docs/robot-operations-control-plane.md) ·
+[information architecture](docs/information-architecture.md) ·
+[InOrbit lessons](docs/inorbit-lessons.md)
+
 ## Start here in 30 seconds
 
 Design a 30 kg case-picking robot, break it with production scenarios, watch telemetry predict failures, read the engineer repair and long-term assembly fix. One link: https://astheno-sphere.github.io/warehouse-management-research/
