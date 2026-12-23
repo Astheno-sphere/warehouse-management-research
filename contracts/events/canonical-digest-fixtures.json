@@ -1,0 +1,50 @@
+{
+  "schema_version": "warehouse.event/2.0",
+  "rule": "sha256(UTF-8(canonical_json(value))); canonical_json sorts object keys, uses ',' and ':' with no whitespace, keeps non-ASCII characters, rejects NaN/Infinity.",
+  "fixtures": [
+    {
+      "name": "telemetry-clamp-force",
+      "value": {
+        "schema_version": "warehouse.event/2.0",
+        "event_id": "evt-01J00000000000000000000001",
+        "event_type": "telemetry.observed",
+        "correlation_id": "corr-order-9823",
+        "occurred_at": "2026-12-23T10:00:00.000Z",
+        "observed_at": "2026-12-23T10:00:00.120Z",
+        "asset": {"id": "CP-007", "class": "case-picker", "configuration_id": "cfg-cp-v2-004"},
+        "context": {"location_id": "warehouse-1", "area_id": "fresh-zone", "order_id": "WMS-9823", "mission_id": "mission-044", "mode": "autonomous-pick"},
+        "source": {"kind": "mqtt", "id": "robot/CP-007/gripper", "sequence": 441},
+        "evidence_status": "REPORTED",
+        "measurements": [{"signal": "clamp_force", "value": 1310, "unit": "N", "quality": "good"}]
+      },
+      "sha256": "d6d88fadd48ea3a83c2593f095d339ed4fe06ce56ce02f2bcee34b9a67b571c0"
+    },
+    {
+      "name": "screen-frozen-condensation",
+      "value": {
+        "schema_version": "warehouse.event/2.0",
+        "event_id": "evt-01J00000000000000000000005",
+        "event_type": "screen.calculated",
+        "correlation_id": "corr-order-9823",
+        "occurred_at": "2026-12-23T10:00:05Z",
+        "observed_at": "2026-12-23T10:00:05.010Z",
+        "asset": {"id": "CP-007", "class": "case-picker", "configuration_id": "cfg-cp-v2-004"},
+        "context": {"location_id": "warehouse-1", "area_id": "fresh-zone", "order_id": "WMS-9823", "mission_id": "mission-044", "mode": "autonomous-pick"},
+        "source": {"kind": "replay", "id": "frozen-condensation/WMS-9823", "sequence": 5},
+        "evidence_status": "CALCULATED",
+        "measurements": [{"signal": "grip_safety_factor", "value": 1.22, "unit": "1", "quality": "good"}],
+        "payload": {"equation": "SF_grip = 2 * mu * clamp_force / (mass * g)", "inputs": {"friction_coeff": 0.15, "clamp_force_n": 1200, "payload_kg": 30, "g": 9.81}, "pass_limit": 1.5}
+      },
+      "sha256": "bae1b24422159f16559370b26e0c4549cfff1c3f4c184cc76edabc114dbe7e45"
+    },
+    {
+      "name": "note-unicode",
+      "value": {
+        "note": "Frozen på pads – 30 kg\nClamp to 1500 N",
+        "incident_id": "incident-001",
+        "labels": ["ASSUMED", "SIMULATED"]
+      },
+      "sha256": "27c23ccb47c647ae74af59ccf33b883273659d7f3d85fbb0dcfdc8629950d964"
+    }
+  ]
+}
