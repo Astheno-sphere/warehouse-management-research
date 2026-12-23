@@ -132,7 +132,22 @@ document.getElementById("sortOut").textContent=o[m];}
 <div class="conc-tile"><h3>MISSION</h3><p>Picks, sort grade, reject rate, OEE per shift.</p></div>
 <div class="conc-tile"><h3>CONFIG</h3><p>Site, zone, unit scopes. Inherit and override.</p></div>
 <div class="conc-tile"><h3>INTEROP</h3><p>VDA 5050, Open-RMF, Edge SDK path.</p></div></div>
-</section></header>
+</section><section style="padding:20px 36px;border-bottom:1px solid #3a3a40" aria-label="Role views">
+<h2>ROLE VIEWS, SAME STATE</h2>
+<p><button onclick="roleView('executive')">Executive</button>
+<button onclick="roleView('operations')">Operations</button>
+<button onclick="roleView('reliability')">Reliability</button>
+<button onclick="roleView('methods')">Methods</button>
+<button onclick="roleView('integration')">Integration</button></p>
+<div id="roleOut" role="status" aria-live="polite">Executive: fleet healthy, OEE 81%, halt cost, KPI.</div>
+<script>
+function roleView(r){const o={executive:"Executive: fleet healthy, OEE 81%, halt cost, KPI.",
+operations:"Operations: CP-007 halted, Sort lane, engineer order now.",
+reliability:"Reliability: Pareto, sustained alarms, RUL, FRACAS.",
+methods:"Methods: equations, assumptions, evidence, next tests.",
+integration:"Integration: VDA 5050, Open-RMF, Edge SDK, config scopes."};
+document.getElementById("roleOut").textContent=o[r];}
+</script></section></header>
 <div class="grid">
 <div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
