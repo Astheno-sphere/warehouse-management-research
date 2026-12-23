@@ -34,6 +34,12 @@ ALARM_ROUTES = (
     "GET /v1/notifications?kind=&incident_id=&severity=",
 )
 
+QUEUE_ROUTES = (
+    "GET /v1/queues?queue_id=&state=",
+    "GET /v1/dispatches/{dispatch_id}",
+    "GET /v1/workflows/{workflow_id}",
+)
+
 COMMAND_DISABLED = (
     "Read-only replay model. Commands need scoped identity, lock, idempotency "
     "and an auditable receipt; none are connected in this slice."
@@ -159,6 +165,27 @@ class ReadOnlyApi:
                 if severity:
                     rows = [row for row in rows if row["severity"] == severity]
                 return 200, self._envelope({"notifications": rows})
+            if parts == ["v1", "queues"]:
+                rows = list(self.model.get("queues", []))
+                queue_id = self._first(params, "queue_id")
+                state = self._first(params, "state")
+                if queue_id:
+                    rows = [row for row in rows if row["queue_id"] == queue_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                return 200, self._envelope({"queues": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "dispatches"]:
+                row = next((d for d in self.model.get("dispatches", [])
+                            if d["dispatch_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "dispatch not found")
+                return 200, self._envelope({"dispatch": row})
+            if len(parts) == 3 and parts[:2] == ["v1", "workflows"]:
+                row = next((w for w in self.model.get("workflows", [])
+                            if w["workflow_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "workflow not found")
+                return 200, self._envelope({"workflow": row})
             if len(parts) == 3 and parts[0] == "v1":
                 collection = {"orders": "orders", "missions": "missions",
                               "incidents": "incidents"}.get(parts[1])
