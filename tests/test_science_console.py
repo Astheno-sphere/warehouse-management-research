@@ -31,6 +31,7 @@ class TestScienceConsole(unittest.TestCase):
         cls.data = (DOCS / "science-data.js").read_text(encoding="utf-8")
         cls.js = (DOCS / "science-console.js").read_text(encoding="utf-8")
         cls.css = (DOCS / "science-console.css").read_text(encoding="utf-8")
+        cls.scenarios2 = (DOCS / "console-scenarios2.js").read_text(encoding="utf-8")
         cls.page = Page()
         cls.page.feed(cls.html)
 
@@ -63,6 +64,7 @@ class TestScienceConsole(unittest.TestCase):
         for field in ("question:", "equation:", "decision:", "inputs:", "assumptions:",
                       "nextTest:", "references:", "readiness:"):
             self.assertGreaterEqual(self.data.count(field), 8, field)
+        self.assertIn("SCENARIO_LIST.splice", self.scenarios2, "part 2 must refresh the shared list so all eight render")
 
     def test_primary_references_and_validation_boundaries(self):
         for url in (
