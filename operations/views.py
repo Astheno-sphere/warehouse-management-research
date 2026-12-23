@@ -5,6 +5,7 @@ import math
 from typing import Any, Mapping
 
 from contracts.events import EVIDENCE_STATUS, digest
+from operations.incident_views import finalize_incident_product
 from operations.incidents import gate_passes, release_blockers, screened_sf
 from operations.registry import (
     ACTIVE_INCIDENT_STATES, GATE_PASS_LIMIT, GRAVITY,
@@ -70,20 +71,36 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
                 window_ids.append(row["event_id"])
         starts = [row["occurred_at"] for row in evidence_rows]
         window_start = min(starts + [incident["opened_at"]])
+        causal_ids = [
+            row["event_id"] for row in event_index
+            if row["asset_id"] == incident["asset_id"]
+            and row.get("correlation_id") == incident["correlation_id"]
+            and row["occurred_at"] < window_start
+            and row["event_id"] not in window_ids
+        ]
         incident["evidence_window"] = {
             "from": window_start,
             "to": incident["released_at"],
             "event_ids": window_ids,
+            "causal_event_ids": causal_ids,
         }
+        evidence_count = sum(
+            1 for row in evidence_rows
+            if row["event_type"] in ("telemetry.observed", "screen.calculated"))
+        incident["evidence_window"]["evidence_count"] = evidence_count
         blockers = release_blockers(
             incident, incident["gates"][-1] if incident["gates"] else None,
-            incident["notes"], incident["verifications"], incident["approvals"])
+            incident["notes"], incident["verifications"], incident["approvals"],
+            evidence_count=evidence_count)
         incident["release"] = {
             "allowed": not blockers,
             "blockers": blockers,
             "containment_closed": incident["state"] in ("released", "monitoring", "closed"),
             "fracas_monitoring": incident["state"] in ("monitoring", "closed"),
         }
+        finalize_incident_product(
+            incident, [o for o in observations.get(incident["asset_id"], [])
+                       if window_end is None or o["occurred_at"] <= window_end])
 
     # Asset availability: a paused mission or an active incident blocks dispatch.
     for asset_id, asset in assets.items():
