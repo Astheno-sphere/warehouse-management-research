@@ -44,6 +44,9 @@ EVENT_TYPES = frozenset({
     "incident.comment.recorded",
     "incident.attachment.recorded",
     "repair.action.recorded",
+    "mission.queued",
+    "mission.workflow.frozen",
+    "dispatch.requested",
 })
 
 MAX_EVENT_BYTES = 32768
