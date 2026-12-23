@@ -5,6 +5,10 @@ robot MCP, CAD/CAE adapters, design loop, and a feedback-to-production
 digital thread. **Solwr Robotics is the anchor case inside it**, Grab
 and Sort studied in depth, not the boundary of the system.
 
+## Start here in 30 seconds
+
+Design a 30 kg case-picking robot, break it with production scenarios, watch telemetry predict failures, read the engineer repair and long-term assembly fix. One link: https://astheno-sphere.github.io/warehouse-management-research/
+
 ## Click and play, two interconnected dashboards
 - **[1 · Test bench](https://astheno-sphere.github.io/warehouse-management-research/)** tune the robot, gate live, inject failures
 - **[2 · Telemetry console](https://astheno-sphere.github.io/warehouse-management-research/god.html)** fleet health, Pareto, alarms, gauges, export
