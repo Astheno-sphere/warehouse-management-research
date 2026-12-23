@@ -47,17 +47,17 @@ function phaseNow() {
 }
 function missionStep(dt, t) {
   const u = UNITS[currentUnit];
-  sim.t += dt;
   /* Active halt on this unit: mission paused, picks drop to zero for the fault trace. */
   if (typeof loopHaltedHere === "function" && loopHaltedHere()) {
     sim.picks = 0;
     pushSample("picks", 0, t, true, "crit");
     return;
   }
+  sim.t += dt;
   if (sim.charging) {
     sim.batt = Math.min(100, sim.batt + 0.16 * dt);
     if (sim.batt >= 88) {
-      sim.charging = false; newCycle();
+      sim.charging = false; sim.cycleStart = sim.t; newCycle();
       if (!sim.quiet) addUnitEvent("Charge complete · mission resumed", "ok");
     }
     signalsStep(dt, t, u, phaseNow(), true);
@@ -84,12 +84,12 @@ function signalsStep(dt, t, u, ph, charging) {
   const id = ph.id;
   const fault = faultUntil > 0 && t < faultUntil;
   const segDur = ph.seg ? (ph.seg.t1 - ph.seg.t0) : 1;
-  const holding = id === "lift" || id === "travel_place" || (id === "place" && ph.el < segDur * 0.5);
+  const holding = id === "lift" || id === "travel_place" || (id === "place" && ph.el - (ph.seg ? ph.seg.t0 : 0) < segDur * 0.5);
   let clampTarget = 0;
   if (fault && holding) clampTarget = 918 + 9 * Math.sin(sim.t * 2.2);
   else if (id === "clamp") {
     const base = 1195 + 3.8 * sim.caseMass + u.trim;
-    clampTarget = base * (ph.el < segDur * 0.45 ? 1.045 : 1.0);
+    clampTarget = base * (ph.el - (ph.seg ? ph.seg.t0 : 0) < segDur * 0.45 ? 1.045 : 1.0);
   } else if (holding) {
     clampTarget = 1212 + 3.8 * sim.caseMass + u.trim + (id === "lift" ? 12 * Math.sin(sim.t * 1.7) : 0);
   }
@@ -103,7 +103,7 @@ function signalsStep(dt, t, u, ph, charging) {
   if (clampTarget <= 0) clampState = "idle";
   else if (id === "clamp") {
     if (clampV < byKey.clamp.idleBelow) clampState = "idle";
-    else if (fault && ph.el > segDur * 0.3) clampState = clampV <= byKey.clamp.crit ? "crit" : (clampV <= byKey.clamp.watch ? "watch" : "ok");
+    else if (fault && ph.el - (ph.seg ? ph.seg.t0 : 0) > segDur * 0.3) clampState = clampV <= byKey.clamp.crit ? "crit" : (clampV <= byKey.clamp.watch ? "watch" : "ok");
     else clampState = "ok";
   }
   pushSample("clamp", clampV, t, true, clampState);
@@ -201,7 +201,7 @@ function updateMission() {
   const battV = byKey.batt.current;
   setText("battMeta", Number.isFinite(battV) ? fmt(battV, 0) + " %" + (sim.charging ? " · charging" : "") : "–");
   const updated = clockOf(now);
-  setText("feedMeta", (apiLive ? "local API" : "synthetic feed") + " · " + currentUnit + " · " + updated);
+  setText("feedMeta", (apiLive ? "synthetic signals · local API fleet snapshot" : "synthetic feed") + " · " + currentUnit + " · " + updated);
 }
 let motionReducedCache = false;
 
@@ -261,7 +261,6 @@ function injectFault() {
 }
 function genTick() {
   if (frozen || document.hidden) return;
-  if (typeof loopHaltedHere === "function" && loopHaltedHere()) return;
   missionStep(0.2, performance.now());
   if (!follow || motionReduced()) scheduleRender();
 }
