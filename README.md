@@ -197,3 +197,14 @@ mcp, model-context-protocol, digital-thread, fracas, fleet-health,
 ivhm, predictive-maintenance, rhino, grasshopper, blender,
 solidworks, ansys, onshape, cadquery, design-loop, qfd, triz, fmea,
 takt, oee, theory-of-constraints, logistics, supply-chain
+
+## Platform capabilities
+
+- **Fleet view:** units, health, state, top failure mode, KPI strip
+- **Incident management:** severity, sustained rules, actions, FRACAS, ECN
+- **Mission tracking:** picks, sort grade, reject rate, OEE per shift
+- **Configuration as code:** site, zone and unit scopes, inherit and override
+- **Role depths:** Executive, Operations, Reliability, Methods, Integration
+- **Interoperability:** VDA 5050, Open-RMF, Edge SDK, Robot SDK path
+- **Engineering loop:** gate, CAD adapters, design loop, human release
+- **Evidence boundary:** reported, calculated, simulated, assumed, proposed

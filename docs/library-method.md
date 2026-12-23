@@ -71,3 +71,5 @@ dedupe script keeps working; original records are tagged
 - Citation counts are as returned at scrape time and will drift.
 - The library is a map of the frontier, not a procurement shortlist:
   no prices, no availability, no site fit is claimed.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

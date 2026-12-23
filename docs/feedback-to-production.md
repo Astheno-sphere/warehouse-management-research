@@ -75,3 +75,5 @@ not move: LLM proposes, gate disposes, FEA validates, human approves.
 Manuals/practice mapped per subsystem: FMEA, poka-yoke, tribology,
 stiffness, tolerance, fatigue, reliability/MTBF, bearing L10,
 ISO 3691-4, EN ISO 12100, takt, TOC, OEE.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

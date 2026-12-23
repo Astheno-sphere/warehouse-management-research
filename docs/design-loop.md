@@ -106,3 +106,5 @@ generated scripts were written and checked as text only.
 - **Feedback path**: compare FEA stress/deflection with the gate numbers
   (mast bending stress, mast deflection), then change the spec or the formula
   and its test. That closes the loop with physics the repo cannot run itself.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

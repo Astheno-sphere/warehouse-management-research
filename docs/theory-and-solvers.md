@@ -60,3 +60,5 @@ Gate formulas are design-study estimates with stated assumptions.
 No fatigue, weld, thermal, or certification claim. Solver gains
 inherit the cycle model; change the model when your warehouse
 differs, and say so in the commit.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

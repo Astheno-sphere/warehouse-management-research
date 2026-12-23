@@ -109,3 +109,5 @@ Default destination: `assets/open-machines/<machine-id>/<repo path>` (gitignored
 
 - Grab and Sort are patented/proprietary. Nothing here copies their mechanisms; the items are study references for surrounding building blocks (base, arm, gripper mount, safety sensing, fleet, WMS).
 - Keep NOTICE files when reusing: OpenAMRobot has NOTICE.md; SO-ARM 102 has a per-path licence map.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

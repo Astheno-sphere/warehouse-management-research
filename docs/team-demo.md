@@ -93,3 +93,5 @@ temperature, battery state of charge, vacuum pressure and clamp force from a
 test rig or ROS 2 bag. Replay it through the strict envelope, anchor evidence,
 then choose either a SolidWorks inspection worker or an Ansys prepare worker.
 That creates one complete, honest thread before adding more integrations.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

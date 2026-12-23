@@ -51,3 +51,5 @@ trade visible instead of hiding it.
 - Grasshopper data tree, Onshape FeatureScript, SolidWorks VBA, Ansys APDL:
   generated from the same spec, awaiting licence/machine to fire.
 - Tests: 8/8, including weak-clamp and tippy-spec gate failures.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

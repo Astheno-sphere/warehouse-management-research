@@ -51,3 +51,5 @@ sensing 6, drive 8 = 36 parts.
 - `compile(script, "gh_component.py", "exec")` passes in Python 3.
 - Not tested: opening `gh_component.py` in Rhino 8 + GhPython, Grasshopper
   graft/flatten wiring, layer display and the wheel rotation in Rhino.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

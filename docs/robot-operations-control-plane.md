@@ -909,3 +909,4 @@ pretending that a commercial integration already exists.
 - Commands and licensed engineering execution remain later, separately
   authorised promotions.
 
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

@@ -38,3 +38,5 @@ flowchart LR
    checked like any dimension. This repo produces design studies, not
    certified machinery; ISO 3691-4 / EN ISO 12100 assessment is a human,
    accredited process.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

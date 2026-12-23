@@ -24,3 +24,5 @@ adaptive sampling.
 - Mission KPI: picks, sort grade, reject rate, OEE per shift
 - VDA 5050 / Open-RMF adapter note for heterogeneous fleet
 - Incident replay: bus timeline scrub around halt
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

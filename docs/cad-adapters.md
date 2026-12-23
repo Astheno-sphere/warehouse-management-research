@@ -35,3 +35,5 @@ Sources for the Onshape/Ansys/SolidWorks surfaces are in
 `library/SOURCES.md`.
 
 STEP is the interchange that closes the SolidWorks/Onshape loop without a licence seat: the same gated spec produces a STEP any CAD seat can open, while the VBA/FeatureScript generators remain for native parametric rebuilds.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

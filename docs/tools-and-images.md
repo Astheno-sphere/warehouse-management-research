@@ -33,3 +33,5 @@ Blender GPL-3.0) are study/integration references, not code to vendor
 into a product without obligations. Images are CC BY / CC BY-SA with
 attribution as recorded in the manifest; the WITRON Parkstein image
 is company context only and does not show Grab.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

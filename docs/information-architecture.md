@@ -16,3 +16,5 @@ Accessibility: keyboard focus, reduced motion, labels, contrast,
 mobile single column, no colour-only state.
 Maturity copy: study, simulated, calculated, reported, proposed.
 Never production telemetry or released work instruction.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

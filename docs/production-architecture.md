@@ -16,3 +16,5 @@ generated for licence seats. Dynamics: rAF trace scroll, eased
 gauges, duty-cycle generator, reduced-motion support.
 Solwr parameters: library/solwr.json, Grab patented studied never
 copied, Sort 300/600 pallets per hour.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.

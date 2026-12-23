@@ -93,3 +93,5 @@ filesystem/network access, and log correlation IDs at every hop.
   then mock workers. Receipt verification must fetch and hash actual artefact
   bytes, enforce the expected-artefact set and distinguish prepared, executed,
   verified and released states before any real licensed worker is connected.
+
+Evidence boundary: reported, calculated, simulated, assumed, proposed. No production telemetry or released work instruction is claimed.
