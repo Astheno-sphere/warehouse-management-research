@@ -13,6 +13,10 @@ from typing import Any, Mapping
 from contracts.events import digest
 from contracts.states import TransitionError, transition as state_transition
 from operations.incident_events import apply_incident_events, evidence_count, after_transition, transition_guard
+from operations.missions import (
+    after_mission_transition, expire_queues, handle_mission_event,
+    mission_transition_guard, new_mission_state,
+)
 from operations.incidents import release_blockers
 from operations.registry import ASSET_REGISTRY, HUMAN_APPROVER_ROLES, KNOWN_FAILURE_MODES
 from operations.views import (
@@ -33,6 +37,7 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
     incidents: dict[str, dict[str, Any]] = {}
     evidence_counts: Counter[str] = Counter()
     event_index: list[dict[str, Any]] = []
+    mission_state = new_mission_state()
 
     def violate(event: Mapping[str, Any], reason: str) -> None:
         violations.append({"event_id": event.get("event_id"),
@@ -74,6 +79,7 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
         at = event["occurred_at"]
         context = event.get("context", {})
         payload = event.get("payload") or {}
+        expire_queues(mission_state, at)
         evidence_counts[event["evidence_status"]] += 1
         event_index.append({
             "event_id": eid, "event_type": etype, "occurred_at": at,
@@ -144,10 +150,15 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
             except TransitionError as exc:
                 violate(event, str(exc))
                 continue
+            guard = mission_transition_guard(mission, target, at, mission_state)
+            if guard:
+                violate(event, guard)
+                continue
             mission["history"].append({
                 "from": mission["state"], "to": target, "at": at, "event_id": eid,
             })
             mission["state"] = target
+            after_mission_transition(mission, target, at, eid, payload, mission_state)
             continue
 
         if etype == "asset.mode.changed":
@@ -360,10 +371,13 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
         if etype in ("incident.alias.bound", "incident.comment.recorded",
                      "incident.attachment.recorded", "repair.action.recorded"):
             continue
+        if etype in ("mission.queued", "mission.workflow.frozen", "dispatch.requested"):
+            handle_mission_event(event, missions, mission_state, violate)
+            continue
         violate(event, f"no projection handler for event_type {etype}")
     apply_incident_events(accepted, incidents, violate)
     return finalize_projection(
         replay_result, assets=assets, modes=modes, observations=observations,
         orders=orders, missions=missions, incidents=incidents, screens=screens,
         event_index=event_index, evidence_counts=evidence_counts,
-        violations=violations)
+        mission_state=mission_state, violations=violations)
