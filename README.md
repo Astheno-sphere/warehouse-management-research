@@ -9,11 +9,12 @@ and Sort studied in depth, not the boundary of the system.
 
 Design a 30 kg case-picking robot, break it with production scenarios, watch telemetry predict failures, read the engineer repair and long-term assembly fix. One link: https://astheno-sphere.github.io/warehouse-management-research/
 
-## Click and play, two interconnected dashboards
+## Click and play, interconnected review surfaces
 - **[1 · Test bench](https://astheno-sphere.github.io/warehouse-management-research/)** tune the robot, gate live, inject failures
-- **[2 · Telemetry console](https://astheno-sphere.github.io/warehouse-management-research/god.html)** fleet health, Pareto, alarms, gauges, export
+- **[2 · Scientific engineering console](https://astheno-sphere.github.io/warehouse-management-research/console.html)** compare eight operating hypotheses at Executive, Reliability or Methods depth
+- **[3 · Fleet telemetry](https://astheno-sphere.github.io/warehouse-management-research/telemetry.html)** mission state, duty signals, alarms, Pareto and engineer orders
 
-Each dashboard links the other and this repo. Start on either.
+The surfaces share one browser study state. The [robot operations control-plane blueprint](docs/robot-operations-control-plane.md) defines the next replay, incident, mission, integration and engineering slices without claiming a production connection.
 
 ![System map](docs/assets/system-map.svg)
 
