@@ -21,7 +21,13 @@ function tick(s){
   }
  }
  for(const u of [...units].sort((a,b)=>a.done-b.done)){
-  if(s.h?.unit===u.id){u.phase='Held';continue}
+  if(s.h?.unit===u.id){
+   if(u.job&&u.phase==='Travel'&&s.owner!==u.id){
+    event(s,u.id,'Returned unpicked M'+u.job.id+' to queue');
+    s.queue.unshift(u.job);s.stock++;u.job=null;u.age=0;
+   }
+   u.phase='Held';continue
+  }
   if(!u.job){
    if(units.indexOf(u)>=p.crew){u.phase="Off shift";continue}
    if(u.soc<=p.reserve||u.charging){
@@ -142,6 +148,7 @@ else{
   const testing=['Monitoring','Watch','Follow-up'].includes(f.study?.phase);
   $('start31').disabled=locked||!!s.h||!focus||testing||units.indexOf(focus)>=f.p.crew;
   $('load31').disabled=locked||testing;
+  $('climate34').disabled=locked||testing||!!s.h;
   $('loss31').disabled=locked||testing||!!s.h;
   $('start31').textContent=focus?'Start trial · '+selected:'Select a picker';
   $('trialState').textContent=locked?'Historical sample · controls locked':f.h?'Another trial cannot start while a stop is open. In Repair lab, review the checks, save a study note and use Simulate restart after PASS.':testing?'Monitoring '+f.study.unit+' · watch the trace and mission status.':f.study?.phase==='Observed'?'Three deliveries observed. Review the incident history.':'Simulate a falling vacuum signal on an on-shift picker.';
@@ -232,7 +239,12 @@ else{
   sync();tick(s);
   const before=s.study?.completed;
   if(Study31.sample(s)){
-   const x=s.study;x.ts=new Date().toISOString();
+   let x=s.study;
+   if(x.phase==='Recurred'){
+    Study31.persist(x);
+    x=s.study={unit:x.unit,phase:'Held',parent:x.ts,trip:s.t,env:{...x.env,outcome:"stable"},samples:x.samples.filter(p=>p[0]>x.resume),low:0};
+   }
+   x.ts=new Date().toISOString();
    try{
     if(held())throw Error('Concurrent stop');
     localStorage.setItem('warehouse_halt',JSON.stringify({unit:x.unit,mode:'vacuum_loss',state:'HALTED',ts:x.ts}));
@@ -252,9 +264,18 @@ else{
   }catch{$('notice').textContent='Settings rejected. Use a complete fleet-study/1 export within the slider limits.'}
   e.target.value='';
  };
+ function climate34(){
+  const num=id=>$(id).value===''?NaN:Number($(id).value);
+  const env=Study31.conditions(num('air34'),num('surface34'),num('rh34'),num('kg34'),$('rev34').value,$('outcome34').value);
+  $('risk34').textContent=env?'Dew point '+env.dew.toFixed(1)+' °C · '+(env.wet?'Condensation possible':'Surface above dew point')+' · modelled loss '+(+$('loss31').value+env.extra)+' kPa/s':'Enter values inside the listed ranges.';
+  return env
+ }
+ $('climate34').oninput=climate34;$('loss31').onchange=climate34;climate34();
  $('start31').onclick=()=>{
   if(index>=0||held()||$('start31').disabled)return;
-  const trial=Study31.start(s,selected,+$('loss31').value);if(!trial)return;
+  const env=climate34();
+  if(!env)return;
+  const trial=Study31.start(s,selected,+$('loss31').value,env);if(!trial)return;
   s.study=trial;run=true;event(s,selected,'Vacuum trial started');record();Study31.context();
  };
  $('play').onclick=()=>{if(index>=0){index=-1;run=false}else run=!run;paint()};
