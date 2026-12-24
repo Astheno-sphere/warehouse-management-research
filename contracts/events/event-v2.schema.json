@@ -21,7 +21,9 @@
         "gate.evaluated", "verification.recorded", "approval.recorded",
         "incident.alias.bound", "incident.comment.recorded",
         "incident.attachment.recorded", "repair.action.recorded",
-        "mission.queued", "mission.workflow.frozen", "dispatch.requested"
+        "mission.queued", "mission.workflow.frozen", "dispatch.requested",
+        "map.published", "map.zone.defined", "zone.state.changed",
+        "pose.observed"
       ]
     },
     "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
