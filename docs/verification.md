@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**Floor release 35** · Moved the trial below fleet positions. Check the stock denominator against capacity and use Compare vacuum while a hold is open. At 2 kPa/s the baseline trips at 14 s. At 18 °C air, 0 °C surface, 80% RH and 28 kg the hypothetical model trips at 8 s. Neither preview writes to the ledger. All staged Node suites, recurrence replay and 22 Python tests passed locally. Narrow-screen zoom needs device verification.
+
 ## Nine-step demonstration
 
 | Step | Evidence checked | Remaining |
