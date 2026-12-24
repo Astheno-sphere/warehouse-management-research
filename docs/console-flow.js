@@ -46,9 +46,45 @@ function tick(s){
   }
  }
 }
-if(typeof module!=='undefined')module.exports={initial,tick};
+function floorView(f,units,sort,selected,routes,heat){
+ const mint='#60e0ce',amber='#ffc26b',red='#ff806a';
+ const label=(x,y,t,c='#a4bacb',size=15)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'">'+t+'</text>';
+ const box=(x,y,w,h,fill,stroke='none',r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const path=(d,c,w,dash='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ let svg='<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#233648"/></pattern></defs>'+box(0,0,800,370,'url(#dots)');
+ svg+=label(20,28,'SORT / INFEED')+label(211,28,'STAGING')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
+ const sc=sort==='Held'?red:sort==='Buffer full'?amber:mint;
+ svg+='<g data-unit="SR-001">'+box(16,72,148,219,'#132332',selected==='SR-001'?mint:'#34495c',9)+label(30,100,'SR-001',sc,19)+label(30,123,sort,sc);
+ for(let i=0;i<5;i++)svg+=box(31+i*24,151,19,48,i<f.stock?mint:'#304357');
+ svg+=label(31,223,f.stock+' / 5 ready')+box(31,246,117,6,'#314355')+box(31,246,117*Math.min(1,f.sort/f.p.inspect),6,sc)+'</g>';
+ const exit=f.p.blocked?red:f.owner?mint:'#52697b';
+ svg+=box(689,143,93,76,'#122535',exit)+label(701,173,'GATE',exit)+label(701,198,f.p.blocked?'Closed':f.owner||'Free','#fff');
+ let markers='';
+ units.forEach((u,i)=>{
+  const y=86+i*98, ink=u.phase==='Held'?red:/Queue|closed|Await/.test(u.phase)?amber:mint;
+  const transfer=Math.max(0,u.age-(u.duration||0))/5;
+  const x=!u.job?235:u.age<=4?235+u.age*50:u.age<=u.duration?435+Math.max(0,u.age-u.duration+3)*48:579+transfer*140;
+  const cy=y+(181-y)*Math.min(1,transfer*1.6);
+  const d='M184 '+y+'H579L666 181H690';
+  svg+=path(d,'#1c3040',27);
+  if(routes)svg+=path(d,selected===u.id?ink:'#607887',1.6,'7 6');
+  for(let j=0;j<9;j++)svg+=box(315+j*30,y-42,26,18,'#26394b','#395065',2)+box(315+j*30,y+23,26,18,'#26394b','#395065',2);
+  if(heat)svg+='<g opacity="'+Math.min(.85,u.wait/Math.max(1,f.t))+'">'+box(184,y-16,410,32,amber)+'</g>';
+  svg+=label(186,y-24,u.id,ink,17)+label(186,y+38,heat?u.wait+' s wait':u.phase,'#dce6ef',14);
+  markers+='<g data-unit="'+u.id+'" transform="translate('+x+' '+cy+')">'+(u.id===selected?'<circle r="23" fill="#162d36" stroke="'+ink+'" stroke-width="2"/>':'')+box(-15,-11,30,22,ink,'#08131d',5)+box(-10,-7,13,14,'#17323c')+path('M7 -5l5 5-5 5','#10222c',2)+'</g>';
+ });
+ return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+f.waiting,amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
+}
+function outlook(f){
+ const n=structuredClone(f);n.queue=Array.from({length:Math.min(120,f.waiting)},(_,i)=>({id:-i,start:f.t}));
+ const base=n.shipped;
+ for(let i=0;i<120;i++)tick(n);
+ return n.shipped-base;
+}
+if(typeof module!=='undefined')module.exports={initial,tick,outlook,floorView};
 else{
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
+ let routes=true,heat=false;
  let s=initial(),frames=[],index=-1,run=true,selected='CP-007';
  try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){s=saved.s;frames=saved.frames}}catch{}
  const held=()=>{try{return JSON.parse(localStorage.getItem('warehouse_halt'))}catch{return null}};
@@ -86,7 +122,30 @@ else{
   $('fault').textContent=focus?'Simulate vacuum loss':'Simulate pallet reject';
   $('halt').textContent=f.h?f.h.unit+' · '+f.h.mode+' · held':'No open halt';
   $('why').textContent=f.p.blocked?'Exit closed. Transfers pause and work accumulates.':f.owner&&f.owner===f.h?.unit?'Held unit retains the exit reservation.':units.some(u=>u.phase==='Await pallet')?'Pickers are waiting for accepted pallets. Compare inspection time and reject rate.':f.waiting?f.waiting+' jobs waiting for a free picker.':'All arriving jobs allocated.';
-  $('events').replaceChildren(...f.events.map(([t,id,m])=>{const row=document.createElement('div');row.textContent=t+'s  ·  '+id+'  /  '+m;return row}));
+  const end=locked?index:frames.length-1;
+  $('floor').innerHTML=floorView(f,units,sort,selected,routes,heat);
+  $('assetList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unit===selected));
+  $('reason').textContent=f.h?f.h.unit+' held · '+String(f.h.mode).replaceAll('_',' '):$('why').textContent;
+  $('stamp').textContent=f.t+' s';
+  $('mission').textContent=focus?.job?'Assigned job M'+focus.job.id+' · '+(f.t-focus.job.start+1)+' s since arrival · '+focus.duration+' s planned pick cycle':focus?'No active job':'Observed diversion rate · '+(f.good+f.reject?(100*f.reject/(f.good+f.reject)).toFixed(1)+'%':'No samples');
+  $('forecast').innerHTML='<small>IF CONDITIONS CONTINUE / 120 s</small><br><b>'+outlook(f)+' deliveries</b><br>Simulation using current settings and holds.';
+  $('incident').textContent=f.h?'Review the active fault and record repair evidence before releasing the unit.':'Select a unit and test how a fault affects dispatch.';
+  $('context').textContent=locked?'Historical snapshot. Links open the current study.':'Current shared study · no hardware control';
+  $('mode').disabled=locked||!!s.h;
+  $('presets').querySelectorAll('button').forEach(b=>b.disabled=locked);
+  const family=focus?'grab':'sort';
+  if($('mode').dataset.family!==family){
+   $('mode').dataset.family=family;
+   $('mode').replaceChildren(...(focus?['vacuum_loss','case_drop','motor_overheat','scanner_occlusion','frozen_condensation','case_crush','battery_swap']:['pallet_reject','mixed_pallet']).map(k=>new Option(k.replaceAll('_',' '),k)));
+  }
+  $('fault').textContent='Simulate halt · '+selected;
+  const last=frames.findLastIndex((a,i)=>i<=end&&a.h&&(!i||frames[i-1].h?.ts!==a.h.ts));
+  $('jump').disabled=last<0;$('jump').onclick=()=>review(last);
+  $('events').replaceChildren(...f.events.map(([t,id,m])=>{
+   const row=document.createElement('button');row.textContent=t+'s  ·  '+id+'  /  '+m;
+   const j=frames.findLastIndex((a,i)=>i<=end&&a.t===t&&a.events.some(e=>e[1]===id&&e[2]===m&&e[0]===t));
+   row.disabled=j<0;row.onclick=()=>{if(units.some(u=>u.id===id)||id==='SR-001')selected=id;review(j)};return row;
+  }));
   for(const [k,v] of Object.entries(f.p)){
    if(k==='blocked')$(k).checked=v;
    else{$(k).value=v;$(k+'Out').textContent=v+(k==='reject'?'%':' s')}
@@ -104,11 +163,24 @@ else{
  $('params').onchange=e=>{const a=e.target;if(!(a.id in s.p))return;s.p[a.id]=a.id==='blocked'?a.checked:+a.value;event(s,'Study',a.id+' → '+s.p[a.id]);record()};
  $('fault').onclick=()=>{
   if(index>=0||held())return;
-  try{localStorage.setItem('warehouse_halt',JSON.stringify({unit:selected,mode:selected==='SR-001'?'pallet_reject':'vacuum_loss',state:'HALTED',ts:new Date().toISOString()}));sync()}
+  try{localStorage.setItem('warehouse_halt',JSON.stringify({unit:selected,mode:$('mode').value,state:'HALTED',ts:new Date().toISOString()}));sync()}
   catch{$('notice').textContent='Cannot share halt with repair lab'}
  };
  $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'simulation',frames},null,2)],{type:'application/json'}));a.download='fleet-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  $('reset').onclick=()=>{if(index>=0)return;s=initial();frames=[];s.h=held();record()};
  window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);
- sync();record();setInterval(()=>{if(run&&!document.hidden)advance()},500);
+ function review(i){if(i<0)return;run=false;index=i;paint()}
+ $('assetList').innerHTML=[...s.units.map(u=>u.id),'SR-001'].map(id=>'<button data-unit="'+id+'">'+id+'</button>').join('');
+ $('assetList').onclick=$('floor').onclick=e=>{const a=e.target.closest('[data-unit]');if(a){selected=a.dataset.unit;paint()}};
+ $('routes').onclick=()=>{$('routes').setAttribute('aria-pressed',routes=!routes);paint()};
+ $('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',heat=!heat);paint()};
+ $('presets').onclick=e=>{
+  const k=e.target.dataset.p;if(!k||index>=0)return;
+  s.p={...initial().p,...({rush:{arrival:4},sort:{inspect:30,reject:35},exit:{blocked:true}}[k]||{})};
+  event(s,'Study','Preset · '+k);record()
+ };
+ let timer;
+ function speed(){clearInterval(timer);timer=setInterval(()=>{if(run&&!document.hidden)advance()},1000/parseInt($('rate').value))}
+ $('rate').onchange=speed;
+ sync();record();speed();
 }
