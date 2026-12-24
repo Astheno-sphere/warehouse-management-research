@@ -12,27 +12,43 @@ button:hover,button[aria-pressed=true],main a:hover{border-color:var(--mint)}but
 .rail i{position:absolute;top:-4px;transform:translateX(-50%);width:16px;height:16px;background:var(--ink);border:3px solid #0a1422;border-radius:5px;box-shadow:0 0 0 1px var(--ink)}
 progress,input{accent-color:var(--mint);width:100%;min-width:0}fieldset{border:none;margin:0;padding:0}label{display:block;margin:12px 0}output{float:right;color:white}input[type=checkbox]{width:auto}#events{font:13px/2 monospace}#events div{border-bottom:1px solid var(--line)}#why{border-left:3px solid #ffc26b;padding-left:12px}#detail{color:white}#trend{background:repeating-linear-gradient(#172637 0 1px,transparent 1px 25%)}#fault{color:#ffc26b}summary{cursor:pointer}
 @media(max-width:850px){.layout{display:block}#stats div{min-width:86px}#lanes button,.axis{grid-template-columns:62px 1fr 85px;font-size:13px;gap:7px}.axis{font-size:10px}.axis .row{gap:2px}strong{font-size:18px}}
+
+main{max-width:1460px;padding-top:22px}body{background:#0a1016}article,aside,#stats{background:#111a23;border-color:#293744;padding:18px}#stats{margin-bottom:0}#stats strong{font:600 24px system-ui;font-variant-numeric:tabular-nums}
+select{padding:9px;border:1px solid #385063;background:#142332;color:white;border-radius:7px;font:inherit}#mode{display:block;width:100%;margin-top:8px}
+#floor{display:block;width:100%;background:#0a121b;margin:10px 0;border-radius:8px}#floor [data-unit]{cursor:pointer}#assetList,#presets{display:flex;gap:5px;flex-wrap:wrap}
+#assetList button{flex:auto}#assetList button,#presets button,#jump,#routes,#heat{font-size:13px;padding:6px 9px}button[aria-pressed=true]{background:#143839;color:#a4fff0}
+.legend{font:12px system-ui}.legend span:first-child{color:#60e0ce}.legend span:nth-child(2){color:#ffc26b}.legend span:nth-child(3){color:#ff806a}
+#reason,#inspector,#incident,#forecast{background:#0b141d;border-radius:6px;padding:12px;margin:12px 0;font-size:14px}#reason{border-left:3px solid #60e0ce}#mission,#context{display:block;color:#a7bbc9;margin-top:6px}#cursor{cursor:ew-resize}#events button{display:block;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid #263746;border-radius:0;font:13px/1.5 system-ui;padding:9px 0}#events button:hover{color:#60e0ce}#events button:disabled{opacity:.7}#forecast b{font-size:19px}#fault{width:100%}#trend{width:100%}.layout>*{min-width:0}
+@media(max-width:650px){article,aside{padding:11px}main{padding:10px}#stats{padding:12px;font-size:13px}#stats strong{font-size:18px}#floor{min-width:0}.legend{font-size:11px}#assetList button{min-width:43%}}
 </style>
-<main><div class="row"><div><small>OPERATIONS / SIMULATED · 2×</small><h1>From pallet inspection to dispatch</h1></div>
-<div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><button id="reset">Reset run</button></div></div>
+<main><div class="row"><div><small>OPERATIONS / SIMULATION / SITE 01</small><h1>Fleet operations</h1></div>
+<div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
 <div id="notice" role="status"></div><div id="stats"></div>
-<div class="layout"><div><article><h2>Mission lanes</h2>
+<div class="layout"><div><article><div class="row"><h2>Warehouse flow</h2><div><button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
+<svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg>
+<div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
+<p id="reason"></p><div id="assetList"></div>
+<div id="inspector"><div id="detail"></div><div id="mission"></div></div>
+<div class="row"><small>REVIEW / <span id="stamp"></span></small><button id="jump">Jump to halt</button></div>
+<input aria-label="Review recorded states" id="cursor" type="range" min="0"></article>
+<article><h2>Mission lanes</h2>
 <div class="axis"><span>Grab</span><div class="row"><span>Start</span><span>Pick</span><span>Exit</span></div><span>State</span></div>
-<div id="lanes"></div><p id="why"></p><p id="detail"></p>
-<div class="row"><button id="fault"></button><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><p id="halt"></p>
-<small>STUDY HISTORY / drag to review</small><input aria-label="Review recorded states" id="cursor" type="range" min="0">
+<div id="lanes"></div><p id="why"></p>
+
+
 </article>
 <article><div class="row"><h2>Queue and supply</h2><span id="scale"></span></div>
 <svg id="trend" viewBox="0 0 630 100" width="100%" aria-label="Waiting jobs and pallet inventory over simulated time"></svg>
 <span style="color:#ffc26b">━ Waiting jobs</span>　<small>━ Ready pallets</small></article></div>
-<div><aside><h2>Operating conditions</h2><fieldset id="params">
+<div><aside><h2>Incident review</h2><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
+<aside><h2>Operating conditions</h2><div id="presets"><button data-p="normal">Baseline</button><button data-p="rush">Peak</button><button data-p="sort">Sort delays</button><button data-p="exit">Exit closure</button></div><fieldset id="params">
 <label>Job interval <output id="arrivalOut"></output><input id="arrival" type="range" min="4" max="30"></label>
 <label>Pick cycle <output id="pickOut"></output><input id="pick" type="range" min="10" max="45"></label>
 <label>Sort inspection <output id="inspectOut"></output><input id="inspect" type="range" min="4" max="35"></label>
 <label>Target rejection <output id="rejectOut"></output><input id="reject" type="range" min="0" max="100" step="5"></label>
 <label><input id="blocked" type="checkbox"> Close shared exit</label></fieldset>
-<details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a five-pallet buffer. Three pickers use separate lanes and share one exit in arrival order. Transfer takes five seconds. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<div id="forecast"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a five-pallet buffer. Three pickers use separate lanes and share one exit in arrival order. Transfer takes five seconds. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
 <p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
 <a href="machine.html#cycle">Separate motion study →</a></details></aside>
 <aside><h2>Mission and incident history</h2><div id="events"></div><p><button id="download">Export history · JSON</button></p></aside></div></div></main>
-<script src="console-flow.js"></script></body></html>
+<script src="console-flow.js?v=27"></script></body></html>
