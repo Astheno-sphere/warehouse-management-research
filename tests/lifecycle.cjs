@@ -13,6 +13,7 @@ function page(name){
 (async()=>{
  let f=page('god-panel');f.nodes.loss31.value='2';f.nodes.rev34.value='A';f.nodes.outcome34.value=process.env.REPEAT_TEST?'leak':'stable';f.nodes.start31.onclick();for(let i=0;i<16;i++)f.tick();
  assert.equal(JSON.parse(db.warehouse_halt).mode,'vacuum_loss');
+ const halt=db.warehouse_halt;f.tick();assert.equal(f.nodes.climate34.disabled,false);assert(f.nodes.start31.disabled);f.nodes.surface34.value="0";f.nodes.kg34.value="28";f.nodes.climate34.oninput();assert.match(f.nodes.preview35.innerHTML,/6 s earlier/);f.nodes.start31.onclick();assert.equal(db.warehouse_halt,halt);
  let r=page('console');r.nodes.btnRepair.onclick();assert(db.warehouse_halt);
  Object.assign(r.nodes.clamp,{value:'1800'});r.nodes.friction.value='60';r.nodes.payload.value='20';r.nodes.clamp.oninput();
  r.nodes.note.value='Simulation. Inspected seal and recorded the test.';await r.nodes.btnSaveNote.onclick();r.nodes.btnRepair.onclick();assert(!db.warehouse_halt);assert.match(r.strip.items[1].textContent,/Release recorded/);
