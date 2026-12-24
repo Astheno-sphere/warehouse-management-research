@@ -1,7 +1,7 @@
 // Discrete, deterministic teaching model. One lane per picker and one shared exit.
 function initial(){
  return {t:0,stock:2,good:0,reject:0,sort:0,shipped:0,created:0,queue:[],owner:null,
-  h:null,events:[],p:{arrival:9,inspect:12,reject:10,pick:16,blocked:false},
+  h:null,events:[],p:{arrival:9,inspect:12,reject:10,pick:16,capacity:5,transfer:5,reserve:25,blocked:false},
   units:['CP-007','CP-014','CP-003'].map(id=>({id,age:0,done:0,soc:90,wait:0,job:null,phase:'Idle'}))};
 }
 function event(s,id,msg){s.events.unshift([s.t,id,msg]);s.events.length=Math.min(60,s.events.length)}
@@ -9,7 +9,7 @@ function tick(s){
  const {p,units}=s;
  if(s.t++%p.arrival===0)s.queue.push({id:++s.created,start:s.t});
  if(s.h?.unit==='SR-001')s.status='Held';
- else if(s.stock>=5)s.status='Buffer full';
+ else if(s.stock>=p.capacity)s.status='Buffer full';
  else{
   s.status='Inspecting';
   if(++s.sort>=p.inspect){
@@ -22,7 +22,7 @@ function tick(s){
  for(const u of [...units].sort((a,b)=>a.done-b.done)){
   if(s.h?.unit===u.id){u.phase='Held';continue}
   if(!u.job){
-   if(u.soc<=25||u.charging){
+   if(u.soc<=p.reserve||u.charging){
     u.phase='Charging';u.soc+=2;u.charging=u.soc<89;continue;
    }
    if(!s.queue.length){u.phase='Idle';continue}
@@ -39,10 +39,10 @@ function tick(s){
  if(!s.owner&&candidates.length&&!p.blocked)s.owner=candidates[0].id;
  for(const u of candidates){
   if(s.owner!==u.id||p.blocked){u.wait++;u.phase=p.blocked?'Exit closed':'Queue exit';continue}
-  u.phase='Transfer';
-  if(++u.age>=u.duration+5){
+  u.phase='Transfer';u.transfer??=p.transfer;
+  if(++u.age>=u.duration+(u.transfer||p.transfer)){
    event(s,u.id,'M'+u.job.id+' delivered · '+(s.t-u.job.start+1)+' s');
-   s.shipped++;u.done++;u.soc-=8;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
+   s.shipped++;u.done++;u.transfer=null;u.soc-=8;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
   }
  }
 }
@@ -55,14 +55,14 @@ function floorView(f,units,sort,selected,routes,heat){
  svg+=label(20,28,'SORT / INFEED')+label(211,28,'STAGING')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
  const sc=sort==='Held'?red:sort==='Buffer full'?amber:mint;
  svg+='<g data-unit="SR-001">'+box(16,72,148,219,'#132332',selected==='SR-001'?mint:'#34495c',9)+label(30,100,'SR-001',sc,19)+label(30,123,sort,sc);
- for(let i=0;i<5;i++)svg+=box(31+i*24,151,19,48,i<f.stock?mint:'#304357');
+ for(let i=0;i<f.p.capacity;i++)svg+=box(31+i*120/f.p.capacity,151,120/f.p.capacity-3,48,i<f.stock?mint:'#304357');
  svg+=label(31,223,f.stock+' / 5 ready')+box(31,246,117,6,'#314355')+box(31,246,117*Math.min(1,f.sort/f.p.inspect),6,sc)+'</g>';
  const exit=f.p.blocked?red:f.owner?mint:'#52697b';
  svg+=box(689,143,93,76,'#122535',exit)+label(701,173,'GATE',exit)+label(701,198,f.p.blocked?'Closed':f.owner||'Free','#fff');
  let markers='';
  units.forEach((u,i)=>{
   const y=86+i*98, ink=u.phase==='Held'?red:/Queue|closed|Await/.test(u.phase)?amber:mint;
-  const transfer=Math.max(0,u.age-(u.duration||0))/5;
+  const transfer=Math.max(0,u.age-(u.duration||0))/(u.transfer||f.p.transfer);
   const x=!u.job?235:u.age<=4?235+u.age*50:u.age<=u.duration?435+Math.max(0,u.age-u.duration+3)*48:579+transfer*140;
   const cy=y+(181-y)*Math.min(1,transfer*1.6);
   const d='M184 '+y+'H579L666 181H690';
@@ -75,18 +75,27 @@ function floorView(f,units,sort,selected,routes,heat){
  });
  return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+f.waiting,amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
 }
+function compare(f){
+ return [['Current',{}],['Faster Sort',{inspect:Math.max(4,f.p.inspect-5)}],['Faster pick',{pick:Math.max(10,f.p.pick-5)}],['Fewer rejects',{reject:Math.max(0,f.p.reject-10)}],['Clear exit',{blocked:false}],['Faster transfer',{transfer:Math.max(2,f.p.transfer-2)}]].map(([name,overrides])=>{
+ const n=structuredClone(f);n.p={...n.p,...overrides};
+ n.queue=Array.from({length:Math.min(f.waiting,600)},(_,i)=>({id:-i,start:f.t}));
+ for(let j=0;j<600;j++)tick(n);
+ return {name,done:n.shipped-f.shipped,open:n.created-n.shipped};
+ });
+}
 function outlook(f){
  const n=structuredClone(f);n.queue=Array.from({length:Math.min(120,f.waiting)},(_,i)=>({id:-i,start:f.t}));
  const base=n.shipped;
  for(let i=0;i<120;i++)tick(n);
  return n.shipped-base;
 }
-if(typeof module!=='undefined')module.exports={initial,tick,outlook,floorView};
+if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView};
 else{
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
  let routes=true,heat=false;
  let s=initial(),frames=[],index=-1,run=true,selected='CP-007';
  try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){s=saved.s;frames=saved.frames}}catch{}
+ for(const state of [s,...frames])state.p={...initial().p,...state.p};
  const held=()=>{try{return JSON.parse(localStorage.getItem('warehouse_halt'))}catch{return null}};
  function sync(){
   const h=held();
@@ -112,7 +121,7 @@ else{
   $('play').textContent=locked?'Return to current':run?'Pause':'Run';
   $('reset').disabled=locked;$('step').disabled=locked;$('params').disabled=locked;
   $('cursor').max=frames.length-1;$('cursor').value=locked?index:frames.length-1;
-  $('stats').innerHTML=[['Delivered',f.shipped],['Open jobs',f.created-f.shipped],['Ready pallets',f.stock+' / 5'],['Diverted',f.reject],['Exit',f.p.blocked?'Closed':f.owner||'Free']].map(([l,v])=>'<div>'+l+'<strong>'+v+'</strong></div>').join('');
+  $('stats').innerHTML=[['Delivered',f.shipped],['Open jobs',f.created-f.shipped],['Ready pallets',f.stock+' / '+f.p.capacity],['Diverted',f.reject],['Exit',f.p.blocked?'Closed':f.owner||'Free']].map(([l,v])=>'<div>'+l+'<strong>'+v+'</strong></div>').join('');
   const color=u=>u.phase==='Held'?'#ff806a':/Queue|closed|Await/.test(u.phase)?'#ffc26b':'#60e0ce';
   $('lanes').innerHTML=units.map(u=>{
    const x=!u.job?3:u.age<4?3+u.age*11:u.age<=u.duration?47:47+(u.age-u.duration)*10;
@@ -123,6 +132,18 @@ else{
   $('fault').textContent=focus?'Simulate vacuum loss':'Simulate pallet reject';
   $('halt').textContent=f.h?f.h.unit+' · '+f.h.mode+' · held':'No open halt';
   $('why').textContent=f.p.blocked?'Exit closed. Transfers pause and work accumulates.':f.owner&&f.owner===f.h?.unit?'Held unit retains the exit reservation.':units.some(u=>u.phase==='Await pallet')?'Pickers are waiting for accepted pallets. Compare inspection time and reject rate.':f.waiting?f.waiting+' jobs waiting for a free picker.':'All arriving jobs allocated.';
+  $('alternatives').replaceChildren();
+  $('compare').onclick=()=>{
+   run=false;paint();
+   const rows=compare(f),max=Math.max(1,...rows.map(r=>r.done));
+   const head=document.createElement('p');head.textContent='From '+f.t+' s · deliveries / open jobs. Each row changes one input. Active holds persist.';
+   $('alternatives').append(head);
+   for(const r of rows){
+    const el=document.createElement('div'),bar=document.createElement('progress');
+    el.textContent=r.name+' · '+r.done+' / '+r.open;bar.value=r.done;bar.max=max;el.append(bar);$('alternatives').append(el)
+   }
+   const note=document.createElement('p');note.textContent='Sort and pick −5 s each, rejects −10 percentage points, transfer −2 s. Changes stop at slider minimums. Independent simulations, no settings applied.';$('alternatives').append(note)
+  };
   const end=locked?index:frames.length-1;
   $('floor').innerHTML=floorView(f,units,sort,selected,routes,heat);
   $('assetList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unit===selected));
@@ -149,7 +170,7 @@ else{
   }));
   for(const [k,v] of Object.entries(f.p)){
    if(k==='blocked')$(k).checked=v;
-   else{$(k).value=v;$(k+'Out').textContent=v+(k==='reject'?'%':' s')}
+   else{$(k).value=v;$(k+'Out').textContent=v+(k==='capacity'?'':['reject','reserve'].includes(k)?'%':' s')}
   }
   const history=frames.slice(0,locked?index+1:frames.length).slice(-90);
   const max=Math.max(5,...history.map(a=>a.waiting));

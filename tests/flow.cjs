@@ -31,3 +31,8 @@ assert.equal(outlook({...frame,p:{...frame.p,blocked:true}}),0);
 const svg=floorView(frame,frame.units,frame.status,'CP-007',true,true);
 assert(!/NaN|undefined/.test(svg));
 assert.equal(svg.match(/data-unit=/g).length,4);
+
+const results=require('../docs/console-flow.js').compare(frame);
+assert.equal(results[0].done,run(structuredClone(model),600).shipped-model.shipped);
+assert.equal(JSON.stringify(frame),before);
+const constrained=initial();Object.assign(constrained.p,{capacity:2,reserve:45,transfer:13});run(constrained,600);assert(constrained.shipped>0);
