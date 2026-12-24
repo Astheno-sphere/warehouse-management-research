@@ -9,7 +9,7 @@ body{margin:0;background:linear-gradient(180deg,#1c1c20 0,var(--bg) 360px);color
 header{padding:30px 36px;border-bottom:1px solid var(--line);position:relative}
 header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--gold),#8a6a2a 38%,transparent 75%)}
 h1{font-size:clamp(30px,4.4vw,42px);line-height:1.02;margin:0;letter-spacing:-.01em}
-.sub{color:var(--gold);margin-top:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;padding:24px 36px}
+.sub{color:var(--gold);margin-top:8px}.grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;padding:24px 36px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
 .card h2{font-size:13px;letter-spacing:.11em;margin:0 0 10px;color:#d8d3c8}
 label{display:flex;justify-content:space-between;gap:12px;margin:12px 0 2px;color:#c9c5bc;font-size:14px}
@@ -54,7 +54,7 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 .hero-visual{margin:18px 36px;padding:26px;border:1px solid #d3a23e55;border-radius:18px;background:radial-gradient(600px 240px at 20% 0,#d3a23e22,transparent),linear-gradient(135deg,#222226,#14181d)}
 .hero-visual h2{font-size:28px;margin:0 0 8px}.hero-visual p{font-size:16px;line-height:1.6;color:#d8d3c8}
 .hero-kpis{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.hero-kpis span{border:1px solid #3a3a40;border-radius:999px;padding:7px 12px;background:#18181b}
-</style><link rel="stylesheet" href="robops-shell.css"><style>/* ECC polish */html{-webkit-font-smoothing:antialiased}h1,h2{text-wrap:balance}p,li{text-wrap:pretty}*{font-variant-numeric:tabular-nums}:focus-visible{outline:3px solid #f5c542;outline-offset:3px}button,a{min-height:24px}</style></head><body><div style="position:sticky;top:0;z-index:9999;background:#f5b942;color:#111;padding:10px 16px;font:600 14px system-ui;text-align:center">TEST CLONE · snapshot of main 349a9dc · original dashboard untouched · <a href="fix-list.html" style="color:#111;text-decoration:underline">Top-to-bottom fix list</a></div><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html" aria-current="page">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><main class="lab"><small>WAREHOUSE ENGINEERING / SIMULATED STUDY</small><h1>From a stopped pick to a verified repair</h1>
+</style><link rel="stylesheet" href="robops-shell.css"><style>/* ECC polish */html{scroll-padding-top:64px}footer{font-size:14px;color:#c9c5bc}html{-webkit-font-smoothing:antialiased}h1,h2{text-wrap:balance}p,li{text-wrap:pretty}*{font-variant-numeric:tabular-nums}:focus-visible{outline:3px solid #f5c542;outline-offset:3px}button,a{min-height:24px}</style></head><body><div style="position:sticky;top:0;z-index:9999;background:#f5b942;color:#111;padding:10px 16px;font:600 14px system-ui;text-align:center">TEST CLONE · snapshot of main 349a9dc · original dashboard untouched · <a href="fix-list.html" style="color:#111;text-decoration:underline">Top-to-bottom fix list</a></div><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html" aria-current="page">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><main class="lab"><small>WAREHOUSE ENGINEERING / SIMULATED STUDY</small><h1>From a stopped pick to a verified repair</h1>
 <section aria-label="Operator verdict" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0"><div class="conc-tile"><h3>HEALTHY?</h3><p>Gate verdict below, live.</p></div><div class="conc-tile"><h3>BOTTLENECK?</h3><p>Failure study names halted unit.</p></div><div class="conc-tile"><h3>WHAT CHANGED?</h3><p>Event replay, one step at a time.</p></div><div class="conc-tile"><h3>ACTION?</h3><p><a href="#scenario">Run a failure</a> · <a href="#bench">Test design</a></p></div></section><div class="deck"><section class="plate"><div class="bar"><small>01 / EVENT REPLAY</small><select aria-label="Replay trace" id="clip"><option value="incident-lifecycle">Cold-chain incident</option><option value="missions-queue">Mission queue</option><option value="map-traffic">Zone traffic</option></select></div>
 <h2 id="stage" aria-live="polite"></h2><div id="meta"></div><div id="ticks"></div><div class="bar"><button id="back">Previous</button><button id="run">Play</button><button id="next">Next</button><output id="step"></output></div>
 <p id="finding"></p><div id="route"></div><details><summary>Inspect event and measurements</summary><pre id="event"></pre></details>
@@ -109,7 +109,7 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/feedback-to-production.md">Feedback architecture</a></p></div>
 </div>
 <footer>Same formulas family as the Python gate in warehouse_mcp/spec.py, simplified for the browser.
-Full system: MCP tools, design loop, FRACAS-lite feedback and fleet health. Eleven-parameter synthetic sandbox; human approval remains outside this browser.</footer>
+Full system: MCP tools, design loop, FRACAS-lite feedback and fleet health. Sixteen-parameter browser sandbox; human approval remains outside this browser.</footer>
 <script>
 const $=id=>document.getElementById(id);
 const MODES={case_drop:["gripper","clamp force + friction","FMEA, poka-yoke"],case_crush:["gripper","clamp force down","FMEA, TRIZ"],
@@ -143,7 +143,7 @@ function calc(saveGate){
  $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
   rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="${r[2]?"pass":"fail"}">${r[1]}</b></div>`).join("");
  $("advice").innerHTML=pass?"Gate green. Inject failures on the left and watch the Pareto tell you which lever owns the week."
-  :"Gate red. The failing row names the lever: clamp, friction, mass, mast depth or lift speed. That is the design loop in miniature.";
+  :"Gate red. The failing row names the lever: clamp, friction, acceleration, safety zone, aisle width, Sort vision/reject, mass, mast depth or lift speed. That is the design loop in miniature.";
 }
 function inject(){
  const mode=$("mode").value; events[mode]=(events[mode]||0)+1;
@@ -153,5 +153,5 @@ function inject(){
  $("advice").innerHTML=`<b>${mode}</b> → subsystem ${m[0]}. Investigate ${m[1]}. Theory: ${m[2]}.
  ECN draft would carry this evidence to a human engineer. AI proposes, gate disposes.`;
 }
-document.querySelectorAll(".grid input").forEach(i=>i.addEventListener("input",()=>calc(true)));calc();
+document.querySelectorAll(".grid input").forEach(i=>i.addEventListener("input",()=>calc(true)));calc(true);
 </script><details><summary>Engineering tools and integration status</summary><p>Browser storage shares the active incident (warehouse_halt), timeline (warehouse_bus) and design screen (warehouse_gate) on this device.</p><div class="quick"><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">CAD and simulation<span>Rhino, Blender, Onshape, SolidWorks and Ansys</span></a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/digital-thread-deployment.md">Evidence and worker contracts<span>Telemetry inputs and licensed workers</span></a><a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/replay">Replay sources<span>JSONL traces for offline analysis</span></a></div></details></main></body></html>
