@@ -32,11 +32,7 @@ function concStartScenario(name) {
   concRender();
 }
 function concRecover() {
-  const h = concHalt();
-  if (!h) return;
-  try { localStorage.removeItem(CONC_KEYS.halt); } catch (_) { }
-  concPush("REPAIR", h.mode + " on " + (h.unit || "CP-007") + " · released on home · confirm gate and note");
-  concRender();
+  if (concHalt()) location.href = "console.html#wbTitle";
 }
 function concRender() {
   const h = concHalt(), g = concGate(), notes = concNotes();
@@ -48,13 +44,13 @@ function concRender() {
     const haltEl = document.getElementById("concHalt"); if (haltEl) haltEl.className = "fail";
   } else {
     const line = "Fleet running · no halt · CP-007 WATCH vacuum_loss";
-    set("concHalt", line); set("concHaltTile", "20 study units · 19 running · 0 halted · shared bus ready");
+    set("concHalt", line); set("concHaltTile", "No active study halt");
     const haltEl = document.getElementById("concHalt"); if (haltEl) haltEl.className = "pass";
   }
   if (g) { set("concGate", "Gate " + (g.pass ? "PASS" : "FAIL") + " · SF " + (g.sf != null ? g.sf : "–") + " · verified " + concHhmmss(g.ts)); const ge = document.getElementById("concGate"); if (ge) ge.className = g.pass ? "pass" : "fail"; }
   else { set("concGate", "Gate not run yet · open the console or bench"); const ge = document.getElementById("concGate"); if (ge) ge.className = ""; }
   const post = h ? notes.filter(r => r && r.mode === h.mode && r.ts && Date.parse(r.ts) >= Date.parse(h.ts)) : [];
-  set("concNotes", notes.length + " notes saved · " + notes.length + " FRACAS demo records" + (h ? " · this halt: " + (post.length ? post[0].id + " sha256:" + String(post[0].digest || "").slice(0, 10) : "note missing") : ""));
+  set("concNotes", notes.length + " FRACAS demo records" + (h ? " · this halt: " + (post.length ? post[0].id + " sha256:" + String(post[0].digest || "").slice(0, 10) : "note missing") : ""));
   const bus = concRead(CONC_KEYS.bus, []);
   const last = Array.isArray(bus) && bus.length ? bus[bus.length - 1] : null;
   set("concBus", last ? "Last bus event " + concHhmmss(last.ts) + " · " + last.type + " · " + (last.detail || last.mode || "") : "Bus empty · shared with console, telemetry and bench");
