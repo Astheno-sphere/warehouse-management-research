@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs" / "telemetry.html"
 CSS = ROOT / "docs" / "telemetry-viz.css"
-JS_FILES = ["console-data.js", "console-scenarios.js", "console-scenarios2.js", "telemetry-data.js", "telemetry-chart.js", "telemetry-model.js", "telemetry-orders.js", "telemetry-viz.js", "telemetry-investigate.js"]
+JS_FILES = ["console-reliability.js", "console-data.js", "console-scenarios.js", "console-scenarios2.js", "telemetry-data.js", "telemetry-chart.js", "telemetry-model.js", "telemetry-orders.js", "telemetry-viz.js", "telemetry-investigate.js"]
 JS = ROOT / "docs" / "telemetry-viz.js"
 TOOLS = ROOT / "library" / "tools.json"
 
