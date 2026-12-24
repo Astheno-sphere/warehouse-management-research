@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Merged warehouse engineering console: prevent by design, predict in operations, halt, diagnosis, engineer note, ECN and release on one shared state bus. Labelled synthetic demo.">
+<title>Merged console | Warehouse engineering system</title>
+<link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="science-console.css">
+<link rel="stylesheet" href="robops-shell.css"></head>
+<body><div style="position:sticky;top:0;z-index:9999;background:#f5b942;color:#111;padding:10px 16px;font:600 14px system-ui;text-align:center">TEST CLONE · snapshot of main 349a9dc · original dashboard untouched · <a href="fix-list.html" style="color:#111;text-decoration:underline">Top-to-bottom fix list</a></div><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html" aria-current="page">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
+<header class="top">
+  <div>
+    <div class="eyebrow">Engineering / simulated workbench</div>
+    <h1>Incident review and repair</h1>
+    <p>Prevent by design, detect in operation, diagnose with evidence, verify before release. One shared state model. Labelled synthetic study; No production telemetry, FRACAS or ECN system is connected. This is not a released work instruction.</p>
+  </div>
+  <div class="top-meta">
+    <span id="busMode" class="chip"><span class="dot"></span>Shared bus: local</span>
+    <span id="clock" class="mono"></span>
+  </div>
+</header>
+
+<main><div class="lab bar" style="padding-block:8px"><a href="#designTitle">Test inputs</a> · <a href="#wbTitle">Repair checklist</a> · <a href="#scienceTitle">Methods</a> · <a href="#tlTitle">History</a></div>
+<div class="split">
+  <section class="panel" aria-labelledby="designTitle">
+    <h2 id="designTitle">1 · Prevent by design</h2>
+    <p class="small">Tune the 30 kg case picker. The gate re-checks the grip envelope on every move. An operating hypothesis sets the study condition and halts one labelled study unit.</p>
+    <div class="slider"><label for="payload">Payload kg <b id="vPayload">30</b></label><input id="payload" type="range" min="5" max="60" value="30"></div>
+    <div class="slider"><label id="labClamp" for="clamp">Clamp force N <b id="vClamp">1200</b></label><input id="clamp" type="range" min="400" max="2400" value="1200"></div>
+    <div class="slider"><label id="labFriction" for="friction">Friction <b id="vFriction">0.40</b></label><input id="friction" type="range" min="10" max="80" value="40"></div>
+    <div class="slider"><label for="lift">Lift speed m/s <b id="vLift">0.50</b></label><input id="lift" type="range" min="10" max="150" value="50"></div>
+    <div class="readouts">
+      <span>Clamp safety factor <b id="sf">3.26</b></span>
+      <span>Gate <b id="gate" class="ok">PASS</b></span>
+      <span>Picks/h <b id="picks">232</b></span>
+    </div>
+    <div style="padding:12px 14px;border:1px solid #38485b;border-radius:8px;background:#101923;color:#e2ecf6;margin:12px 0">
+      <label for="marginMeter">Static grip margin · threshold 1.50</label>
+      <meter id="marginMeter" style="display:block;width:100%;height:18px" min="0" max="4" low="1.5" optimum="3" value="3.26"></meter>
+      <div id="repairEvidence" role="status" style="border-left:3px solid;padding-left:10px;margin-top:8px"></div>
+      <small>Simulation only · Grip alone cannot verify a repair or machine safety.</small>
+    </div>
+    <p id="gateNote" class="small ok">Gate PASS.</p>
+    <h3>Operating hypotheses · Grab and Sort</h3>
+    <p class="small">One click sets the condition, halts the unit on the shared bus and fills the workbench. The gate must PASS and the note must be saved before restart.</p>
+    <div id="scenarioBtns" class="scenarios" role="group" aria-label="Operating hypotheses"></div>
+    <p id="scenarioOut" class="small"></p>
+    <div class="actions" role="group" aria-label="Failure injection and repair">
+      <button type="button" class="danger" id="btnHaltCase" data-halt="case_drop">Halt: case drop</button>
+      <button type="button" class="danger" id="btnHaltMotor" data-halt="motor_overheat">Halt: motor overheat</button>
+      <button type="button" class="danger" id="btnHaltVacuum" data-halt="vacuum_loss">Halt: vacuum loss</button>
+      <button type="button" class="primary" id="btnRepair">Simulate restart</button>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="opsTitle">
+    <h2 id="opsTitle">2 · Predict in operations</h2>
+    <div id="haltBanner" class="halt-banner" role="status">Fleet running · no halt</div>
+    <table aria-label="Fleet health">
+      <thead><tr><th>Unit</th><th class="n">Health</th><th>State</th><th>Top mode</th></tr></thead>
+      <tbody id="fleetBody"></tbody>
+    </table>
+    <h3>Failure Pareto, severity weighted</h3>
+    <p class="small">Click a row to highlight the design lever on the left.</p>
+    <table id="paretoTable" aria-label="Failure Pareto">
+      <thead><tr><th>Failure mode</th><th class="n">Events</th><th class="n">Cum %</th><th>Lever</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+
+<section class="panel science-review" aria-labelledby="scienceTitle">
+  <div class="science-head">
+    <div>
+      <div class="eyebrow">Decision science · evidence boundary</div>
+      <h2 id="scienceTitle">From symptom to a testable engineering decision</h2>
+      <p class="small">Every value is classified as reported, calculated, simulated, assumed or proposed. Select the depth a CEO, reliability engineer or design reviewer needs.</p>
+    </div>
+    <div class="science-ready"><span>Evidence readiness</span><b id="scienceReadiness">instrument first</b></div>
+  </div>
+  <div class="science-toolbar">
+    <div class="science-views" role="group" aria-label="Review depth">
+      <button type="button" data-science-view="executive" aria-pressed="true">Executive</button>
+      <button type="button" data-science-view="reliability" aria-pressed="false">Reliability</button>
+      <button type="button" data-science-view="methods" aria-pressed="false">Methods</button>
+    </div>
+    <div class="science-controls">
+      <label><input type="checkbox" id="scienceAssumptions" checked> Show assumptions</label>
+      <button type="button" id="scienceRun">Run selected hypothesis</button>
+    </div>
+  </div>
+  <div class="science-question"><b id="scienceScenario">Peak surge · Grab</b><span id="scienceQuestion"></span></div>
+  <div id="scienceLedger" class="science-ledger" aria-label="Evidence classification"></div>
+  <div id="scienceBody" class="science-body" aria-live="polite"></div>
+  <div class="science-compare">
+    <h3>Scenario validation matrix</h3>
+    <p class="small">All eight rows are simulated hypotheses. The right-hand column states the next measurement needed before a real engineering decision.</p>
+    <div class="science-table-wrap"><table class="science-table">
+      <thead><tr><th>Hypothesis</th><th>Current evidence</th><th>Readiness</th><th>Next validation</th></tr></thead>
+      <tbody id="scienceComparisonBody"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="panel workbench" aria-labelledby="wbTitle">
+  <div class="wb-head">
+    <h2 id="wbTitle">Engineer workbench</h2>
+    <div id="flow" class="flow" aria-label="Loop progress"></div>
+  </div>
+  <div id="diagEmpty" class="empty">No halt. Inject a failure on the left, or click a Pareto row. Diagnosis checks, theory, repair now, long-term assembly fix and the restart checklist appear here.</div>
+  <div id="diagBody" hidden>
+    <p id="diagTitle" class="diag-title"></p>
+    <p id="diagMeta" class="small"></p>
+    <p id="diagRoot" class="diag-root"></p>
+    <div class="diag-grid">
+      <div>
+        <h3>Diagnosis checks</h3>
+        <ul id="diagChecks" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Theory</h3>
+        <ul id="diagTheory" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Repair now</h3>
+        <ol id="repairNow" class="steps"></ol>
+      </div>
+    </div>
+    <div class="diag-grid">
+      <div>
+        <h3>Long-term assembly fix</h3>
+        <ul id="longTerm" class="clean"></ul>
+      </div>
+      <div>
+        <h3>Verify before restart</h3>
+        <div id="verifyList" class="checklist"></div>
+      </div>
+      <div>
+        <h3>Restart rule</h3>
+        <p class="small">Repair and restart is blocked until the gate is PASS and the engineer note is saved. Save the note after a passing check. Changed inputs require matching verification.</p>
+      </div>
+    </div>
+  </div>
+  <div class="note-box">
+    <label for="note">Engineer note: diagnosis, repair now, long-term assembly</label>
+    <textarea id="note" rows="4" placeholder="Example: clamp pads worn and wet. Raised clamp 1200 to 1500 N, cleaned pads. Long term: polyurethane pads and clamp-force interlock in harness. Pull test PASS."></textarea>
+    <div class="note-actions">
+      <button type="button" id="btnSaveNote">Save note to FRACAS</button>
+      <button type="button" id="btnEcn">Draft ECN</button>
+      <span id="noteState" class="small"></span>
+    </div>
+    <pre id="ecnOut" hidden></pre>
+  </div>
+</section>
+
+<div class="split">
+  <section class="panel" aria-labelledby="tlTitle">
+    <h2 id="tlTitle">Halt timeline</h2>
+    <p class="small">Events from the shared local bus (localStorage <code>warehouse_bus</code>). The test bench and telemetry pages write the same keys.</p>
+    <ol id="timeline" class="timeline" aria-live="polite"></ol>
+  </section>
+  <section class="panel" aria-labelledby="frTitle">
+    <h2 id="frTitle">FRACAS notes, this browser</h2>
+    <p class="small">Saved notes stay in localStorage <code>warehouse_fracas</code>. This is a demo store, not a production FRACAS.</p>
+    <div id="fracas" class="fracas"></div>
+  </section>
+</div>
+</main>
+<footer><a href="./">Workspace</a> · <a href="preview-merged.html">Compare bench and telemetry</a>
+  <p>Traceable reliability and engineering-change study: FMEA, poka-yoke, tribology, thermal derating, SPC, TOC/OEE and ISO 3691-4 are method references, not claims of compliance. Values are classified by evidence status. A qualified human remains responsible for every test, safety decision and release.</p>
+</footer>
+<script src="console-data.js"></script>
+<script src="console-scenarios.js"></script>
+<script src="console-scenarios2.js"></script>
+<script src="science-data.js"></script>
+<script src="console.js"></script>
+<script src="science-console.js"></script>
+</body>
+</html>

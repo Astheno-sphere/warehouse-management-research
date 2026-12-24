@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warehouse dashboard fix snapshot</title><style>body{margin:0;background:#0b1017;color:#e8eef5;font:16px/1.55 system-ui}main{max-width:980px;margin:auto;padding:36px 22px 70px}h1{font-size:42px;line-height:1.05}h2{margin-top:38px;color:#f5b942}h3{margin-top:26px;color:#54d6c5}li{margin:7px 0}.tag{display:inline-block;border:1px solid #35506a;border-radius:999px;padding:3px 10px;color:#aebdce}a{color:#54d6c5}.warn{border-left:4px solid #f5b942;padding:12px 16px;background:#131d29}</style></head><body><main>
+<p class="tag">Snapshot · main 349a9dc · 24 Dec 2026</p>
+<h1>Warehouse dashboard: top-to-bottom fix list</h1>
+<p class="warn">This is a test clone. The permanent dashboard and GPT work remain untouched until Arshad approves changes.</p>
+<p><a href="index.html">Open cloned Workspace</a> · <a href="machine.html">Inspect CAD</a> · <a href="god-panel.html">Fleet</a> · <a href="telemetry.html">Telemetry</a> · <a href="console.html">Repair Lab</a></p>
+
+<h2>0. Global visual system</h2><ol>
+<li>One 12-column grid, max width, spacing scale and page rhythm.</li>
+<li>One card, button hierarchy, table, chart, badge and form component.</li>
+<li>Minimum 14 px labels; raise muted-text contrast; tabular numerals.</li>
+<li>Colour semantics: amber selection, teal nominal/link, red fault only.</li>
+<li>Persistent context rail: Incident → Machine → Telemetry → Repair → Release.</li>
+<li>Remove duplicated scenarios, Pareto and fleet KPIs; deep-link to one home.</li>
+<li>Consistent simulated/demo versus live/verified labelling.</li>
+<li>Mobile layout, touch targets, keyboard focus, reduced motion and aria-live audit.</li></ol>
+
+<h2>1. Workspace, top to bottom</h2><ol>
+<li>Incident verdict above slogan; demote replay mechanics.</li>
+<li>Replace 27 event buttons with timeline/scrubber showing time and severity.</li>
+<li>Label CAD parts, scale and selected subsystem.</li>
+<li>Delete five navigation-repeat cards.</li>
+<li>Failure-study status panels: one hierarchy, no repeated KPI formats.</li>
+<li>Pareto left margin, axis titles and value labels.</li>
+<li>Design bench columns sized to content; remove dead space.</li>
+<li>Merge inject-failure and verdict into gate column.</li>
+<li>Expose sensitivity, Pareto front, design-loop improvement and cost proxy.</li></ol>
+
+<h2>2. Inspect CAD</h2><ol>
+<li>Filled subsystem surfaces, stronger line weight and legend.</li>
+<li>Synchronised part highlight in drawing and list.</li>
+<li>Group 36 parts by subsystem with counts.</li>
+<li>Segmented view control with clear active state.</li>
+<li>Move exports into right rail; align canvas and rail.</li>
+<li>Add measurement, section and interference-check affordances or rename inspection honestly.</li>
+<li>Adapter board: Rhino, Grasshopper, Blender, CadQuery, Onshape, SolidWorks, Ansys; fired/generated, hash, receipt, licence/seat, last run.</li></ol>
+
+<h2>3. Fleet</h2><ol>
+<li>Recognisable top-down aisle: racks, picker glyphs, cases and queue.</li>
+<li>Status legend and larger lane labels.</li>
+<li>Seed history chart or explicit collecting state.</li>
+<li>Align KPI cards and slider labels/readouts.</li>
+<li>Per-robot drill-down into telemetry, incident and repair.</li>
+<li>Wire missions, orders, queues, priority, picker starvation, map zones and traffic deconfliction.</li></ol>
+
+<h2>4. Telemetry</h2><ol>
+<li>One hero fault signal with threshold band and limit line.</li>
+<li>Reduce gauges to one summary strip; remove duplicated KPIs.</li>
+<li>Readable axis titles, units and tick labels.</li>
+<li>Standard series colours; red alarm only.</li>
+<li>Remove duplicated Pareto or link to Workspace.</li>
+<li>Add export, raw-data download, alert rules and sustained-alarm status.</li>
+<li>Show sensor provenance, sampling and evidence digest beside signals.</li></ol>
+
+<h2>5. Repair Lab</h2><ol>
+<li>Master-detail: scenario list left, selected diagnosis right.</li>
+<li>Remove second copy of eight scenarios.</li>
+<li>Confidence as aligned bars; one primary action per scenario.</li>
+<li>Pause/live toggle for event stream.</li>
+<li>Carry incident ID through every panel.</li>
+<li>Wire FRACAS state, ECN draft, human approval, release authority and audit trail.</li>
+<li>Show repair verification and recurrence/effectiveness window.</li></ol>
+
+<h2>6. Library, tools and theory not displayed</h2><ol>
+<li>Searchable frontier-system library: 26 systems.</li>
+<li>Tool registry: 26 tools with category, licence, fired status and Solwr relevance.</li>
+<li>Theory surface: 18 entries linked to levers, failures and decisions.</li>
+<li>Problem library: 24 curated and 119 scraped records with provenance.</li>
+<li>MCP action panel for library/problem search, gate, sweep, sensitivity, design loop, feedback, ECN, telemetry validation and analysis package.</li></ol>
+
+<h2>7. Parameters not wired</h2><ol>
+<li>Base dimensions, acceleration, stopping distance, wheel/drive/motor torque.</li>
+<li>Case dimensions, centre of mass, rack opening, aisle width and pick height.</li>
+<li>Scanner range, safety-zone radius and speed near people.</li>
+<li>Charge rate, swap time, duty cycle and environment.</li>
+<li>Sort pallet dimensions, vision confidence, grade thresholds, reject rate and lane capacity.</li>
+<li>Cost, mass distribution and maintainability.</li></ol>
+
+<h2>8. Scenarios and failures not wired</h2><ol>
+<li>Extend beyond eight hypotheses to full 20-mode taxonomy.</li>
+<li>Pneumatic, hydraulic, motor thermal/torque, overweight, mast stress/strain, fatigue, bearing and encoder failures.</li>
+<li>Sort depth: grade distribution, vision confidence, reject causes, supplier feedback, SPC and pool standards.</li>
+<li>Each scenario: inject → halt → diagnose → repair → long-term fix → verify → release.</li></ol>
+
+<h2>9. RobOps backend not surfaced</h2><ol>
+<li>Incident definitions, sustained alarms and notification outbox.</li>
+<li>Configuration scopes site → zone → unit, inherit/override, version and rollback.</li>
+<li>Missions/orders/queues and dispatch priority.</li>
+<li>Map identity, pose replay, zones and traffic.</li>
+<li>Deterministic replay and read-only projections.</li>
+<li>VDA 5050 and Open-RMF adapter status.</li>
+<li>Role views with real permission differences.</li>
+<li>Connected-pilot provider, credential boundary and controlled-command approval.</li></ol>
+
+<h2>10. Acceptance gates</h2><ol>
+<li>Before/after screenshots desktop and mobile.</li>
+<li>Whipster visual pass before Arshad sees a rebuild.</li>
+<li>Full test suite green; stale label assertions repaired.</li>
+<li>Cache-busted test-clone link verified live.</li>
+<li>Permanent CV link unchanged.</li>
+<li>No promotion from test clone to main dashboard without Arshad pixel verdict.</li></ol>
+</main></body></html>

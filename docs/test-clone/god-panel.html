@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleet operations | Warehouse RobOps</title>
+<link rel="stylesheet" href="robops-shell.css"></head><body><div style="position:sticky;top:0;z-index:9999;background:#f5b942;color:#111;padding:10px 16px;font:600 14px system-ui;text-align:center">TEST CLONE · snapshot of main 349a9dc · original dashboard untouched · <a href="fix-list.html" style="color:#111;text-decoration:underline">Top-to-bottom fix list</a></div><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html" aria-current="page">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><style>
+*{box-sizing:border-box}body{margin:0;background:#080f17;color:#b9cbd9;font:15px/1.5 system-ui;--line:#263848;--mint:#60e0ce}
+main{max-width:1310px;margin:auto;padding:clamp(12px,3vw,42px)}h1,h2,b,strong{color:#f3f8ff}h1{font-size:clamp(24px,3vw,36px);margin:4px 0}h2{font-size:17px;margin:0 0 12px}small,#time{font:13px monospace;color:var(--mint)}.row,#stats,.layout{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
+article,aside,#stats{border:1px solid var(--line);background:#0e1925;padding:clamp(12px,2vw,24px);border-radius:12px;margin:14px 0}
+#stats div{flex:1;min-width:100px}strong{display:block;font:600 23px monospace}.layout{display:grid;grid-template-columns:2fr 1fr;align-items:start;gap:18px}
+button,main a{font:inherit;cursor:pointer;padding:8px 12px;color:#d9ecff;background:#172839;border:1px solid #354b60;border-radius:7px;text-decoration:none;display:inline-block}
+button:hover,button[aria-pressed=true],main a:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
+#play{background:var(--mint);color:#071420;font-weight:650}#lanes button,.axis{width:100%;display:grid;grid-template-columns:76px 1fr 105px;align-items:center;text-align:left;gap:10px;margin:7px 0;padding:13px 9px}
+.axis{padding-block:0;font-size:12px}.rail{height:8px;background:repeating-linear-gradient(90deg,#354f65 0 12%,#223747 12% 13%);position:relative;border-radius:8px}
+.rail i{position:absolute;top:-4px;transform:translateX(-50%);width:16px;height:16px;background:var(--ink);border:3px solid #0a1422;border-radius:5px;box-shadow:0 0 0 1px var(--ink)}
+progress,input{accent-color:var(--mint);width:100%;min-width:0}fieldset{border:none;margin:0;padding:0}label{display:block;margin:12px 0}output{float:right;color:white}input[type=checkbox]{width:auto}#events{font:13px/2 monospace}#events div{border-bottom:1px solid var(--line)}#why{border-left:3px solid #ffc26b;padding-left:12px}#detail{color:white}#trend{background:repeating-linear-gradient(#172637 0 1px,transparent 1px 25%)}#fault{color:#ffc26b}summary{cursor:pointer}
+@media(max-width:850px){.layout{display:block}#stats div{min-width:86px}#lanes button,.axis{grid-template-columns:62px 1fr 85px;font-size:13px;gap:7px}.axis{font-size:10px}.axis .row{gap:2px}strong{font-size:18px}}
+</style>
+<main><div class="row"><div><small>OPERATIONS / SIMULATED · 2×</small><h1>From pallet inspection to dispatch</h1></div>
+<div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><button id="reset">Reset run</button></div></div>
+<div id="notice" role="status"></div><div id="stats"></div>
+<div class="layout"><div><article><h2>Mission lanes</h2>
+<div class="axis"><span>Grab</span><div class="row"><span>Start</span><span>Pick</span><span>Exit</span></div><span>State</span></div>
+<div id="lanes"></div><p id="why"></p><p id="detail"></p>
+<div class="row"><button id="fault"></button><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><p id="halt"></p>
+<small>STUDY HISTORY / drag to review</small><input aria-label="Review recorded states" id="cursor" type="range" min="0">
+</article>
+<article><div class="row"><h2>Queue and supply</h2><span id="scale"></span></div>
+<svg id="trend" viewBox="0 0 630 100" width="100%" aria-label="Waiting jobs and pallet inventory over simulated time"></svg>
+<span style="color:#ffc26b">━ Waiting jobs</span>　<small>━ Ready pallets</small></article></div>
+<div><aside><h2>Operating conditions</h2><fieldset id="params">
+<label>Job interval <output id="arrivalOut"></output><input id="arrival" type="range" min="4" max="30"></label>
+<label>Pick cycle <output id="pickOut"></output><input id="pick" type="range" min="10" max="45"></label>
+<label>Sort inspection <output id="inspectOut"></output><input id="inspect" type="range" min="4" max="35"></label>
+<label>Target rejection <output id="rejectOut"></output><input id="reject" type="range" min="0" max="100" step="5"></label>
+<label><input id="blocked" type="checkbox"> Close shared exit</label></fieldset>
+<details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a five-pallet buffer. Three pickers use separate lanes and share one exit in arrival order. Transfer takes five seconds. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
+<a href="machine.html#cycle">Separate motion study →</a></details></aside>
+<aside><h2>Mission and incident history</h2><div id="events"></div><p><button id="download">Export history · JSON</button></p></aside></div></div></main>
+<script src="console-flow.js"></script></body></html>
