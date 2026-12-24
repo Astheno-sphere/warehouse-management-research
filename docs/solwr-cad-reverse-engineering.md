@@ -39,3 +39,15 @@ This is not Solwr CAD and must not be presented as such.
 Run the builder with CadQuery. It exports STEP, re-reads it, and reports solid
 count and bounding box. A passing export proves our study geometry is valid;
 it does not prove similarity to the manufactured machine.
+
+
+## Grab page media evidence, 24 Dec 2026
+Page inspected: https://www.solwr-robotics.com/products/grab
+Six product images and one embedded 72-second video were identified. Media
+was inspected in place, not downloaded into this repo or republished.
+Visible architecture: tall narrow tower, low carrier deck, inverted-U cable
+chains, lateral arm, rotary wrist, twin-prong interface, display/tablet,
+top e-stop, low sensor apertures and blue edge lighting. Video cuts show
+aisle travel, shelf scanning, lateral arm extension and gripper engagement;
+no continuous full pick cycle was observed. CAD v2 follows that visible
+architecture with inferred proportions and original detailed geometry.

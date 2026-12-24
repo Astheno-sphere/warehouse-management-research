@@ -12,25 +12,31 @@ def parts():
     p=[]
     def add(name, system, centre, size, evidence="assumed"):
         p.append(dict(name=name, system=system, centre=centre, size=size, evidence=evidence))
-    # Grab: mobile base, load carrier, mast, slim two-side arm, safety.
-    add("grab_base","grab",[0,0,.27],[1.55,.95,.45])
-    add("grab_load_carrier","grab",[.12,0,.55],[1.2,.8,.08],"reported-function")
-    for i,(x,y) in enumerate([(-.42,-.32),(-.42,.32),(.66,-.32),(.66,.32)]):
-        add(f"grab_pallet_foot_{i}","grab",[x,y,.63],[.12,.12,.08])
-    add("grab_pallet_deck","grab",[.12,0,.70],[1.2,.8,.05])
-    for s in (-1,1):
-        add(f"grab_mast_{s}","grab",[-.62,s*.30,1.38],[.18,.12,1.85])
-        add(f"grab_estop_{s}","grab",[.72,s*.50,.62],[.08,.05,.08],"reported")
-        add(f"grab_scanner_{s}","grab",[.80,s*.34,.28],[.06,.18,.14],"reported-function")
-        add(f"grab_wheel_{s}","grab",[0,s*.50,.16],[.32,.09,.32])
-    add("grab_carriage","grab",[-.45,0,1.55],[.16,.66,.48])
-    add("grab_slim_arm","grab",[-.02,0,1.62],[.75,.22,.12],"reported-constraint")
-    add("grab_fork","grab",[.42,0,1.38],[.62,.34,.04])
-    for s in (-1,1):
-        add(f"grab_clamp_{s}","grab",[.42,s*.23,1.58],[.55,.05,.34])
-    add("grab_case_30kg","grab",[.42,0,1.58],[.60,.40,.35],"reported-payload")
-    add("grab_wireless_charge_receiver","grab",[0,0,.035],[.70,.55,.03],"reported-function")
-    add("grab_status_tower","grab",[-.68,-.38,2.48],[.06,.06,.34])
+    # Grab v2 from public page imagery: tower at one end, low carrier deck,
+    # mast cable-chain arch, lateral arm, rotary wrist, twin-prong interface.
+    add("grab_low_plinth","grab",[0,0,.18],[2.25,.95,.30],"image-inferred")
+    add("grab_tower_cabinet","grab",[-.82,0,1.35],[.55,.78,2.05],"image-visible")
+    add("grab_display","grab",[-.53,0,1.92],[.04,.42,.30],"image-visible")
+    add("grab_tablet_interface","grab",[-.82,.43,1.62],[.38,.04,.28],"image-visible")
+    add("grab_estop_top","grab",[-.82,.24,2.43],[.11,.11,.08],"image-visible")
+    add("grab_load_deck","grab",[.48,0,.36],[1.30,.90,.10],"image-visible")
+    add("grab_pallet","grab",[.48,0,.48],[1.20,.80,.144],"image-visible")
+    add("grab_case_stack","grab",[.48,0,.82],[1.05,.68,.55],"image-visible")
+    for sy in (-1,1):
+        add(f"grab_mast_rail_{sy}","grab",[-.38,sy*.28,1.35],[.14,.12,2.0],"image-visible")
+        add(f"grab_cable_chain_{sy}","grab",[-.38,sy*.28,2.38],[.16,.10,.14],"image-visible")
+        add(f"grab_scanner_low_{sy}","grab",[1.10,sy*.34,.24],[.06,.18,.14],"image-visible")
+        add(f"grab_wheel_{sy}","grab",[-.55,sy*.50,.16],[.32,.09,.32],"assumed")
+    add("grab_cable_chain_arch","grab",[-.38,0,2.45],[.16,.66,.12],"image-visible")
+    add("grab_arm_carriage","grab",[-.38,0,1.72],[.24,.66,.42],"image-inferred")
+    add("grab_slew_platform","grab",[-.18,0,1.72],[.42,.42,.16],"image-visible")
+    add("grab_lateral_arm","grab",[.28,.58,1.78],[.22,1.05,.14],"image-visible")
+    add("grab_rotary_wrist","grab",[.28,1.12,1.66],[.30,.30,.24],"image-visible")
+    for dx in (-.14,.14):
+        add(f"grab_twin_prong_{dx}","grab",[.28+dx,1.38,1.48],[.07,.55,.05],"image-visible")
+    add("grab_case_30kg","grab",[.28,1.38,1.68],[.60,.40,.35],"reported-payload")
+    add("grab_blue_edge_light","grab",[0,.49,.08],[2.1,.03,.04],"image-visible")
+    add("grab_wireless_charge_receiver","grab",[-.55,0,.035],[.70,.55,.03],"reported-function")
     # Sort: infeed, 360 vision gantry, transfer, grade lanes, reject.
     ox=3.4
     add("sort_infeed","sort",[ox-1.7,0,.45],[1.4,1.0,.18])

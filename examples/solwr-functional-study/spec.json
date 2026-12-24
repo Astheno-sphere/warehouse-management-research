@@ -1,13 +1,74 @@
 {
-  "name": "solwr-functional-cad-study-v1",
+  "name": "solwr-functional-cad-study-v2-image-evidence",
   "boundary": "Independent functional study from public features. Not OEM CAD, not patented geometry, dimensions assumed unless labelled reported.",
   "grab": {
-    "reported": {"payload_kg": 30, "storage_levels": 2, "aisle_sides": 2, "narrow_opening_m": 0.24, "operating_hours_per_day": ">20", "safety": "360 degree sensors, e-stops both sides", "charging": "wireless lithium-ion"},
-    "assumed_m": {"base_length": 1.55, "base_width": 0.95, "base_height": 0.45, "mast_height": 2.3, "reach": 0.75, "load_carrier": [1.2, 0.8], "slim_arm_width": 0.22}
+    "reported": {
+      "payload_kg": 30,
+      "storage_levels": 2,
+      "aisle_sides": 2,
+      "narrow_opening_m": 0.24,
+      "operating_hours_per_day": ">20",
+      "safety": "360 degree sensors, e-stops both sides",
+      "charging": "wireless lithium-ion"
+    },
+    "assumed_m": {
+      "base_length": 1.55,
+      "base_width": 0.95,
+      "base_height": 0.45,
+      "mast_height": 2.3,
+      "reach": 0.75,
+      "load_carrier": [
+        1.2,
+        0.8
+      ],
+      "slim_arm_width": 0.22,
+      "overall_length": 2.25,
+      "tower_height": 2.4,
+      "load_deck_height": 0.36
+    },
+    "image_evidence": [
+      "tall narrow tower at one end",
+      "low load-carrier deck opposite tower",
+      "twin cable chains inverted-U",
+      "lateral segmented arm",
+      "rotary wrist",
+      "twin-prong end effector",
+      "display and tablet interface",
+      "red e-stop atop cabinet",
+      "low sensor apertures",
+      "blue edge lighting"
+    ]
   },
   "sort": {
-    "reported": {"compact_pallets_per_hour": 300, "double_pallets_per_hour": 600, "vision": "360 degree 3D", "classification": ["type", "quality"]},
-    "assumed_m": {"cell_length": 4.8, "cell_width": 2.4, "gantry_height": 2.2, "pallet": [1.2, 0.8, 0.144]}
+    "reported": {
+      "compact_pallets_per_hour": 300,
+      "double_pallets_per_hour": 600,
+      "vision": "360 degree 3D",
+      "classification": [
+        "type",
+        "quality"
+      ]
+    },
+    "assumed_m": {
+      "cell_length": 4.8,
+      "cell_width": 2.4,
+      "gantry_height": 2.2,
+      "pallet": [
+        1.2,
+        0.8,
+        0.144
+      ]
+    }
   },
-  "unknown": ["exact envelope", "arm kinematics", "gripper internals", "drive layout", "materials", "tolerances", "mass", "pick rate", "safety architecture"]
+  "unknown": [
+    "exact envelope",
+    "arm kinematics",
+    "gripper internals",
+    "drive layout",
+    "materials",
+    "tolerances",
+    "mass",
+    "pick rate",
+    "safety architecture"
+  ]
 }
