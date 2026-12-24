@@ -43,6 +43,51 @@ function patterns(rows){
  }
  return [...modes].sort((a,b)=>b[1].units.size-a[1].units.size);
 }
+function screen38(a,b,limits){
+ paired(a,b);
+ const {floor,loss,span,gap}=limits;
+ if(![floor,loss,span,gap].every(Number.isFinite)||floor<0||floor>110||loss<0||span<1||gap<=0)throw Error('Check all four screening limits.');
+ const duration=a.at(-1)[0]-a[0][0];
+ const maxGap=Math.max(...a.slice(1).map(([t],i)=>t-a[i][0]));
+ function fit(series){
+  const n=series.length,mean=series.reduce((sum,[t])=>sum+(t-series[0][0])/duration,0)/n;
+  const avg=series.reduce((sum,[,v])=>sum+v,0)/n;
+  let xx=0,xy=0;
+  for(const [t,v] of series){
+   const x=(t-series[0][0])/duration-mean;
+   xx+=x*x;xy+=x*(v-avg);
+  }
+  return {loss:-xy/xx/duration,min:Math.min(...series.map(p=>p[1])),below:series.filter(p=>p[1]<floor).length};
+ }
+ const before=fit(a),after=fit(b),issues=[];
+ if(a.length<5)issues.push('fewer than five samples');
+ if(duration<span)issues.push('short recording');
+ if(maxGap>gap)issues.push('sampling gap');
+ const quality=issues.length===0;
+ if(after.below)issues.push('below floor');
+ if(after.loss>loss)issues.push('excess loss');
+ const improved=after.loss<before.loss;
+ const status=!quality?'Insufficient data':issues.length?'Review required':!improved?'No slope improvement':'Improved within limits';
+ return {method:'OLS hold screen v1',limits,duration,maxGap,before,after,status,issues};
+}
+function audit38(x,rows){
+ const t=x?.trace,e=t?.env,points=t?.before||t?.samples||[];
+ const repeat=x?.end&&rows.some(r=>r.unit===x.unit&&r.mode===x.mode&&Date.parse(r.ts)>Date.parse(x.end));
+ const entry=x?.measurements?.at(-1),review=entry?.review;
+ const item=(name,value,warn=false)=>[name,value||'No evidence',warn?'attention':value?'recorded':''];
+ return [
+ item('Degradation',points.length&&points.length>1?points.length+' simulated samples':null),
+ item('Detection',t?.trip!=null?'Hold at '+t.trip+' s':null),
+ item('Conditions',e&&e.rh!=null?e.rh+'% RH · '+e.kg+' kg':null),
+ item('Dispatch',x?.frame?'Snapshot only · reassignment unproven':null,!!x?.frame),
+ item('Incident',x?.id?'Local record':null),
+ item('Intervention',x?.noteId?(x.gate?'Note + simulated gate':'Note only'):null),
+ item('Revision',e?.revision?'Seal '+e.revision+' · no matched cohort':null,!!e?.revision),
+ item('Repair screen',review?.status|| (entry?'Legacy endpoints only':null),!!entry&&review?.status!=='Improved within limits'),
+ item('Recurrence',repeat?'Later same-unit fault':t?.phase==='Observed'?'3 simulated deliveries only':null,!!repeat)
+ ];
+}
+
 function rates36(rows,hours){
  return ['A','B'].map(revision=>{
   const count=rows.filter(r=>r.mode==='vacuum_loss'&&r.trace?.env?.revision===revision).length;
@@ -57,7 +102,7 @@ function link36(rows,id,item){
  if(old.some(x=>x.beforeHash===item.beforeHash&&x.afterHash===item.afterHash))throw Error('Already attached.');
  row.measurements=[...old,item];
 }
-if(typeof module!=='undefined'){module.exports={rates36,link36,paired,patterns,stats,parseTrace,summarize};return}
+if(typeof module!=='undefined'){module.exports={screen38,audit38,rates36,link36,paired,patterns,stats,parseTrace,summarize};return}
 const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}
@@ -106,9 +151,31 @@ $('upload').onchange=async e=>{
   data=parsed;draw()
  }catch(err){$('result').textContent=err.message}
 };
+function draw38(a,b,source){
+ const n=id=>$(id+'38').value===''?NaN:Number($(id+'38').value);
+ const limits={floor:n('floor'),loss:n('loss'),span:n('span'),gap:n('gap')};
+ const r=screen38(a,b,limits),svg=$('overlay34');
+ const x=t=>44+526*(t-a[0][0])/r.duration,y=v=>176-v*1.4;
+ const text=(u,v,str)=>'<text x="'+u+'" y="'+v+'" fill="#cedae4" font-size="14">'+str+'</text>';
+ svg.innerHTML=[0,25,50,75,100].map(v=>text(9,y(v)+4,v)+'<path d="M44 '+y(v)+'H570" stroke="#304354"/>').join('')+
+ text(7,16,'kPa')+text(48,201,'0 s')+text(478,201,r.duration.toFixed(1)+' s')+
+ '<path d="M44 '+y(limits.floor)+'H570" stroke="#fa8585" stroke-dasharray="5 4"/>'+
+ [a,b].map((series,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2.5" points="'+series.map(([t,v])=>x(t)+','+y(v)).join(' ')+'"/>').join('');
+ svg.removeAttribute('hidden');
+ $('screen38').textContent=source+' · '+r.status+' · '+(r.issues.length?r.issues.join(', ')+' · ':'')+'Loss (amber → teal) '+r.before.loss.toFixed(2)+' → '+r.after.loss.toFixed(2)+' kPa/s · Post minimum '+r.after.min.toFixed(1)+' kPa · '+r.after.below+' below floor';
+ return r;
+}
+for(const id of ['floor38','loss38','span38','gap38'])$(id).oninput=clear36;
+for(const id of ['stable38','dip38'])$(id).onclick=()=>{
+ clear36();
+ const a=Array.from({length:21},(_,t)=>[t,62-1.6*t]);
+ const b=a.map(([t])=>[t,id==='dip38'&&t>=9&&t<=11?32:62-.1*t]);
+ try{draw38(a,b,'Synthetic example')}catch(e){$('screen38').textContent=e.message}
+};
+
 let target36=null,pending36=null,version36=0;
 function clear36(){
- version36++;pending36=null;$('attach36').disabled=true;
+ version36++;pending36=null;$('screen38').textContent='';$('attach36').disabled=true;
  $('overlay34').setAttribute('hidden','');$('comparison34').textContent='';$('link36').textContent='';
 }
 for(const id of ['pre34','post34'])$(id).onchange=clear36;
@@ -142,21 +209,19 @@ $('compare34').onclick=async()=>{
   if(files.some(x=>!x||x.size>1000000))throw Error('Choose two files of up to 1 MB each.');
   const [a,b]=await Promise.all(files.map(async f=>parseTrace(await f.text())));
   if(version!==version36)return;
-  const m=paired(a,b);
-  if(target36&&window.crypto?.subtle){
+  const m=paired(a,b),review=draw38(a,b,"Imported CSV");
+  if(target36&&records().some(r=>r.id===target36&&r.mode==='vacuum_loss')&&window.crypto?.subtle){
    const [beforeHash,afterHash]=await Promise.all(files.map(async file=>{
     const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
     return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
    }));
    if(version!==version36)return;
-   pending36={incident:target36,source:'Operator-linked CSV, unverified',at:new Date().toISOString(),beforeHash,afterHash,samplesPerFile:a.length,startSeconds:a[0][0],endSeconds:a.at(-1)[0],lossKPaPerSecond:m};
+   pending36={review,incident:target36,source:'Operator-linked CSV, unverified',at:new Date().toISOString(),beforeHash,afterHash,samplesPerFile:a.length,startSeconds:a[0][0],endSeconds:a.at(-1)[0],lossKPaPerSecond:m};
    $('attach36').disabled=false;
    $('link36').textContent='Confirm match with '+target36.split('|').join(' · ')+(beforeHash===afterHash?' · Files are identical.':'');
-  }else $('link36').textContent='Attachment requires a selected incident and browser hashing support.';
+  }else $('link36').textContent='Attachment requires a selected vacuum incident and browser hashing support.';
 
   out.textContent='Mean net loss · before (amber) '+m.before.toFixed(3)+' · after (teal) '+m.after.toFixed(3)+' · change '+m.delta.toFixed(3)+' kPa/s. Endpoints only, no automatic release.';
-  svg.removeAttribute('hidden');
-  svg.innerHTML=[a,b].map((x,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2" points="'+x.map(([t,v])=>[5+590*((t-x[0][0])/(x.at(-1)[0]-x[0][0])),144-v*1.23].join(',')).join(' ')+'"/>').join('');
  }catch(e){if(version===version36)out.textContent=e.message}
 };
 function report(){
@@ -180,10 +245,16 @@ function report(){
  }));
  window.RobStudy?.renderTrace(selected?.trace,$('archivedTrace'));
  $('bundle').disabled=!selected;
+ const audit=audit38(selected,rows);
+ $('steps38').replaceChildren(...audit.map(([name,value,state],i)=>{
+  const d=document.createElement('div'),title=document.createElement('strong');
+  title.textContent='0'+(i+1)+'  '+name;d.className=state;d.append(title,value);return d
+ }));
+ $('next38').textContent=selected?selected.unit+' · '+selected.mode.replaceAll('_',' ')+' · '+selected.ts+' · '+(selected.mode!=='vacuum_loss'?'Choose a vacuum incident for the full study.':!selected.end?'Record the intervention in Repair lab.':!selected.measurements?.length?'Compare matched traces below.':'Review the attached screen and recurrence history.'):'Run a vacuum trial in Fleet or explore the examples below.';
  if(!selected){$('proof').textContent='No stops recorded yet. Open Fleet, choose a robot and simulate a halt.';return}
  const x=selected,f=x.frame,g=x.gate;
  const active=current(),open=active?.ts===x.ts&&active.unit===x.unit&&active.mode===x.mode;
- const again=rows.find(r=>x.end&&r.unit===x.unit&&r.mode===x.mode&&Date.parse(r.ts)>Date.parse(x.end));
+ const again=rows.slice().sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)).find(r=>x.end&&r.unit===x.unit&&r.mode===x.mode&&Date.parse(r.ts)>Date.parse(x.end));
  $('proof').textContent=[x.unit+' / '+x.mode.replaceAll('_',' '),'Reported  '+x.ts,
  f?'Fleet snapshot  '+f.t+' s · '+f.waiting+' waiting · '+f.shipped+' delivered · '+f.stock+' pallets':'Fleet snapshot unavailable',
  g?'Study gate  SF '+g.sf+' · '+g.payload+' kg · clamp '+g.clamp+' N · friction '+g.friction:'No matching gate recorded',
@@ -191,7 +262,7 @@ function report(){
  x.noteId?'Repair note  '+x.noteId:'No release evidence',
  x.end?'Released  '+x.end:open?'Active halt':'Release unconfirmed',
  x.end?(again?'Same fault reported again':'No later match in retained history. Effectiveness unknown.'):''].join('\n');
- $('bundle').onclick=()=>download('incident-study.json',JSON.stringify({source:'browser simulation',incident:x,repeat:again?.ts||null},null,2),'application/json');
+ $('bundle').onclick=()=>download('incident-study.json',JSON.stringify({source:'browser simulation',incident:x,evidenceReview:audit,repeat:again?.ts||null},null,2),'application/json');
 }
 function route(){
  const show=location.hash==='#reliability';
@@ -201,6 +272,7 @@ function route(){
  }
  if(show)report();
 }
+$('review38').onclick=e=>{e.preventDefault();$('paired34').scrollIntoView()};
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!view.hidden&&[key,'warehouse_halt'].includes(e.key))report()});
 window.addEventListener('pageshow',route);route();
