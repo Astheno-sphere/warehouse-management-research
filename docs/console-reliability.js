@@ -281,14 +281,14 @@ function report(){
  $('bundle').onclick=()=>download('incident-study.json',JSON.stringify({source:'browser simulation',incident:x,evidenceReview:audit,repeat:again?.ts||null},null,2),'application/json');
 }
 function route(){
- const show=location.hash==='#reliability';
+ const repair=location.hash==='#repair',show=repair||location.hash==='#reliability';
  view.hidden=!show;$('operations').hidden=show;
  for(const a of document.querySelectorAll('.robops-shell a[href^="god-panel"]')){
   if(a.hash===(show?'#reliability':''))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  }
  if(show)report();
+ if(repair){if(!$('screen38').textContent)$('dip38').onclick();$('paired34').scrollIntoView()}
 }
-$('review38').onclick=e=>{e.preventDefault();$('paired34').scrollIntoView()};
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!view.hidden&&[key,'warehouse_halt'].includes(e.key))report()});
 window.addEventListener('pageshow',route);route();
