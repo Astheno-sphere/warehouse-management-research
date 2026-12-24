@@ -17,3 +17,6 @@ const r=initial();r.p.reject=100;run(r,300);assert.equal(r.shipped,2);
 const h=initial();h.h={unit:'SR-001'};run(h,120);assert.equal(h.good,0);
 assert.deepEqual(run(initial(),1000),run(initial(),1000));
 console.log('Flow tests passed');
+
+const counts=run(initial(),600).units.map(u=>u.done);
+assert(Math.max(...counts)-Math.min(...counts)<=1);
