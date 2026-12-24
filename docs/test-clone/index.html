@@ -84,6 +84,11 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 <label>Vacuum pressure kPa <b id="v_vacuum">-55</b></label><input type="range" id="vacuum" min="-80" max="-20" step="5" value="-55">
 <label>Cup diameter mm <b id="v_cup">60</b></label><input type="range" id="cup" min="30" max="100" step="5" value="60">
 <label>Battery kWh <b id="v_battery">8.0</b></label><input type="range" id="battery" min="2" max="18" step="0.5" value="8">
+<label>Acceleration m/s² <b id="v_accel">0.60</b></label><input type="range" id="accel" min="0.1" max="1.5" step="0.05" value="0.6">
+<label>Aisle width m <b id="v_aisle">2.80</b></label><input type="range" id="aisle" min="1.8" max="4" step="0.1" value="2.8">
+<label>Safety zone m <b id="v_safety">1.20</b></label><input type="range" id="safety" min="0.4" max="3" step="0.1" value="1.2">
+<label>Sort vision confidence % <b id="v_vision">96</b></label><input type="range" id="vision" min="70" max="100" step="1" value="96">
+<label>Sort reject rate % <b id="v_reject">4.0</b></label><input type="range" id="reject" min="0" max="25" step="0.5" value="4">
 <label>Max speed m/s <b id="v_speed">1.40</b></label><input type="range" id="speed" min="0.4" max="2.2" step="0.1" value="1.4">
 </div>
 <div class="card"><h2>2 · ENGINEERING GATE, LIVE</h2><div id="gate"></div></div>
@@ -128,11 +133,11 @@ function calc(saveGate){
  const clampSF=(2*f*c)/(p*9.81),vacuumSF=(4*Math.abs(vacuum)*1000*Math.PI*Math.pow(cup/2000,2))/(p*9.81);
  const liftP=p*9.81*l/0.85,cycle=6/speed+2*1.8/l+4,picks=Math.round(3600/cycle);
  const stress=(p*9.81*reach*(d/2))/(0.12*d*d*d/12)/1e6,tip=(m*0.45)/(p*reach);
- const runtime=(battery*1000)/(420+350*speed+0.08*liftP);
+ const runtime=(battery*1000)/(420+350*speed+0.08*liftP);const accel=+$("accel").value,aisle=+$("aisle").value,safety=+$("safety").value,vision=+$("vision").value,reject=+$("reject").value;$("v_accel").textContent=accel.toFixed(2);$("v_aisle").textContent=aisle.toFixed(2);$("v_safety").textContent=safety.toFixed(2);$("v_vision").textContent=vision;$("v_reject").textContent=reject.toFixed(1);const stop=(speed*speed)/(2*accel)+speed*0.25,sortRate=Math.round(300*(vision/100)*(1-reject/100));
  const rows=[["Clamp hold SF",clampSF.toFixed(2),clampSF>=1.5],["Vacuum assist SF",vacuumSF.toFixed(2),vacuumSF>=1.2],
  ["Tip-over factor",tip.toFixed(1),tip>=1.5],["Lift power W",Math.round(liftP),liftP<800],
  ["Mast stress MPa",stress.toFixed(1),stress<120],["Runtime h est",runtime.toFixed(1),runtime>=6],
- ["Throughput /h est",picks,picks>=150]];
+ ["Throughput /h est",picks,picks>=150],["Stopping distance m",stop.toFixed(2),stop<safety],["Aisle clearance m",(aisle-0.95).toFixed(2),aisle>=2.2],["Sort good pallets /h",sortRate,sortRate>=240]];
  const pass=rows.every(r=>r[2]);
  if(saveGate && !concHalt()){try{localStorage.setItem("warehouse_gate",JSON.stringify({pass:pass,sf:+clampSF.toFixed(2),ts:new Date().toISOString(),source:"bench",payload:p,clamp:c,friction:f,lift:l}))}catch(e){}if(typeof concRender==="function")concRender();}
  $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
