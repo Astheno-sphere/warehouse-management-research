@@ -16,3 +16,18 @@ button,a.button,input,select,textarea{min-height:40px}button:focus-visible,a:foc
 @media(max-width:760px){.clone-section{margin:14px;padding:16px}.clone-rail{top:66px}h1{font-size:38px!important}.clone-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .robops-shell{display:none!important}section,h1,h2,h3{scroll-margin-top:150px}.clone-pill{color:#d7e3ee;font-size:14px;background:#162435}.clone-card{min-height:0}.clone-section{width:min(1440px,calc(100% - 32px));box-sizing:border-box}body#preview .clone-rail,body#preview>div:first-child{display:none!important}
+/* Clone-one deep layout surgery */
+.lab,.wrap,main{width:min(1440px,calc(100% - 32px))!important}
+.deck{display:grid!important;grid-template-columns:minmax(420px,1.15fr) minmax(360px,.85fr)!important;gap:18px!important;align-items:start!important}
+.grid{display:grid!important;grid-template-columns:repeat(12,1fr)!important;gap:14px!important;align-items:start!important}
+.grid>.card{height:auto!important;min-height:0!important}
+#bench .grid>*{grid-column:span 3!important}
+.gauges{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;gap:12px!important}
+.gauges>*{min-height:0!important;padding:14px!important}
+.split,.diag-grid{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr)!important;gap:16px!important;align-items:start!important}
+.panel,.card{height:auto!important;min-height:0!important}
+svg text{font-size:14px!important}svg path,svg line,svg rect,svg circle{vector-effect:non-scaling-stroke}
+.plate svg{filter:contrast(1.35) brightness(1.25)}
+table{width:100%!important}th,td{padding:9px 10px!important}
+.clone-section .clone-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+@media(max-width:900px){.deck,.split,.diag-grid{grid-template-columns:1fr!important}#bench .grid>*{grid-column:span 12!important}}
