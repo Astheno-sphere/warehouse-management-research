@@ -1,0 +1,95 @@
+// One registry for the simulated fleet. No control connection to equipment.
+(function(){
+'use strict';
+const schema={
+ arrival:['Job interval','s',4,30,9,'Demand'],pick:['Pick cycle','s',10,45,16,'Picking'],
+ inspect:['Sort inspection','s',4,35,12,'Supply'],reject:['Target rejection','%',0,100,10,'Supply',5],
+ capacity:['Pallet capacity','pallets',2,12,5,'Buffer'],transfer:['Exit transfer','s',2,15,5,'Dispatch'],
+ reserve:['Charge threshold','%',15,50,25,'Energy'],crew:['Pickers on shift','units',1,3,3,'Dispatch'],
+ charge:['Charge rate','%/s',1,5,2,'Energy'],drain:['Job drain','%/job',1,15,8,'Energy']
+};
+const defaults=()=>({...Object.fromEntries(Object.entries(schema).map(([key,row])=>[key,row[4]])),blocked:false});
+function validate(p){
+ const q=defaults();
+ for(const [k,[,,lo,hi,,,step=1]] of Object.entries(schema)){
+  const v=p?.[k];if(Number.isInteger(v)&&v>=lo&&v<=hi&&(v-lo)%step===0)q[k]=v;
+ }
+ q.blocked=p?.blocked===true;return q;
+}
+function start(s,unit,loss){
+ const u=s.units.find(x=>x.id===unit);
+ if(!u||s.h||!Number.isInteger(loss)||loss<1||loss>5||s.units.indexOf(u)>=s.p.crew)return null;
+ return {unit,loss,start:s.t,phase:'Monitoring',samples:[[s.t,62]],low:0};
+}
+function sample(s){
+ const x=s.study;if(!x||!['Monitoring','Watch','Follow-up'].includes(x.phase))return false;
+ const u=s.units.find(v=>v.id===x.unit);
+ if(!u||s.h?.unit===x.unit)return false;
+ const follow=x.phase==='Follow-up';
+ const value=follow?62+(s.t%3)-1:Math.max(0,62-x.loss*(s.t-x.start));
+ x.samples.push([s.t,value]);if(x.samples.length>120)x.samples.shift();
+ if(follow){
+  x.completed=u.done-x.baseline;
+  if(x.completed>=3)x.phase='Observed';
+  return false;
+ }
+ x.low=value<40?x.low+1:0;x.phase=value<50?'Watch':'Monitoring';
+ if(x.low<3)return false;
+ x.phase='Held';x.trip=s.t;return true;
+}
+function release(s,proof){
+ const x=s.study;
+ if(!x||x.phase!=='Held'||!x.ts||proof?.ts!==x.ts||proof.unit!==x.unit||proof.mode!=='vacuum_loss'||!proof.end||!proof.noteId)return false;
+ x.phase='Follow-up';x.baseline=s.units.find(u=>u.id===x.unit).done;x.completed=0;x.noteId=proof.noteId;x.resume=s.t;
+ return true;
+}
+if(typeof module!=='undefined'){module.exports={schema,defaults,validate,start,sample,release};return}
+const get=id=>document.getElementById(id);
+function read(storage,key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
+const recent=()=>read(sessionStorage,'warehouse.flow.1')?.s;
+const ledger=()=>{const a=read(localStorage,'warehouse.incident.v1');return Array.isArray(a)?a:[]};
+function persist(x){
+ if(!x?.ts)return;
+ const list=ledger(),row=list.find(r=>r.ts===x.ts&&r.unit===x.unit&&r.mode==='vacuum_loss');
+ if(!row)return;
+ row.trace=structuredClone(x);
+ try{localStorage.setItem('warehouse.incident.v1',JSON.stringify(list))}catch{get('notice').textContent='Incident history could not be updated'}
+}
+function renderTrace(x,node){
+ if(!node)return;
+ if(!x){node.replaceChildren();return}
+ const a=x.samples,first=a[0][0],last=a.at(-1)[0];
+ const X=t=>42+Math.round(632*(t-first)/Math.max(15,last-first)),Y=v=>149-v*1.85;
+ const lines=[20,40,60].map(v=>'<path stroke="'+(v===40?'#ed9762':'#304257')+'" stroke-dasharray="4 4" d="M42 '+Y(v)+'H674"/><text x="10" y="'+(Y(v)+4)+'">'+v+'</text>').join('');
+ const trace=a.map(([t,v])=>X(t)+','+Y(v)).join(' ');
+ node.innerHTML='<svg viewBox="0 0 700 175" width="100%" role="img" aria-label="Illustrative vacuum magnitude in kilopascals against simulated seconds" fill="#bfd2e5" font-family="monospace" font-size="13"><rect width="700" height="175" rx="4" fill="#101c29"/>'+lines+'<polyline points="'+trace+'" fill="none" stroke="#6ae6cf" stroke-width="2.5"/><text x="42" y="164">'+first+' s</text><text x="617" y="164">'+last+' s</text><text x="42" y="19">VACUUM MAGNITUDE / kPa</text></svg>';
+ const p=document.createElement('p');
+ p.textContent=x.unit+' · '+x.phase+' · '+a.at(-1)[1]+' kPa'+(x.trip!=null?' · trip at '+x.trip+' s':'')+(x.resume!=null?' · '+x.completed+'/3 subsequent deliveries · recovery signal assumed':'');
+ node.prepend(p);
+}
+const shell=document.querySelector('.robops-shell');
+const strip=document.createElement('div');strip.className='study-strip';
+if(shell)shell.after(strip);
+function context(){
+ const h=read(localStorage,'warehouse_halt'),s=recent(),x=s?.study;
+ const line=document.createElement('span');
+ line.textContent=h?'HOLD  /  '+h.unit+' · '+String(h.mode).replaceAll('_',' '):x?x.unit+'  /  '+x.phase:'No active stop';
+ const link=document.createElement('a');link.href='god-panel.html#trial';link.textContent='Vacuum trial';
+ const history=document.createElement('a');history.href='god-panel.html#reliability';history.textContent='Incident history';
+ const origin=document.createElement('small');origin.textContent='SIMULATION';
+ strip.replaceChildren(origin,line,link,history);
+ if(get('studyTrace'))renderTrace(x,get('studyTrace'));
+}
+function controls(){
+ for(const [key,[name,unit,min,max,,group,step=1]] of Object.entries(schema)){
+  const input=get(key);if(!input)continue;
+  Object.assign(input,{min,max,step});input.title=group+' · '+name+' ('+unit+')';
+ }
+}
+window.RobStudy={schema,defaults,validate,start,sample,release,persist,renderTrace,context,ledger};
+if(!get('operations')&&/telemetry\.html|console\.html/.test(location.pathname)){
+ const box=document.createElement('section');box.className='study-signal';box.id='studyTrace';strip.after(box)
+}
+window.addEventListener('storage',context);window.addEventListener('pageshow',context);
+controls();context();
+})();
