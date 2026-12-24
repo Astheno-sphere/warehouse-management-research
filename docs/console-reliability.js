@@ -70,6 +70,13 @@ function screen38(a,b,limits){
  const status=!quality?'Insufficient data':issues.length?'Review required':!improved?'No slope improvement':'Improved within limits';
  return {method:'OLS hold screen v1',limits,duration,maxGap,before,after,status,issues};
 }
+function dispatch39(x){
+ const events=x?.dispatch||[],first=events[0];
+ if(!first)return x?.frame?[x.frame.mission?'Snapshot only':'No mission at stop',true]:[null,false];
+ const last=events.at(-1);
+ const who=last.unit===first.from?last.unit:first.from+' → '+last.unit;
+ return ['M'+first.mission+' · '+who+' · '+last.action+' · +'+(last.at-first.at)+' s',last.action==='Queued'];
+}
 function audit38(x,rows){
  const t=x?.trace,e=t?.env,points=t?.before||t?.samples||[];
  const repeat=x?.end&&rows.some(r=>r.unit===x.unit&&r.mode===x.mode&&Date.parse(r.ts)>Date.parse(x.end));
@@ -79,7 +86,7 @@ function audit38(x,rows){
  item('Degradation',points.length&&points.length>1?points.length+' simulated samples':null),
  item('Detection',t?.trip!=null?'Hold at '+t.trip+' s':null),
  item('Conditions',e&&e.rh!=null?e.rh+'% RH · '+e.kg+' kg':null),
- item('Dispatch',x?.frame?'Snapshot only · reassignment unproven':null,!!x?.frame),
+ item('Dispatch',...dispatch39(x)),
  item('Incident',x?.id?'Local record':null),
  item('Intervention',x?.noteId?(x.gate?'Note + simulated gate':'Note only'):null),
  item('Revision',e?.revision?'Seal '+e.revision+' · no matched cohort':null,!!e?.revision),
@@ -106,6 +113,14 @@ if(typeof module!=='undefined'){module.exports={screen38,audit38,rates36,link36,
 const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}
+window.recordDispatch39=function(event){
+ const rows=records(),row=rows.find(x=>x.ts===event.ts&&x.unit===event.from&&x.mode===event.mode);
+ if(!row||row.frame?.mission!==event.mission)return;
+ const history=row.dispatch??=[];
+ if(history.some(e=>e.at===event.at&&e.unit===event.unit&&e.action===event.action))return;
+ history.push(event);
+ try{localStorage.setItem(key,JSON.stringify(rows))}catch{if($('notice'))$('notice').textContent='Dispatch evidence could not be saved'}
+};
 window.captureStudy=function(h,proof,frame){
  if(!proof)window.RobStudy?.context();
  if(!h?.unit||!h.mode||!Number.isFinite(Date.parse(h.ts)))return;
@@ -257,6 +272,7 @@ function report(){
  const again=rows.slice().sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)).find(r=>x.end&&r.unit===x.unit&&r.mode===x.mode&&Date.parse(r.ts)>Date.parse(x.end));
  $('proof').textContent=[x.unit+' / '+x.mode.replaceAll('_',' '),'Reported  '+x.ts,
  f?'Fleet snapshot  '+f.t+' s · '+f.waiting+' waiting · '+f.shipped+' delivered · '+f.stock+' pallets':'Fleet snapshot unavailable',
+ ...(x.dispatch||[]).map(d=>d.at+' s  M'+d.mission+' · '+d.unit+' · '+d.action),
  g?'Study gate  SF '+g.sf+' · '+g.payload+' kg · clamp '+g.clamp+' N · friction '+g.friction:'No matching gate recorded',
  ...(x.measurements||[]).map(m=>'CSV · '+m.samplesPerFile+' pairs · change '+Number(m.lossKPaPerSecond?.delta).toFixed(3)+' kPa/s · operator linked'),
  x.noteId?'Repair note  '+x.noteId:'No release evidence',
