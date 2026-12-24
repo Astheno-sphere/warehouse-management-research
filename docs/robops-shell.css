@@ -39,3 +39,34 @@ body .robops-shell a[aria-current]{background:#133431;color:#86edda;border-color
 #rank progress{display:block;margin:5px 0 14px;height:9px}#upload{max-width:100%;width:230px}#threshold{width:100px;background:#0a141f;border:1px solid #52697b;border-radius:6px;color:white;padding:9px}
 #signal{background:repeating-linear-gradient(#203242 0 1px,transparent 1px 25%),#09121c;border-radius:8px}
 #reliability h2{margin-top:8px}#reliability small{letter-spacing:.06em}
+
+
+/* Common instrument header and evidence readout */
+body .robops-shell{background:#141e2b;box-shadow:none;border:0;border-bottom:1px solid #364250;padding-block:7px}
+body .robops-shell a{font:500 13px system-ui;border-radius:4px}
+body .robops-shell a[aria-current]{background:#364455;color:#fff;border-color:transparent}
+.study-strip{background:#202d3c;color:#dfe8f5;display:flex;align-items:center;gap:18px;padding:8px clamp(12px,2.3vw,40px);font:13px/1.4 system-ui;flex-wrap:wrap}
+.study-strip small{font:600 11px monospace;color:#93e3d4;letter-spacing:.09em}
+.study-strip span{margin-right:auto;overflow-wrap:anywhere}
+.study-strip a{color:#eff6ff;text-decoration:underline;text-underline-offset:3px}
+#preview .study-strip,.study-signal:empty{display:none}
+#operations #trial{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:6px 14px;padding:13px 16px;background:white;border:1px solid #d1d7de;border-left:3px solid #2456ce;border-radius:4px;margin-top:12px;scroll-margin-top:74px}
+#trial p,#trial label{margin:3px 0;font-size:13px}
+#trial details,#trial .study-signal{grid-column:1/-1;font-size:12px}
+#operations #start31:enabled{background:#214fc3;color:white}
+.study-signal{max-width:940px;margin:10px auto;width:100%;font:14px/1.45 system-ui}
+.study-signal svg{display:block;max-height:195px}
+body>.study-signal{width:94%;color:#dce9f6}
+#operations #load31{display:block;border:1px solid #d1d7de;padding:6px;box-sizing:border-box;margin:4px 0}
+#operations #notice{color:#733e00}
+body:has(.study-strip) :is(.card,.panel,.plate){border-radius:5px;box-shadow:none}
+body:has(.study-strip) .backdrop,body:has(.study-strip):before{display:none}
+body:has(.study-strip) :is(.site-head,.top) h1{font:650 25px/1.2 system-ui;letter-spacing:-.6px}
+body:has(.study-strip) :is(.site-head,.top){padding-block:16px}
+body:has(.study-strip) :is(#wbTitle,#designTitle,#frTitle,#bench){scroll-margin-top:80px}
+@media(max-width:850px){
+ #operations #trial{grid-template-columns:1fr 1fr;padding:12px}
+ #trial>div:first-child,#trial label{grid-column:1/-1}
+ .study-strip{gap:7px 12px}
+ .study-strip span{flex-basis:65%}
+}

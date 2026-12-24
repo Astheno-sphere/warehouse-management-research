@@ -1,7 +1,8 @@
+const Study31=typeof module!=="undefined"?require("./console-study.js"):window.RobStudy;
 // Discrete, deterministic teaching model. One lane per picker and one shared exit.
 function initial(){
  return {t:0,stock:2,good:0,reject:0,sort:0,shipped:0,created:0,queue:[],owner:null,
-  h:null,events:[],p:{arrival:9,inspect:12,reject:10,pick:16,capacity:5,transfer:5,reserve:25,crew:3,charge:2,drain:8,blocked:false},
+  h:null,events:[],p:Study31.defaults(),
   units:['CP-007','CP-014','CP-003'].map(id=>({id,age:0,done:0,soc:90,wait:0,job:null,phase:'Idle'}))};
 }
 function event(s,id,msg){s.events.unshift([s.t,id,msg]);s.events.length=Math.min(60,s.events.length)}
@@ -106,21 +107,29 @@ else{
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
  let routes=true,heat=false;
  let s=initial(),frames=[],index=-1,run=true,selected='CP-007';
- try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){s=saved.s;frames=saved.frames}}catch{}
- for(const state of [s,...frames])state.p={...initial().p,...state.p};
+ try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){s=saved.s;frames=saved.frames;if(s.units.some(u=>u.id===saved.selected)||saved.selected==="SR-001")selected=saved.selected}}catch{}
+ for(const state of [s,...frames])state.p=Study31.validate(state.p);
  const held=()=>{try{return JSON.parse(localStorage.getItem('warehouse_halt'))}catch{return null}};
  function sync(){
   const h=held();
   if(h&&h.ts!==s.h?.ts)window.captureStudy?.(h,null,{t:s.t,waiting:s.queue.length,stock:s.stock,shipped:s.shipped,parameters:{...s.p},mission:s.units.find(u=>u.id===h.unit)?.job?.id||null});
   if(JSON.stringify(h)===JSON.stringify(s.h))return;
+  if(s.study?.phase==='Held'&&!h){
+   const proof=Study31.ledger().find(r=>r.ts===s.study.ts&&r.unit===s.study.unit);
+   if(Study31.release(s,proof))event(s,s.study.unit,'Release recorded · observe 3 deliveries');
+   else s.study.phase='Release unconfirmed';
+   Study31.persist(s.study);
+  }else if(h&&s.study&&h.ts!==s.study.ts&&['Monitoring','Watch','Follow-up','Held'].includes(s.study.phase)){
+   s.study.phase='Interrupted';Study31.persist(s.study);
+  }
   event(s,h?.unit||s.h?.unit,h?'Halt · '+h.mode:'Shared halt cleared');
   s.h=h;if(h)selected=h.unit;
-  index=-1;record();
+  index=-1;record();Study31.context();
  }
  function record(){
   const snapshot=structuredClone({...s,queue:null,waiting:s.queue.length,events:s.events.slice(0,8)});
   frames.push(snapshot);if(frames.length>181)frames.shift();
-  try{sessionStorage.setItem(key,JSON.stringify({s,frames}))}catch{$('notice').textContent='Session storage unavailable'}
+  try{sessionStorage.setItem(key,JSON.stringify({s,frames,selected}))}catch{$('notice').textContent='Session storage unavailable'}
   paint();
  }
  function paint(){
@@ -130,9 +139,22 @@ else{
   const sort=f.h?.unit==='SR-001'?'Held':f.status||'Ready';
   const focus=units.find(u=>u.id===selected);
   const locked=index>=0;
+  const testing=['Monitoring','Watch','Follow-up'].includes(f.study?.phase);
+  $('start31').disabled=locked||!!s.h||!focus||testing||units.indexOf(focus)>=f.p.crew;
+  $('load31').disabled=locked||testing;
+  $('loss31').disabled=locked||testing||!!s.h;
+  $('start31').textContent=focus?'Start trial · '+selected:'Select a picker';
+  $('trialState').textContent=locked?'Historical sample · controls locked':f.h?'Hold active · inspect the stop in Repair lab.':testing?'Monitoring '+f.study.unit+' · watch the trace and mission status.':f.study?.phase==='Observed'?'Three deliveries observed. Review the incident history.':'Simulate a falling vacuum signal on an on-shift picker.';
+  Study31.renderTrace(f.study,$('liveTrace'));
+  $('export31').onclick=()=>{
+   const file=document.createElement('a');
+   file.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'fleet-study/1',parameters:f.p},null,2)],{type:'application/json'}));
+   file.download='fleet-settings.json';file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
+  };
   $('time').textContent=(locked?'History':'Simulation')+' · '+f.t+' s';
   $('play').textContent=locked?'Return to current':run?'Pause':'Run';
-  $('reset').disabled=locked;$('step').disabled=locked;$('params').disabled=locked;
+  $('reset').disabled=locked||!!s.h;
+  $('compare').disabled=$('sweep').disabled=['Monitoring','Watch'].includes(f.study?.phase);$('step').disabled=locked;$('params').disabled=locked;
   $('cursor').max=frames.length-1;$('cursor').value=locked?index:frames.length-1;
   $('stats').innerHTML=[['Delivered',f.shipped],['Open jobs',f.created-f.shipped],['Ready pallets',f.stock+' / '+f.p.capacity],['Diverted',f.reject],['Exit',f.p.blocked?'Closed':f.owner||'Free']].map(([l,v])=>'<div>'+l+'<strong>'+v+'</strong></div>').join('');
   const color=u=>u.phase==='Held'?'#ff806a':/Queue|closed|Await/.test(u.phase)?'#ffc26b':'#60e0ce';
@@ -179,6 +201,7 @@ else{
    $('sensitivity').hidden=false;$('sensitivity').scrollIntoView({block:'start'});
   };
   $('forecast').innerHTML='<small>IF CONDITIONS CONTINUE / 120 s</small><br><b>'+outlook(f)+' deliveries</b>';
+  if(['Monitoring','Watch'].includes(f.study?.phase))$('forecast').textContent='Forecast paused during fault injection.';
   $('incident').textContent=f.h?'Review the active fault and record repair evidence before releasing the unit.':'Select a unit and test how a fault affects dispatch.';
   $('context').textContent=locked?'Historical snapshot. Links open the current study.':'Current shared study · no hardware control';
   $('mode').disabled=locked||!!s.h;
@@ -205,7 +228,35 @@ else{
   $('trend').innerHTML=['waiting','stock'].map((k,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2.5" points="'+history.map((a,j)=>[j*7,92-a[k]*84/max].join(',')).join(' ')+'"/>').join('');
   $('scale').textContent='0–'+max+' · '+history[0].t+'–'+f.t+' s';
  }
- function advance(){sync();tick(s);record()}
+ function advance(){
+  sync();tick(s);
+  const before=s.study?.completed;
+  if(Study31.sample(s)){
+   const x=s.study;x.ts=new Date().toISOString();
+   try{
+    if(held())throw Error('Concurrent stop');
+    localStorage.setItem('warehouse_halt',JSON.stringify({unit:x.unit,mode:'vacuum_loss',state:'HALTED',ts:x.ts}));
+   }catch{x.phase='Interrupted';run=false;$('notice').textContent='Could not save hold. Trial paused.';record();return}
+   sync();Study31.persist(x);return
+  }
+  if(before!==s.study?.completed){Study31.persist(s.study);Study31.context()}
+  record()
+ }
+ $('load31').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+   if(file.size>4096)throw Error();
+   const data=JSON.parse(await file.text()),p=data.parameters,q=Study31.validate(p);
+   if(data.schema!=='fleet-study/1'||Object.keys(q).length!==Object.keys(p).length||Object.keys(q).some(k=>p[k]!==q[k])||$('load31').disabled)throw Error();
+   s.p=q;event(s,'Study','Loaded validated settings');record();$('notice').textContent='Study settings loaded';
+  }catch{$('notice').textContent='Settings rejected. Use a complete fleet-study/1 export within the slider limits.'}
+  e.target.value='';
+ };
+ $('start31').onclick=()=>{
+  if(index>=0||held()||$('start31').disabled)return;
+  const trial=Study31.start(s,selected,+$('loss31').value);if(!trial)return;
+  s.study=trial;run=true;event(s,selected,'Vacuum trial started');record();Study31.context();
+ };
  $('play').onclick=()=>{if(index>=0){index=-1;run=false}else run=!run;paint()};
  $('step').onclick=()=>{run=false;advance()};
  $('cursor').oninput=e=>{run=false;index=+e.target.value;paint()};
@@ -221,7 +272,7 @@ else{
   catch{$('notice').textContent='Cannot share halt with repair lab'}
  };
  $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'simulation',frames},null,2)],{type:'application/json'}));a.download='fleet-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- $('reset').onclick=()=>{if(index>=0)return;s=initial();frames=[];s.h=held();record()};
+ $('reset').onclick=()=>{if(index>=0)return;s=initial();frames=[];s.h=held();record();Study31.context()};
  window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);
  function review(i){if(i<0)return;run=false;index=i;paint()}
  $('assetList').innerHTML=[...s.units.map(u=>u.id),'SR-001'].map(id=>'<button data-unit="'+id+'">'+id+'</button>').join('');
