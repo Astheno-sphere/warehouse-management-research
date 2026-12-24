@@ -53,7 +53,7 @@ class H(BaseHTTPRequestHandler):
             page = pathlib.Path(PAGES.get(path, "dashboard.html"))
             if not page.is_file(): return self._send({"error":"not found"},404)
             return self._send_file(page, "text/html")
-        if (path.startswith(("/telemetry-", "/console-")) or path.startswith("/science-") or path in ("/console.css", "/console.js", "/robops-shell.css", "/concordance.js")) and path.endswith((".css", ".js")):
+        if (path.startswith(("/telemetry-", "/console-")) or path.startswith("/science-") or path in ("/console.css", "/console.js") or path in ("/robops-shell.css", "/concordance.js")) and path.endswith((".css", ".js")):
             name = pathlib.Path(path).name
             target = pathlib.Path("docs") / name
             if path == "/" + name and target.is_file():
