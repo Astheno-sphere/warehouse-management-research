@@ -26,7 +26,24 @@ function stats(list){
  }
  return {repeats,closed,mean:closed?minutes/closed:null,rank:[...counts].sort((a,b)=>b[1].n-a[1].n)};
 }
-if(typeof module!=='undefined'){module.exports={stats,parseTrace,summarize};return}
+function paired(a,b){
+ if(a.length!==b.length||a.some(([t,v],i)=>t!==b[i][0]||v<0||v>110||b[i][1]<0||b[i][1]>110))throw Error('Use matching timestamps and 0–110 kPa magnitudes.');
+ const decay=x=>(x[0][1]-x.at(-1)[1])/(x.at(-1)[0]-x[0][0]);
+ const before=decay(a),after=decay(b);
+ if(![before,after].every(Number.isFinite))throw Error('Check sample times.');
+ return {before,after,delta:after-before};
+}
+function patterns(rows){
+ const modes=new Map();
+ for(const r of rows){
+  const x=modes.get(r.mode)||{units:new Set(),n:0,A:0,B:0};
+  x.units.add(r.unit);x.n++;
+  const rev=r.trace?.env?.revision;if(rev==='A'||rev==='B')x[rev]++;
+  modes.set(r.mode,x);
+ }
+ return [...modes].sort((a,b)=>b[1].units.size-a[1].units.size);
+}
+if(typeof module!=='undefined'){module.exports={paired,patterns,stats,parseTrace,summarize};return}
 const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}
@@ -75,12 +92,28 @@ $('upload').onchange=async e=>{
   data=parsed;draw()
  }catch(err){$('result').textContent=err.message}
 };
+$('compare34').onclick=async()=>{
+ const svg=$('overlay34'),out=$('comparison34');
+ svg.setAttribute('hidden','');svg.replaceChildren();
+ try{
+  const files=[$('pre34').files[0],$('post34').files[0]];
+  if(files.some(x=>!x||x.size>1000000))throw Error('Choose two files of up to 1 MB each.');
+  const [a,b]=await Promise.all(files.map(async f=>parseTrace(await f.text())));
+  const m=paired(a,b);
+  out.textContent='Mean net loss · before (amber) '+m.before.toFixed(3)+' · after (teal) '+m.after.toFixed(3)+' · change '+m.delta.toFixed(3)+' kPa/s. Endpoints only, no automatic release.';
+  svg.removeAttribute('hidden');
+  svg.innerHTML=[a,b].map((x,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2" points="'+x.map(([t,v])=>[5+590*((t-x[0][0])/(x.at(-1)[0]-x[0][0])),144-v*1.23].join(',')).join(' ')+'"/>').join('');
+ }catch(e){out.textContent=e.message}
+};
 function report(){
  window.captureStudy(current());
  const rows=records(),a=stats(rows);
  const selected=rows.find(r=>r.id===chosen)||rows[0];
  $('metrics').replaceChildren(...[['Recorded stops',rows.length],['Released',a.closed],['Repeat stops',a.repeats],['Mean to release',a.mean===null?'—':a.mean.toFixed(1)+' min']].map(([k,v])=>{
   const d=document.createElement('div'),n=document.createElement('strong');n.textContent=v;d.append(k,n);return d
+ }));
+ $('patterns34').replaceChildren(...patterns(rows).map(([mode,v])=>{
+  const d=document.createElement('p');d.textContent=mode.replaceAll('_',' ')+' · '+v.units.size+' units · '+v.n+' stops · seal A '+v.A+' / B '+v.B;return d
  }));
  $('rank').replaceChildren(...a.rank.slice(0,6).map(([k,v])=>{
   const d=document.createElement('div'),bar=document.createElement('progress');bar.max=rows.length;bar.value=v.n;d.append(k.replaceAll('_',' ')+' · '+v.n,bar);return d

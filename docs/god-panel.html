@@ -101,9 +101,16 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
   <div><h2>Vacuum loss trial</h2><p id="trialState">Choose a picker. Run a controlled drop in vacuum, then review the repair evidence.</p></div>
   <label>Loss per second <select id="loss31"><option value="1">1 kPa</option><option value="2" selected>2 kPa</option><option value="5">5 kPa</option></select></label>
   <button id="start31">Start trial</button><a id="next31" href="console.html#wbTitle">Repair lab →</a>
-  <div id="liveTrace" class="study-signal"></div>
-  <details><summary>Trial rules and limitations</summary><p>Simulated vacuum magnitude starts at 62 kPa. Three consecutive samples below 40 kPa hold the selected picker. Other available units keep taking queued work. No load is reassigned mid-pick. Record the study note and pass the existing mechanical check in Repair lab. Return here after release to observe three deliveries. Vacuum recovery is assumed. This does not validate equipment safety or repair effectiveness.</p></details>
-  </section><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
+  <fieldset id="climate34"><legend>Trial conditions · captured at start</legend>
+<label>Air °C<input type="number" min="0" max="40" value="18" id="air34"></label>
+<label>Surface °C<input type="number" min="-10" max="50" value="18" id="surface34"></label>
+<label>Humidity %<input type="number" min="1" max="100" value="60" id="rh34"></label>
+<label>Payload kg<input type="number" min="1" max="30" value="20" id="kg34"></label>
+<label>Seal revision<select id="rev34"><option>A</option><option>B</option></select></label>
+<label>After release<select id="outcome34"><option value="stable">Stable seal</option><option value="leak">Leak returns</option></select></label>
+<output id="risk34"></output></fieldset><div id="liveTrace" class="study-signal"></div>
+  <details><summary>Trial rules and limitations</summary><p>Simulated vacuum magnitude starts at 62 kPa. Three consecutive samples below 40 kPa hold the selected picker. Other available units keep taking queued work. No load is reassigned mid-pick. Record the study note and pass the existing mechanical check in Repair lab. Return here after release to observe three deliveries. Recovery is a selectable simulation. Below the estimated dew point, the model adds 1 kPa/s of loss. Payloads above 25 kg add another 1 kPa/s. These are hypothetical sensitivities. Revision labels do not change the model. A returning leak starts a second incident. Its next release assumes a stable seal. This does not validate equipment safety or repair effectiveness.</p></details>
+  </section><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/verification.md" style="display:inline-block;margin-top:8px">Verification log and pending work ↗</a><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
 <div class="layout"><div><article id="map30"><div class="row"><h2>Warehouse flow</h2><div><button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
 <div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
 <div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
@@ -145,7 +152,15 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <div class="row"><input id="upload" aria-label="Signal CSV" type="file" accept=".csv,text/csv"><button id="example">Example CSV</button></div>
 <label>Upper limit in signal units <input id="threshold" type="number" step="any" value="20"></label>
 <svg id="signal" viewBox="0 0 700 180" width="100%" aria-label="Signal by time with dashed upper limit"></svg>
-<p id="result" role="status">Use the header time_s,value and increasing timestamps. Up to 20,000 samples.</p></article></div>
-<div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js"></script><script src="console-reliability.js?v=31"></script><script src="console-flow.js?v=31"></script></body></html>
+<p id="result" role="status">Use the header time_s,value and increasing timestamps. Up to 20,000 samples.</p></article>
+<article id="paired34"><small>REPAIR EVIDENCE / LOCAL CSV</small><h2>Compare vacuum traces</h2>
+<p>Use matched time_s,value files with vacuum magnitude in kPa. Compare equal operating conditions and sampling times. Files stay in memory.</p>
+<label>Before intervention<input id="pre34" type="file" accept=".csv"></label>
+<label>After intervention<input id="post34" type="file" accept=".csv"></label>
+<button id="compare34">Compare measurements</button>
+<p id="comparison34" role="status"></p><svg id="overlay34" viewBox="0 0 600 150" width="100%" hidden></svg>
+</article></div>
+<div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><h2>Fleet patterns</h2><div id="patterns34"></div><p>Counts cover local history only. Revision labels describe the seal at failure. Rates require operating hours.</p><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=34"></script><script src="console-flow.js?v=34"></script></body></html>
+
 

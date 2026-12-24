@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),s=require('../docs/console-study.js'),r=require('../docs/console-reliability.js'),f=require('../docs/console-flow.js');
+const env=s.conditions(20,5,80,30,'B','leak');
+assert(env.wet&&env.extra===2);
+assert.equal(s.conditions(20,5,120,30,'B','leak'),null);
+let a=f.initial();f.tick(a);a.h={unit:'CP-007'};f.tick(a);
+assert(!a.units[0].job);assert.equal(a.units[1].job.id,1);
+a=f.initial();for(let i=0;i<7;i++)f.tick(a);a.h={unit:'CP-007'};f.tick(a);assert.equal(a.units[0].job.id,1);
+assert.equal(r.paired([[0,60],[2,40]],[[0,60],[2,58]]).delta,-9);
+assert.throws(()=>r.paired([[0,60],[2,40]],[[0,60],[3,40]]));
+const group=r.patterns(['A','B'].map(unit=>({unit,mode:'vacuum_loss',trace:{env}})))[0][1];
+assert.equal(group.units.size,2);assert.equal(group.B,2);
+console.log('Climate, handoff boundary, paired measurements and fleet grouping passed');

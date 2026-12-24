@@ -11,11 +11,11 @@ function page(name){
  return {nodes,c,strip,tick:()=>timer()};
 }
 (async()=>{
- let f=page('god-panel');f.nodes.loss31.value='2';f.nodes.start31.onclick();for(let i=0;i<16;i++)f.tick();
+ let f=page('god-panel');f.nodes.loss31.value='2';f.nodes.rev34.value='A';f.nodes.outcome34.value=process.env.REPEAT_TEST?'leak':'stable';f.nodes.start31.onclick();for(let i=0;i<16;i++)f.tick();
  assert.equal(JSON.parse(db.warehouse_halt).mode,'vacuum_loss');
  let r=page('console');r.nodes.btnRepair.onclick();assert(db.warehouse_halt);
  Object.assign(r.nodes.clamp,{value:'1800'});r.nodes.friction.value='60';r.nodes.payload.value='20';r.nodes.clamp.oninput();
  r.nodes.note.value='Simulation. Inspected seal and recorded the test.';await r.nodes.btnSaveNote.onclick();r.nodes.btnRepair.onclick();assert(!db.warehouse_halt);assert.match(r.strip.items[1].textContent,/Release recorded/);
  f=page('god-panel');for(let i=0;i<230;i++)f.tick();
- const entry=JSON.parse(db['warehouse.incident.v1'])[0];assert.equal(entry.trace.phase,'Observed');console.log(entry.mode,entry.trace.completed,entry.trace.phase)
+ const entry=JSON.parse(db['warehouse.incident.v1'])[0];if(process.env.REPEAT_TEST){assert(entry.trace.parent);assert.equal(entry.trace.phase,'Held');assert.equal(JSON.parse(db['warehouse.incident.v1'])[1].trace.phase,'Recurred')}else assert.equal(entry.trace.phase,'Observed');console.log(entry.mode,entry.trace.completed??'new incident',entry.trace.phase)
 })()
