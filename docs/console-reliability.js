@@ -43,7 +43,21 @@ function patterns(rows){
  }
  return [...modes].sort((a,b)=>b[1].units.size-a[1].units.size);
 }
-if(typeof module!=='undefined'){module.exports={paired,patterns,stats,parseTrace,summarize};return}
+function rates36(rows,hours){
+ return ['A','B'].map(revision=>{
+  const count=rows.filter(r=>r.mode==='vacuum_loss'&&r.trace?.env?.revision===revision).length;
+  const h=hours[revision],rate=1000*count/h;
+  return {revision,count,rate:h>0&&Number.isFinite(h)&&Number.isFinite(rate)?rate:null};
+ });
+}
+function link36(rows,id,item){
+ const row=rows.find(x=>x.id===id);
+ if(!row||item.incident!==id)throw Error('Selection changed. Compare again.');
+ const old=row.measurements||[];
+ if(old.some(x=>x.beforeHash===item.beforeHash&&x.afterHash===item.afterHash))throw Error('Already attached.');
+ row.measurements=[...old,item];
+}
+if(typeof module!=='undefined'){module.exports={rates36,link36,paired,patterns,stats,parseTrace,summarize};return}
 const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}
@@ -92,23 +106,65 @@ $('upload').onchange=async e=>{
   data=parsed;draw()
  }catch(err){$('result').textContent=err.message}
 };
+let target36=null,pending36=null,version36=0;
+function clear36(){
+ version36++;pending36=null;$('attach36').disabled=true;
+ $('overlay34').setAttribute('hidden','');$('comparison34').textContent='';$('link36').textContent='';
+}
+for(const id of ['pre34','post34'])$(id).onchange=clear36;
+$('attach36').onclick=()=>{
+ if(!pending36)return;
+ try{
+  const rows=records();
+  link36(rows,target36,pending36);
+  localStorage.setItem(key,JSON.stringify(rows));
+  clear36();report();$('link36').textContent='Summary saved. Export the incident JSON to keep a copy.';
+ }catch(e){$('link36').textContent=e.message}
+};
+function renderRates36(){
+ const rows=rates36(records(),{A:+$('hoursA').value,B:+$('hoursB').value});
+ const max=Math.max(0,...rows.map(x=>x.rate));
+ $('rates36').replaceChildren(...rows.map(x=>{
+  const line=document.createElement('p');
+  line.textContent=x.revision+' · '+x.count+' stops · '+(x.rate===null?'Enter positive hours':x.rate.toFixed(2)+' / 1,000 h');
+  if(x.rate!==null){const bar=document.createElement('progress');bar.max=max||1;bar.value=x.rate;bar.style.width='100%';line.append(bar)}
+  return line;
+ }));
+}
+$('hoursA').oninput=$('hoursB').oninput=renderRates36;
 $('compare34').onclick=async()=>{
+ clear36();const version=version36;
+
  const svg=$('overlay34'),out=$('comparison34');
  svg.setAttribute('hidden','');svg.replaceChildren();
  try{
   const files=[$('pre34').files[0],$('post34').files[0]];
   if(files.some(x=>!x||x.size>1000000))throw Error('Choose two files of up to 1 MB each.');
   const [a,b]=await Promise.all(files.map(async f=>parseTrace(await f.text())));
+  if(version!==version36)return;
   const m=paired(a,b);
+  if(target36&&window.crypto?.subtle){
+   const [beforeHash,afterHash]=await Promise.all(files.map(async file=>{
+    const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+   }));
+   if(version!==version36)return;
+   pending36={incident:target36,source:'Operator-linked CSV, unverified',at:new Date().toISOString(),beforeHash,afterHash,samplesPerFile:a.length,startSeconds:a[0][0],endSeconds:a.at(-1)[0],lossKPaPerSecond:m};
+   $('attach36').disabled=false;
+   $('link36').textContent='Confirm match with '+target36.split('|').join(' · ')+(beforeHash===afterHash?' · Files are identical.':'');
+  }else $('link36').textContent='Attachment requires a selected incident and browser hashing support.';
+
   out.textContent='Mean net loss · before (amber) '+m.before.toFixed(3)+' · after (teal) '+m.after.toFixed(3)+' · change '+m.delta.toFixed(3)+' kPa/s. Endpoints only, no automatic release.';
   svg.removeAttribute('hidden');
   svg.innerHTML=[a,b].map((x,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2" points="'+x.map(([t,v])=>[5+590*((t-x[0][0])/(x.at(-1)[0]-x[0][0])),144-v*1.23].join(',')).join(' ')+'"/>').join('');
- }catch(e){out.textContent=e.message}
+ }catch(e){if(version===version36)out.textContent=e.message}
 };
 function report(){
  window.captureStudy(current());
  const rows=records(),a=stats(rows);
  const selected=rows.find(r=>r.id===chosen)||rows[0];
+ if(target36!==(selected?.id||null)){clear36();target36=selected?.id||null}
+ renderRates36();
  $('metrics').replaceChildren(...[['Recorded stops',rows.length],['Released',a.closed],['Repeat stops',a.repeats],['Mean to release',a.mean===null?'—':a.mean.toFixed(1)+' min']].map(([k,v])=>{
   const d=document.createElement('div'),n=document.createElement('strong');n.textContent=v;d.append(k,n);return d
  }));
@@ -131,6 +187,7 @@ function report(){
  $('proof').textContent=[x.unit+' / '+x.mode.replaceAll('_',' '),'Reported  '+x.ts,
  f?'Fleet snapshot  '+f.t+' s · '+f.waiting+' waiting · '+f.shipped+' delivered · '+f.stock+' pallets':'Fleet snapshot unavailable',
  g?'Study gate  SF '+g.sf+' · '+g.payload+' kg · clamp '+g.clamp+' N · friction '+g.friction:'No matching gate recorded',
+ ...(x.measurements||[]).map(m=>'CSV · '+m.samplesPerFile+' pairs · change '+Number(m.lossKPaPerSecond?.delta).toFixed(3)+' kPa/s · operator linked'),
  x.noteId?'Repair note  '+x.noteId:'No release evidence',
  x.end?'Released  '+x.end:open?'Active halt':'Release unconfirmed',
  x.end?(again?'Same fault reported again':'No later match in retained history. Effectiveness unknown.'):''].join('\n');

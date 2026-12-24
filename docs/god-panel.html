@@ -175,9 +175,15 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Before intervention<input id="pre34" type="file" accept=".csv"></label>
 <label>After intervention<input id="post34" type="file" accept=".csv"></label>
 <button id="compare34">Compare measurements</button>
+<button id="attach36" disabled>Attach summary</button>
+<p id="link36" role="status"></p><p>Only the paired loss rates, time range, sample count and SHA-256 file fingerprints are saved locally with the selected incident and included in its JSON. The operator confirms the match. This does not authorize release.</p>
 <p id="comparison34" role="status"></p><svg id="overlay34" viewBox="0 0 600 150" width="100%" hidden></svg>
 </article></div>
-<div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><h2>Fleet patterns</h2><div id="patterns34"></div><p>Counts cover local history only. Revision labels describe the seal at failure. Rates require operating hours.</p><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=34"></script><script src="console-flow.js?v=35"></script></body></html>
+<div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><h2>Fleet patterns</h2><div id="patterns34"></div><p>Counts cover local history only. Revision labels describe the seal at failure. Rates require operating hours.</p><details><summary>Compare vacuum stops per 1,000 hours</summary>
+<p>Enter simulated operating hours for each seal revision over the same retained history. Only revision-tagged vacuum stops count. Estimates depend on your inputs and cannot establish design superiority.</p>
+<label>Seal A · hours<input id="hoursA" type="number" min="0" step="any"></label>
+<label>Seal B · hours<input id="hoursB" type="number" min="0" step="any"></label>
+<div id="rates36" aria-live="polite"></div></details><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=36"></script><script src="console-flow.js?v=35"></script></body></html>
 
 

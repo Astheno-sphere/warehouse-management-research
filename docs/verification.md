@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**Reliability release 36** · Nine Node test files, repeat lifecycle and 22 Python tests passed. A separate mock browser run attached two CSV blobs to a simulated hold, checked a −3 kPa/s change and a 64-character SHA-256 digest. Input hours are session-only. Source identity remains unverified.
+
 **Floor release 35** · Moved the trial below fleet positions. Check the stock denominator against capacity and use Compare vacuum while a hold is open. At 2 kPa/s the baseline trips at 14 s. At 18 °C air, 0 °C surface, 80% RH and 28 kg the hypothetical model trips at 8 s. Neither preview writes to the ledger. All staged Node suites, recurrence replay and 22 Python tests passed locally. Narrow-screen zoom needs device verification.
 
 ## Nine-step demonstration
@@ -12,9 +14,9 @@ Last checked 25 December 2026. Independent simulation. No manufacturer telemetry
 | 2. Detection | Three consecutive low samples trigger a simulated hold | Estimate false alarms and missed faults |
 | 3. Conditions | Recorded air and surface temperature, RH, payload and calculated dew point. Sensitivities are hypothetical | Fit associations against measured data |
 | 4. Dispatch | Travel-stage job returned to queue and reassigned. Mid-pick work retained | Route planning, transfer permissions and physical interlocks |
-| 5. Evidence | Browser ledger and incident JSON include fleet snapshot and trial trace | Durable authenticated shared event store |
+| 5. Evidence | Browser ledger and incident JSON include fleet snapshot and trial trace. Operator-linked CSV summaries retain sample counts, deltas and SHA-256 fingerprints | Durable authenticated shared event store |
 | 6. Repair | Mock DOM test checks blocked restart, note and matching mechanical gate | Identity, sign-off and equipment-specific acceptance checks |
-| 7. Revisions | Stop counts grouped by unit, mode and simulated seal A/B | Serial history, revision exposure hours and comparable cohorts |
+| 7. Revisions | Counts by mode and seal plus vacuum stops per 1,000 manually entered simulated hours | Serial history, revision exposure hours and comparable cohorts |
 | 8. Follow-up | Stable recovery and recurring leak branches exercised. Paired CSV net decay calculation tested with synthetic inputs | Validate with matched real traces. CSV review remains independent of incident evidence |
 | 9. Recurrence | Same-unit recurrence and cross-unit grouping tested | Longitudinal fleet rates, confidence intervals and alerting |
 
@@ -36,5 +38,5 @@ Local staged subset passed all seven Node suites, the additional recurring leak 
 
 1. Read this page and issue #1, then compare current main with the last verified release. Do not infer a live deployment from a merge.
 2. Start with the [trial](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#trial). Keep prior holds intact. Check controls, fleet state, repair evidence, [Reliability](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#reliability) and saved exports. See the [archive procedure](study-archive.md).
-3. Prioritize exposure-normalized revision comparisons and trace-to-incident provenance. Follow with read-only robot/WMS adapters, access control, audited storage, synchronized measured signals, routing, CAD worker validation and visual checks on narrow screens.
+3. Verify exposure from machine counters and source identity from signed trace metadata. Test attachment and zoom on physical phones. Follow with read-only robot/WMS adapters, access control, audited storage, synchronized measured signals, routing, CAD worker validation and visual checks on narrow screens.
 4. Record exactly which tests ran. Keep simulated results, imported measurements and verified equipment behavior separate.
