@@ -73,7 +73,8 @@ if(shell)shell.after(strip);
 function context(){
  const h=read(localStorage,'warehouse_halt'),s=recent(),x=s?.study;
  const line=document.createElement('span');
- line.textContent=h?'HOLD  /  '+h.unit+' · '+String(h.mode).replaceAll('_',' '):x?x.unit+'  /  '+x.phase:'No active stop';
+ const released=x?.phase==='Held'&&ledger().some(r=>r.ts===x.ts&&r.unit===x.unit&&r.noteId&&r.end);
+ line.textContent=h?'HOLD  /  '+h.unit+' · '+String(h.mode).replaceAll('_',' '):released?'Release recorded · return to Fleet for follow-up':x?x.unit+'  /  '+x.phase:'No active stop';
  const link=document.createElement('a');link.href='god-panel.html#trial';link.textContent='Vacuum trial';
  const history=document.createElement('a');history.href='god-panel.html#reliability';history.textContent='Incident history';
  const origin=document.createElement('small');origin.textContent='SIMULATION';

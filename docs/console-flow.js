@@ -144,7 +144,7 @@ else{
   $('load31').disabled=locked||testing;
   $('loss31').disabled=locked||testing||!!s.h;
   $('start31').textContent=focus?'Start trial · '+selected:'Select a picker';
-  $('trialState').textContent=locked?'Historical sample · controls locked':f.h?'Hold active · inspect the stop in Repair lab.':testing?'Monitoring '+f.study.unit+' · watch the trace and mission status.':f.study?.phase==='Observed'?'Three deliveries observed. Review the incident history.':'Simulate a falling vacuum signal on an on-shift picker.';
+  $('trialState').textContent=locked?'Historical sample · controls locked':f.h?'Another trial cannot start while a stop is open. In Repair lab, review the checks, save a study note and use Simulate restart after PASS.':testing?'Monitoring '+f.study.unit+' · watch the trace and mission status.':f.study?.phase==='Observed'?'Three deliveries observed. Review the incident history.':'Simulate a falling vacuum signal on an on-shift picker.';
   Study31.renderTrace(f.study,$('liveTrace'));
   $('export31').onclick=()=>{
    const file=document.createElement('a');

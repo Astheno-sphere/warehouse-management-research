@@ -31,6 +31,7 @@ const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}
 window.captureStudy=function(h,proof,frame){
+ if(!proof)window.RobStudy?.context();
  if(!h?.unit||!h.mode||!Number.isFinite(Date.parse(h.ts)))return;
  const rows=records(),id=[h.ts,h.unit,h.mode].join('|');
  let item=rows.find(x=>x.id===id);
@@ -42,7 +43,7 @@ window.captureStudy=function(h,proof,frame){
   item.end=new Date().toISOString();item.noteId=proof.id;
   if(g?.haltTs===h.ts&&g.unit===h.unit)item.gate={sf:g.sf,payload:g.payload,clamp:g.clamp,friction:g.friction,lift:g.lift};
  }
- try{localStorage.setItem(key,JSON.stringify(rows.slice(0,100)))}catch{if($('notice'))$('notice').textContent='Incident storage unavailable'}
+ try{localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));if(proof)window.RobStudy?.context()}catch{if($('notice'))$('notice').textContent='Incident storage unavailable'}
 };
 const current=()=>read('warehouse_halt');
 window.captureStudy(current());
