@@ -94,10 +94,35 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
  #operations #forecast{display:block}
  #operations .tools{white-space:normal;flex-wrap:wrap}
 }
+#operations #experiment35{order:2;min-width:0;margin-top:12px}
+#operations #trial{scroll-margin-top:75px}
+#operations #preview35 svg{display:block;width:100%;height:auto}
+#operations #preview35{background:#101e2c;color:#ecf5ff;padding:12px;border-radius:4px;font-size:14px}
+#operations #floor{max-height:none;margin-top:8px}
+#operations .tools{flex-wrap:wrap;padding-top:6px}
+#operations #stats{margin:8px 0;padding:10px 0}
+#operations #map30{margin-top:0}
+#operations #conditions{margin-top:0}
+@media(max-width:680px){
+ #operations .tools a{font-size:12px;padding:6px}
+ #operations .tools svg{display:none}
+ #operations #floor{min-width:0;width:100%}
+ #operations #map30{padding:8px}
+ #operations #floor.zoom35{min-width:730px}
+}
+@media(min-width:681px){#zoom35{display:none}}
 </style>
-<main id="operations"><div class="row"><div><small>WAREHOUSE 01 / SIMULATED</small><h1>Dispatch &amp; capacity</h1></div>
+<main id="operations"><div class="row"><div><small>WAREHOUSE 01 / SIMULATED</small><h1>Grab &amp; Sort</h1></div>
 <div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
-<nav class="tools" aria-label="Engineering tools"><a href="#conditions" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M6 15V21"/></svg>Parameters</a><a href="#sweep" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3M3 21H22M7 17V11M12 17V5M17 17V8"/></svg>Capacity study</a><a href="#incident30" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L22 21H2ZM12 9V14M12 16V18"/></svg>Simulate fault</a><a href="#reliability" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 4V11H10M12 6V12L16 15"/></svg>Repair history</a><a href="#reliability" id="traceLink" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20V21H4ZM4 9H20M4 15H20M10 9V21"/></svg>CSV analysis</a><a href="index.html#bench" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17L17 4L21 8L8 21H4ZM13 8L17 12"/></svg>Mechanical bench</a><a href="telemetry.html" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12H7L10 4L14 20L17 12H23"/></svg>Signals</a></nav><section id="trial" class="trial31">
+<nav class="tools" aria-label="Engineering tools"><a href="#trial" style="background:#184ab4;color:white">Compare vacuum</a><a href="#conditions" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M6 15V21"/></svg>Parameters</a><a href="#sweep" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3M3 21H22M7 17V11M12 17V5M17 17V8"/></svg>Capacity study</a><a href="#incident30" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L22 21H2ZM12 9V14M12 16V18"/></svg>Simulate fault</a><a href="#reliability" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 4V11H10M12 6V12L16 15"/></svg>Repair history</a><a href="#reliability" id="traceLink" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20V21H4ZM4 9H20M4 15H20M10 9V21"/></svg>CSV analysis</a><a href="index.html#bench" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17L17 4L21 8L8 21H4ZM13 8L17 12"/></svg>Mechanical bench</a><a href="telemetry.html" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12H7L10 4L14 20L17 12H23"/></svg>Signals</a></nav><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
+<div class="layout"><div><article id="map30"><div class="row"><h2>Fleet positions</h2><div><button id="zoom35" aria-pressed="false">Zoom</button> <button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
+<div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
+<div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
+<p id="reason"></p><div id="assetList"></div>
+<div id="inspector"><div id="detail"></div><div id="mission"></div></div>
+<div class="row"><small>REVIEW / <span id="stamp"></span></small><button id="jump">Jump to halt</button></div>
+<input aria-label="Review recorded states" id="cursor" type="range" min="0"></article>
+<div id="experiment35"><section id="trial" class="trial31">
   <div><h2>Vacuum loss trial</h2><p id="trialState">Choose a picker. Run a controlled drop in vacuum, then review the repair evidence.</p></div>
   <label>Loss per second <select id="loss31"><option value="1">1 kPa</option><option value="2" selected>2 kPa</option><option value="5">5 kPa</option></select></label>
   <button id="start31">Start trial</button><a id="next31" href="console.html#wbTitle">Repair lab →</a>
@@ -108,17 +133,9 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Payload kg<input type="number" min="1" max="30" value="20" id="kg34"></label>
 <label>Seal revision<select id="rev34"><option>A</option><option>B</option></select></label>
 <label>After release<select id="outcome34"><option value="stable">Stable seal</option><option value="leak">Leak returns</option></select></label>
-<output id="risk34"></output></fieldset><div id="liveTrace" class="study-signal"></div>
+<output id="risk34"></output></fieldset><div id="preview35" style="grid-column:1/-1;width:100%"></div><div id="liveTrace" class="study-signal"></div>
   <details><summary>Trial rules and limitations</summary><p>Simulated vacuum magnitude starts at 62 kPa. Three consecutive samples below 40 kPa hold the selected picker. Other available units keep taking queued work. No load is reassigned mid-pick. Record the study note and pass the existing mechanical check in Repair lab. Return here after release to observe three deliveries. Recovery is a selectable simulation. Below the estimated dew point, the model adds 1 kPa/s of loss. Payloads above 25 kg add another 1 kPa/s. These are hypothetical sensitivities. Revision labels do not change the model. A returning leak starts a second incident. Its next release assumes a stable seal. This does not validate equipment safety or repair effectiveness.</p></details>
-  </section><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/verification.md" style="display:inline-block;margin-top:8px">Verification log and pending work ↗</a><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
-<div class="layout"><div><article id="map30"><div class="row"><h2>Warehouse flow</h2><div><button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
-<div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
-<div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
-<p id="reason"></p><div id="assetList"></div>
-<div id="inspector"><div id="detail"></div><div id="mission"></div></div>
-<div class="row"><small>REVIEW / <span id="stamp"></span></small><button id="jump">Jump to halt</button></div>
-<input aria-label="Review recorded states" id="cursor" type="range" min="0"></article>
-<article><h2>Mission lanes</h2>
+  </section><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/verification.md" style="display:inline-block;margin-top:8px">Verification log and pending work ↗</a></div><article><h2>Mission lanes</h2>
 <div class="axis"><span>Grab</span><div class="row"><span>Start</span><span>Pick</span><span>Exit</span></div><span>State</span></div>
 <div id="lanes"></div><p id="why"></p>
 
@@ -161,6 +178,6 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <p id="comparison34" role="status"></p><svg id="overlay34" viewBox="0 0 600 150" width="100%" hidden></svg>
 </article></div>
 <div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><h2>Fleet patterns</h2><div id="patterns34"></div><p>Counts cover local history only. Revision labels describe the seal at failure. Rates require operating hours.</p><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=34"></script><script src="console-flow.js?v=34"></script></body></html>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=34"></script><script src="console-flow.js?v=35"></script></body></html>
 
 

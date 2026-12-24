@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {initial,floorView,preview35,chart35}=require('../docs/console-flow.js');
+const {conditions}=require('../docs/console-study.js');
+const f=initial();
+f.p.capacity=9;
+const svg=floorView(f,f.units,'Held','CP-007',true,true);
+assert(svg.includes('2 / 9 ready'));
+assert.equal(svg.match(/data-unit=/g).length,4);
+const env=conditions(18,0,80,28,'B','stable');
+assert.equal(preview35(2,null).trip,14);
+assert.equal(preview35(2,env).trip,8);
+assert.equal(preview35(0,env),null);
+assert(chart35(2,env).includes('6 s earlier'));
+for(const loss of [1,2,5])assert(!chart35(loss,env).includes('NaN'));
