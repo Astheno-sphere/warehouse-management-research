@@ -21,6 +21,33 @@ READ_ROUTES = (
     "GET /v1/kpis",
 )
 
+INCIDENT_VIEW_ROUTES = (
+    "GET /v1/incidents/{incident_id}/executive",
+    "GET /v1/incidents/{incident_id}/reliability",
+    "GET /v1/incidents/{incident_id}/methods",
+    "GET /v1/incidents/{incident_id}/bundle",
+)
+
+ALARM_ROUTES = (
+    "GET /v1/alarms?asset_id=&state=",
+    "GET /v1/alarms/{alarm_id}",
+    "GET /v1/notifications?kind=&incident_id=&severity=",
+)
+
+QUEUE_ROUTES = (
+    "GET /v1/queues?queue_id=&state=",
+    "GET /v1/dispatches/{dispatch_id}",
+    "GET /v1/workflows/{workflow_id}",
+)
+
+MAP_ROUTES = (
+    "GET /v1/maps?location_id=&active=",
+    "GET /v1/maps/{map_id}",
+    "GET /v1/zones?map_id=&state=&kind=",
+    "GET /v1/poses?asset_id=",
+    "GET /v1/traffic?map_id=",
+)
+
 COMMAND_DISABLED = (
     "Read-only replay model. Commands need scoped identity, lock, idempotency "
     "and an auditable receipt; none are connected in this slice."
@@ -107,6 +134,66 @@ class ReadOnlyApi:
                 rows = [row for row in self.model["modes"].get(asset_id, [])
                         if self._in_range(row["at"], start, end)]
                 return 200, self._envelope({"asset_id": asset_id, "modes": rows})
+            if len(parts) == 4 and parts[:2] == ["v1", "incidents"] \
+                    and parts[3] in ("executive", "reliability", "methods", "bundle"):
+                incident = self.model["incidents"].get(parts[2])
+                if incident is None:
+                    return self._error(404, "incident not found")
+                if parts[3] == "bundle":
+                    return 200, self._envelope({"bundle": incident["evidence_bundle"]})
+                return 200, self._envelope({
+                    "incident_id": incident["incident_id"],
+                    "depth": parts[3],
+                    "view": incident["views"][parts[3]],
+                })
+            if parts == ["v1", "alarms"]:
+                rows = list(self.model.get("alarms", []))
+                asset_id = self._first(params, "asset_id")
+                state = self._first(params, "state")
+                if asset_id:
+                    rows = [row for row in rows if row["asset_id"] == asset_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                return 200, self._envelope({"alarms": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "alarms"]:
+                row = next((a for a in self.model.get("alarms", [])
+                            if a["alarm_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "alarm not found")
+                return 200, self._envelope({"alarm": row})
+            if parts == ["v1", "notifications"]:
+                rows = list(self.model.get("notifications", []))
+                kind = self._first(params, "kind")
+                incident_id = self._first(params, "incident_id")
+                severity = self._first(params, "severity")
+                if kind:
+                    rows = [row for row in rows if row["kind"] == kind]
+                if incident_id:
+                    rows = [row for row in rows if row["incident_id"] == incident_id]
+                if severity:
+                    rows = [row for row in rows if row["severity"] == severity]
+                return 200, self._envelope({"notifications": rows})
+            if parts == ["v1", "queues"]:
+                rows = list(self.model.get("queues", []))
+                queue_id = self._first(params, "queue_id")
+                state = self._first(params, "state")
+                if queue_id:
+                    rows = [row for row in rows if row["queue_id"] == queue_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                return 200, self._envelope({"queues": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "dispatches"]:
+                row = next((d for d in self.model.get("dispatches", [])
+                            if d["dispatch_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "dispatch not found")
+                return 200, self._envelope({"dispatch": row})
+            if len(parts) == 3 and parts[:2] == ["v1", "workflows"]:
+                row = next((w for w in self.model.get("workflows", [])
+                            if w["workflow_id"] == parts[2]), None)
+                if row is None:
+                    return self._error(404, "workflow not found")
+                return 200, self._envelope({"workflow": row})
             if len(parts) == 3 and parts[0] == "v1":
                 collection = {"orders": "orders", "missions": "missions",
                               "incidents": "incidents"}.get(parts[1])
@@ -115,6 +202,59 @@ class ReadOnlyApi:
                     if record is None:
                         return self._error(404, f"{parts[1][:-1]} not found")
                     return 200, self._envelope({parts[1][:-1]: record})
+            if parts == ["v1", "maps"]:
+                rows = list(self.model.get("maps", []))
+                location_id = self._first(params, "location_id")
+                active = self._first(params, "active")
+                if location_id:
+                    rows = [row for row in rows if row["location_id"] == location_id]
+                if active in ("true", "false"):
+                    wanted = active == "true"
+                    rows = [row for row in rows if row["active"] is wanted]
+                return 200, self._envelope({"maps": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "maps"]:
+                rows = [row for row in self.model.get("maps", [])
+                        if row["map_id"] == parts[2]]
+                if not rows:
+                    return self._error(404, "map not found")
+                active = next((row for row in rows if row["active"]), None)
+                return 200, self._envelope({"map_id": parts[2],
+                                            "active": active, "versions": rows})
+            if parts == ["v1", "zones"]:
+                rows = list(self.model.get("zones", []))
+                map_id = self._first(params, "map_id")
+                state = self._first(params, "state")
+                kind = self._first(params, "kind")
+                if map_id:
+                    rows = [row for row in rows if row["map_id"] == map_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                if kind:
+                    rows = [row for row in rows if row["kind"] == kind]
+                return 200, self._envelope({"zones": rows})
+            if parts == ["v1", "poses"]:
+                poses = list(self.model.get("poses", []))
+                quarantined = list(self.model.get("quarantined_poses", []))
+                asset_id = self._first(params, "asset_id")
+                if asset_id:
+                    poses = [row for row in poses if row["asset_id"] == asset_id]
+                    quarantined = [row for row in quarantined
+                                   if row["asset_id"] == asset_id]
+                return 200, self._envelope({"poses": poses,
+                                            "quarantined_poses": quarantined})
+            if parts == ["v1", "traffic"]:
+                traffic = dict(self.model.get("traffic", {}))
+                map_id = self._first(params, "map_id")
+                if map_id:
+                    zones = [z for z in self.model.get("zones", [])
+                             if z["map_id"] == map_id]
+                    traffic["overlays"] = [o for o in traffic.get("overlays", [])
+                                           if o["map_id"] == map_id]
+                    traffic["congested_zones"] = sorted(
+                        z["zone_id"] for z in zones if z["state"] == "congested")
+                    traffic["maintenance_zones"] = sorted(
+                        z["zone_id"] for z in zones if z["state"] == "maintenance")
+                return 200, self._envelope({"traffic": traffic})
             if parts == ["v1", "kpis"]:
                 return 200, self._envelope({"kpis": self.model["kpis"]})
         except (KeyError, TypeError, ValueError):

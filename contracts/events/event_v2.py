@@ -40,6 +40,17 @@ EVENT_TYPES = frozenset({
     "gate.evaluated",
     "verification.recorded",
     "approval.recorded",
+    "incident.alias.bound",
+    "incident.comment.recorded",
+    "incident.attachment.recorded",
+    "repair.action.recorded",
+    "mission.queued",
+    "mission.workflow.frozen",
+    "dispatch.requested",
+    "map.published",
+    "map.zone.defined",
+    "zone.state.changed",
+    "pose.observed",
 })
 
 MAX_EVENT_BYTES = 32768

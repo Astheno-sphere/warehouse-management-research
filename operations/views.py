@@ -5,7 +5,11 @@ import math
 from typing import Any, Mapping
 
 from contracts.events import EVIDENCE_STATUS, digest
+from operations.alarms import evaluate_alarms
+from operations.incident_views import finalize_incident_product
 from operations.incidents import gate_passes, release_blockers, screened_sf
+from operations.maps import finalize_maps, new_map_state
+from operations.missions import finalize_missions, new_mission_state
 from operations.registry import (
     ACTIVE_INCIDENT_STATES, GATE_PASS_LIMIT, GRAVITY,
 )
@@ -37,7 +41,8 @@ def projection_stats(stats: Any) -> dict[str, Any]:
 
 def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, observations,
                         orders, missions, incidents, screens, event_index,
-                        evidence_counts, violations) -> dict[str, Any]:
+                        evidence_counts, violations, mission_state=None,
+                        map_state=None) -> dict[str, Any]:
     # Post-pass: attach gate, screens, evidence window, release state.
     for incident in incidents.values():
         gate = incident["gates"][-1] if incident["gates"] else None
@@ -70,20 +75,36 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
                 window_ids.append(row["event_id"])
         starts = [row["occurred_at"] for row in evidence_rows]
         window_start = min(starts + [incident["opened_at"]])
+        causal_ids = [
+            row["event_id"] for row in event_index
+            if row["asset_id"] == incident["asset_id"]
+            and row.get("correlation_id") == incident["correlation_id"]
+            and row["occurred_at"] < window_start
+            and row["event_id"] not in window_ids
+        ]
         incident["evidence_window"] = {
             "from": window_start,
             "to": incident["released_at"],
             "event_ids": window_ids,
+            "causal_event_ids": causal_ids,
         }
+        evidence_count = sum(
+            1 for row in evidence_rows
+            if row["event_type"] in ("telemetry.observed", "screen.calculated"))
+        incident["evidence_window"]["evidence_count"] = evidence_count
         blockers = release_blockers(
             incident, incident["gates"][-1] if incident["gates"] else None,
-            incident["notes"], incident["verifications"], incident["approvals"])
+            incident["notes"], incident["verifications"], incident["approvals"],
+            evidence_count=evidence_count)
         incident["release"] = {
             "allowed": not blockers,
             "blockers": blockers,
             "containment_closed": incident["state"] in ("released", "monitoring", "closed"),
             "fracas_monitoring": incident["state"] in ("monitoring", "closed"),
         }
+        finalize_incident_product(
+            incident, [o for o in observations.get(incident["asset_id"], [])
+                       if window_end is None or o["occurred_at"] <= window_end])
 
     # Asset availability: a paused mission or an active incident blocks dispatch.
     for asset_id, asset in assets.items():
@@ -102,6 +123,16 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         asset["active_incidents"] = sorted(active_inc)
         asset["missions"] = sorted(m["mission_id"] for m in missions.values()
                                    if m["asset_id"] == asset_id)
+
+    alarms, notifications = evaluate_alarms(
+        observations=observations, screens=screens, modes=modes,
+        incidents=incidents, event_index=event_index)
+    last_at = max((row["occurred_at"] for row in event_index), default=None)
+    mission_summary = finalize_missions(
+        missions, mission_state or new_mission_state(), last_at, event_index)
+    completed_work = mission_summary["completed_work"]
+    map_summary = finalize_maps(map_state or new_map_state(), assets)
+    traffic = map_summary["traffic"]
 
     # KPIs. Lost picks are an assumption, never a measured production loss.
     lost_picks = 0.0
@@ -128,6 +159,16 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
                               if i["state"] not in ("closed",)),
         "units_unavailable": sum(1 for a in assets.values() if not a["available"]),
         "engineer_notes": sum(len(i["notes"]) for i in incidents.values()),
+        "alarms_total": len(alarms),
+        "alarms_active": sum(1 for a in alarms if a["state"] == "active"),
+        "notifications_total": len(notifications),
+        "missions_completed": len(completed_work),
+        "orders_completed": mission_summary["orders_completed"],
+        "maps_total": len(map_summary["maps"]),
+        "zones_total": len(map_summary["zones"]),
+        "poses_quarantined": len(map_summary["quarantined_poses"]),
+        "congested_zones": len(traffic["congested_zones"]),
+        "maintenance_zones": len(traffic["maintenance_zones"]),
         "lost_picks_estimate": {
             "value": round(lost_picks, 2), "unit": "picks",
             "status": "ASSUMED",
@@ -152,6 +193,18 @@ def finalize_projection(replay_result: Mapping[str, Any], *, assets, modes, obse
         "incidents": incidents,
         "modes": modes,
         "observations": observations,
+        "alarms": alarms,
+        "notifications": notifications,
+        "queues": mission_summary["queues"],
+        "dispatches": mission_summary["dispatches"],
+        "workflows": mission_summary["workflows"],
+        "completed_work": completed_work,
+        "maps": map_summary["maps"],
+        "areas": map_summary["areas"],
+        "zones": map_summary["zones"],
+        "poses": map_summary["poses"],
+        "quarantined_poses": map_summary["quarantined_poses"],
+        "traffic": traffic,
         "kpis": kpis,
         "gaps": list(replay_result.get("gaps", [])),
         "violations": violations,
