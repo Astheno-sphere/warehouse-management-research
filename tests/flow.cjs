@@ -20,3 +20,14 @@ console.log('Flow tests passed');
 
 const counts=run(initial(),600).units.map(u=>u.done);
 assert(Math.max(...counts)-Math.min(...counts)<=1);
+
+const {floorView,outlook}=require('../docs/console-flow.js');
+const model=run(initial(),90);
+const frame={...model,waiting:model.queue.length,queue:null};
+const before=JSON.stringify(frame);
+assert.equal(outlook(frame),run(structuredClone(model),120).shipped-model.shipped);
+assert.equal(before,JSON.stringify(frame));
+assert.equal(outlook({...frame,p:{...frame.p,blocked:true}}),0);
+const svg=floorView(frame,frame.units,frame.status,'CP-007',true,true);
+assert(!/NaN|undefined/.test(svg));
+assert.equal(svg.match(/data-unit=/g).length,4);
