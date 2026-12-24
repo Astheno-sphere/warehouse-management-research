@@ -6,7 +6,10 @@ function initial(){
   units:['CP-007','CP-014','CP-003'].map(id=>({id,age:0,done:0,soc:90,wait:0,job:null,phase:'Idle'}))};
 }
 function event(s,id,msg){s.events.unshift([s.t,id,msg]);s.events.length=Math.min(60,s.events.length)}
-function tick(s){
+function tick(s,report=()=>{}){
+ function log(u,action){
+  for(const stop of u.job.stops||[])report({...stop,action,unit:u.id,at:s.t});
+ }
  const {p,units}=s;
  if(s.t++%p.arrival===0)s.queue.push({id:++s.created,start:s.t});
  if(s.h?.unit==='SR-001')s.status='Held';
@@ -22,7 +25,13 @@ function tick(s){
  }
  for(const u of [...units].sort((a,b)=>a.done-b.done)){
   if(s.h?.unit===u.id){
-   if(u.job&&u.phase==='Travel'&&s.owner!==u.id){
+   const returnable=u.phase==='Travel'&&s.owner!==u.id;
+   if(u.job&&s.h.ts&&!(u.job.stops||[]).some(x=>x.ts===s.h.ts&&x.from===u.id)){
+    const stop={ts:s.h.ts,from:u.id,mission:u.job.id,mode:s.h.mode};
+    (u.job.stops??=[]).push(stop);
+    report({...stop,unit:u.id,at:s.t,action:returnable?'Queued':'Retained'});
+   }
+   if(u.job&&returnable){
     event(s,u.id,'Returned unpicked M'+u.job.id+' to queue');
     s.queue.unshift(u.job);s.stock++;u.job=null;u.age=0;
    }
@@ -36,6 +45,7 @@ function tick(s){
    if(!s.queue.length){u.phase='Idle';continue}
    if(!s.stock){u.phase='Await pallet';u.wait++;continue}
    s.stock--;u.job=s.queue.shift();u.duration=p.pick;u.age=0;
+   log(u,'Assigned');
    event(s,u.id,'Assigned M'+u.job.id);
   }
   if(u.age<u.duration){
@@ -50,6 +60,7 @@ function tick(s){
   u.phase='Transfer';u.transfer??=p.transfer;
   if(++u.age>=u.duration+(u.transfer||p.transfer)){
    event(s,u.id,'M'+u.job.id+' delivered · '+(s.t-u.job.start+1)+' s');
+   log(u,"Delivered");
    s.shipped++;u.done++;u.transfer=null;u.soc-=p.drain;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
   }
  }
@@ -263,7 +274,7 @@ else{
   $('scale').textContent='0–'+max+' · '+history[0].t+'–'+f.t+' s';
  }
  function advance(){
-  sync();tick(s);
+  sync();tick(s,window.recordDispatch39);
   const before=s.study?.completed;
   if(Study31.sample(s)){
    let x=s.study;

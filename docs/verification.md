@@ -2,7 +2,7 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
-**Release 38** · Incident review displays nine evidence checks and exports them with the record. A paired hold screen checks recording span, largest gap, sample count, least-squares loss and all post-test samples against the floor. Synthetic examples cannot be attached. A recovered three-sample dip must trigger review. Limits are illustrative. Pending signed interventions, route handoff evidence, calibrated criteria and repeated matched tests.
+**Release 38** · Incident review displays nine evidence checks and exports them with the record. A paired hold screen checks recording span, largest gap, sample count, least-squares loss and all post-test samples against the floor. Synthetic examples cannot be attached. A recovered three-sample dip must trigger review. Limits are illustrative. Pending signed interventions, calibrated criteria and repeated matched tests.
 
 **Reliability release 36** · Nine Node test files, repeat lifecycle and 22 Python tests passed. A separate mock browser run attached two CSV blobs to a simulated hold, checked a −3 kPa/s change and a 64-character SHA-256 digest. Input hours are session-only. Source identity remains unverified.
 
@@ -15,7 +15,7 @@ Last checked 25 December 2026. Independent simulation. No manufacturer telemetry
 | 1. Vacuum degradation | Simulated loss at 1, 2 and 5 kPa/s | Sensor calibration and physical traces |
 | 2. Detection | Three consecutive low samples trigger a simulated hold | Estimate false alarms and missed faults |
 | 3. Conditions | Recorded air and surface temperature, RH, payload and calculated dew point. Sensitivities are hypothetical | Fit associations against measured data |
-| 4. Dispatch | Travel-stage job returned to queue and reassigned. Mid-pick work retained | Route planning, transfer permissions and physical interlocks |
+| 4. Dispatch | Mission-linked queue, assignment and delivery events. Mid-pick retention and completion by original picker tested | Route planning, transfer permissions and physical interlocks |
 | 5. Evidence | Browser ledger and incident JSON include fleet snapshot and trial trace. Operator-linked CSV summaries retain sample counts, deltas and SHA-256 fingerprints | Durable authenticated shared event store |
 | 6. Repair | Mock DOM test checks blocked restart, note and matching mechanical gate | Identity, sign-off and equipment-specific acceptance checks |
 | 7. Revisions | Counts by mode and seal plus vacuum stops per 1,000 manually entered simulated hours | Serial history, revision exposure hours and comparable cohorts |
