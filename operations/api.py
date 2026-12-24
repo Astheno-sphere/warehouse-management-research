@@ -40,6 +40,14 @@ QUEUE_ROUTES = (
     "GET /v1/workflows/{workflow_id}",
 )
 
+MAP_ROUTES = (
+    "GET /v1/maps?location_id=&active=",
+    "GET /v1/maps/{map_id}",
+    "GET /v1/zones?map_id=&state=&kind=",
+    "GET /v1/poses?asset_id=",
+    "GET /v1/traffic?map_id=",
+)
+
 COMMAND_DISABLED = (
     "Read-only replay model. Commands need scoped identity, lock, idempotency "
     "and an auditable receipt; none are connected in this slice."
@@ -194,6 +202,59 @@ class ReadOnlyApi:
                     if record is None:
                         return self._error(404, f"{parts[1][:-1]} not found")
                     return 200, self._envelope({parts[1][:-1]: record})
+            if parts == ["v1", "maps"]:
+                rows = list(self.model.get("maps", []))
+                location_id = self._first(params, "location_id")
+                active = self._first(params, "active")
+                if location_id:
+                    rows = [row for row in rows if row["location_id"] == location_id]
+                if active in ("true", "false"):
+                    wanted = active == "true"
+                    rows = [row for row in rows if row["active"] is wanted]
+                return 200, self._envelope({"maps": rows})
+            if len(parts) == 3 and parts[:2] == ["v1", "maps"]:
+                rows = [row for row in self.model.get("maps", [])
+                        if row["map_id"] == parts[2]]
+                if not rows:
+                    return self._error(404, "map not found")
+                active = next((row for row in rows if row["active"]), None)
+                return 200, self._envelope({"map_id": parts[2],
+                                            "active": active, "versions": rows})
+            if parts == ["v1", "zones"]:
+                rows = list(self.model.get("zones", []))
+                map_id = self._first(params, "map_id")
+                state = self._first(params, "state")
+                kind = self._first(params, "kind")
+                if map_id:
+                    rows = [row for row in rows if row["map_id"] == map_id]
+                if state:
+                    rows = [row for row in rows if row["state"] == state]
+                if kind:
+                    rows = [row for row in rows if row["kind"] == kind]
+                return 200, self._envelope({"zones": rows})
+            if parts == ["v1", "poses"]:
+                poses = list(self.model.get("poses", []))
+                quarantined = list(self.model.get("quarantined_poses", []))
+                asset_id = self._first(params, "asset_id")
+                if asset_id:
+                    poses = [row for row in poses if row["asset_id"] == asset_id]
+                    quarantined = [row for row in quarantined
+                                   if row["asset_id"] == asset_id]
+                return 200, self._envelope({"poses": poses,
+                                            "quarantined_poses": quarantined})
+            if parts == ["v1", "traffic"]:
+                traffic = dict(self.model.get("traffic", {}))
+                map_id = self._first(params, "map_id")
+                if map_id:
+                    zones = [z for z in self.model.get("zones", [])
+                             if z["map_id"] == map_id]
+                    traffic["overlays"] = [o for o in traffic.get("overlays", [])
+                                           if o["map_id"] == map_id]
+                    traffic["congested_zones"] = sorted(
+                        z["zone_id"] for z in zones if z["state"] == "congested")
+                    traffic["maintenance_zones"] = sorted(
+                        z["zone_id"] for z in zones if z["state"] == "maintenance")
+                return 200, self._envelope({"traffic": traffic})
             if parts == ["v1", "kpis"]:
                 return 200, self._envelope({"kpis": self.model["kpis"]})
         except (KeyError, TypeError, ValueError):
