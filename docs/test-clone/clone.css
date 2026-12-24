@@ -15,3 +15,4 @@ button,a.button,input,select,textarea{min-height:40px}button:focus-visible,a:foc
 .clone-bar{height:9px;background:#22344a;border-radius:99px;overflow:hidden;margin-top:7px}.clone-bar i{display:block;height:100%;background:var(--clone-teal)}
 @media(max-width:760px){.clone-section{margin:14px;padding:16px}.clone-rail{top:66px}h1{font-size:38px!important}.clone-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.robops-shell{display:none!important}section,h1,h2,h3{scroll-margin-top:150px}.clone-pill{color:#d7e3ee;font-size:14px;background:#162435}.clone-card{min-height:0}.clone-section{width:min(1440px,calc(100% - 32px));box-sizing:border-box}body#preview .clone-rail,body#preview>div:first-child{display:none!important}
