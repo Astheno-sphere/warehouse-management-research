@@ -120,6 +120,7 @@ function loopRelease() {
     return;
   }
   try { localStorage.removeItem(LOOP_KEYS.halt); } catch (_) { if (rs) rs.textContent = "Storage unavailable. Release blocked."; return; }
+  window.captureStudy?.(h,note);
   loopBusPush("REPAIR", h.mode + " on " + (h.unit || "CP-007") + " · note " + note.id + " · gate PASS · human release");
   addUnitEvent(h.unit + " released after note " + note.id + " and gate PASS", "ok");
   pushLog("Human release: " + h.mode + " on " + h.unit + " · note " + note.id + " · gate PASS", "ok");
