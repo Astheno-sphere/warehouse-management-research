@@ -1,87 +1,38 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fleet operations | Warehouse RobOps</title>
-<style>body{margin:0;background:#07090c;color:#c9d1d9;font:13px/1.5 ui-monospace,monospace}
-header{padding:12px 18px;border-bottom:1px solid #1e2630;display:flex;justify-content:space-between}
-a{color:#d3a23e}.strip{display:flex;overflow-x:auto;border-bottom:1px solid #1e2630}
-.kpi{padding:8px 16px;border-right:1px solid #1e2630;min-width:140px}.kpi b{display:block;font-size:20px}
-.kpi i{font-style:normal;color:#6e7b8a;font-size:11px}
-.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1px;background:#1e2630}
-.panel{background:#0d1117;padding:14px 16px}h2{font-size:11px;letter-spacing:.16em;color:#6e7b8a}
-.unit{display:inline-block;width:64px;margin:4px;padding:8px 4px;text-align:center;border:1px solid #1e2630;cursor:pointer}
-.ok{color:#3fb68b}.warn{color:#e0a458}.bad{color:#e4572e}
-button{background:#161c24;color:#c9d1d9;border:1px solid #1e2630;padding:7px 10px;margin:3px;cursor:pointer}
-#log{white-space:pre-wrap;min-height:160px}
-@media(max-width:1000px){.grid{grid-template-columns:1fr}}
-:root{color-scheme:dark}*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;background:#0a1018;color:#e0e8f2}header{position:sticky;top:0;z-index:5;background:#101925;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px}header b{font-size:17px;letter-spacing:.04em}a{color:#8dcddd}a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #7ed8ed;outline-offset:3px}.strip{margin:18px 24px;display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;border:0}.kpi{background:#111c29;border:1px solid #28394b;border-radius:9px;min-width:0;padding:12px}.kpi b{font:600 28px/1.3 ui-monospace,monospace}.kpi i,h2{color:#9eb0c5}.grid{margin:0 24px;gap:12px;background:none;grid-template-columns:minmax(0,2fr) minmax(230px,1fr) minmax(230px,1fr)}.panel{background:#111a26;border:1px solid #28394b;border-radius:12px;min-width:0;padding:16px}canvas{background:#0a131e;border:1px solid #28394b;border-radius:8px;display:block}button{border-radius:6px;border-color:#364b61;background:#182738;color:#e0e8f2}button:hover{background:#243b50}.unit{width:auto;margin:0;text-align:left;padding:8px;min-width:0;border-radius:6px;display:flex;flex-direction:column;gap:3px}.unit[aria-pressed=true]{outline:2px solid #8dcddd}#units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sel,#orders{padding:12px;border:1px solid #364b61;border-radius:8px;background:#0a131e}#log{font:11px/1.8 ui-monospace,monospace;overflow-wrap:anywhere}.map-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.map-tools select{background:#182738;color:#e0e8f2;border:1px solid #364b61;padding:6px;border-radius:5px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.demo{color:#e0a458;font-size:12px}.hint{color:#9eb0c5;font-size:12px}.overview{margin:18px 24px 0}.overview h1{font-size:26px;margin:0}.overview p{margin:4px 0;color:#9eb0c5}@media(max-width:1100px){.grid{grid-template-columns:1fr 1fr}.grid .panel:first-child{grid-column:1/-1}.strip{grid-template-columns:repeat(4,1fr)}}@media(max-width:650px){.grid{grid-template-columns:1fr;margin:0 12px}.strip{grid-template-columns:repeat(2,1fr);margin:12px}.overview{margin:12px}.grid .panel:first-child{grid-column:auto}}
-</style><link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html" aria-current="page">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
-<header><b>WAREHOUSE / FLEET OPERATIONS</b><span id="clock"></span>
-</header>
-<section class="overview"><h1>Fleet situational awareness</h1><a style="color:#71dfcc" href="machine.html#cycle">Open interactive fleet study · queue, pick, charge →</a><p>Warehouse 01 · illustrative layout · <strong class="demo">SIMULATED DATA — no production connection</strong></p></section><div class="strip">
-<div class="kpi"><i>FLEET</i><b id="kFleet">20</b></div><div class="kpi"><i>RUNNING</i><b id="kRun" class="ok">18</b></div>
-<div class="kpi"><i>HALTED</i><b id="kHalt" class="bad">1</b></div><div class="kpi"><i>PICKS/H</i><b id="kPick">241</b></div>
-<div class="kpi"><i>SORT/H</i><b id="kSort">312</b></div><div class="kpi"><i>OEE</i><b id="kOee">81%</b></div>
-<div class="kpi"><i>ALARMS</i><b id="kAlarm" class="warn">3</b></div></div>
-<div class="grid">
-<section class="panel"><h2>Warehouse map · synthetic positions</h2><div class="map-tools"><label for="fleetFilter">Show</label><select id="fleetFilter"><option value="ALL">All assets</option><option>RUNNING</option><option>WATCH</option><option>HALTED</option></select><button id="pauseMap" aria-pressed="false">Pause animation</button></div><div class="legend"><span class="ok">● Running</span><span class="warn">◆ Watch</span><span class="bad">■ Halted</span></div><canvas aria-label="Illustrative warehouse map; use fleet buttons to select assets" id="map" width="900" height="420" style="width:100%"></canvas>
-<h2>Throughput trend · simulated picks/h</h2><canvas id="chart" width="900" height="180" style="width:100%"></canvas></section>
-<section class="panel"><h2>FLEET, CLICK UNIT</h2><div id="units"></div>
-<h2>SELECTED</h2><div id="sel">CP-007 health 62 WATCH vacuum_loss</div>
-<h2>SCENARIOS</h2>
-<button onclick="scen('peak_surge')">Peak surge</button><button onclick="scen('frozen')">Frozen</button>
-<button onclick="scen('case_crush')">Case crush</button><button onclick="scen('pallet_reject')">Pallet reject</button>
-<button onclick="scen('scanner')">Scanner occlusion</button><button onclick="recover()">Review restart</button></section>
-<section class="panel"><h2>EVENT STREAM</h2><div id="log"></div>
-<h2>ENGINEER ORDERS</h2><div id="orders">No orders. Trigger scenario.</div></section>
-</div>
-<script>
-const $=id=>document.getElementById(id);
-setInterval(()=>$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC",1000);
-let selected=6, paused=false; let units=Array.from({length:20},(_,i)=>({id:i>=18?"SR-00"+(i-17):"CP-"+String(i+1).padStart(3,"0"),
-x:105+(i%7)*120,y:55+Math.floor(i/7)*145,h:65+(i*13)%34,
-st:i<3?"WATCH":"RUNNING",mode:["vacuum_loss","case_drop","scanner","none"][i%4]}));
-function renderUnits(){$("units").innerHTML=units.map((u,i)=>({u,i})).filter(({u})=>$("fleetFilter").value==="ALL"||u.st===$("fleetFilter").value).map(({u,i})=>
-`<button type="button" aria-pressed="${i===selected}" class="unit ${u.st==="HALTED"?"bad":u.st==="WATCH"?"warn":"ok"}" onclick="selectUnit(${i})">${u.id}<br>${Math.round(u.h)} · ${u.st}</button>`).join("");
-$("kRun").textContent=units.filter(u=>u.st==="RUNNING").length;
-$("kHalt").textContent=units.filter(u=>u.st==="HALTED").length;$("kAlarm").textContent=units.filter(u=>u.st!=="RUNNING").length;const chosen=units[selected];$("sel").textContent=chosen.id+" health "+Math.round(chosen.h)+" "+chosen.st+" "+chosen.mode;}
-function selectUnit(i){selected=i;const u=units[i];$("sel").textContent=u.id+" health "+Math.round(u.h)+" "+u.st+" "+u.mode;log("SELECT",u.id);renderUnits();}
-let lines=[];function log(t,d){lines.push(new Date().toISOString().slice(11,19)+" "+t+" "+d);
-$("log").textContent=lines.slice(-14).join("\n");}
-const ORD={peak_surge:"Add second Grab, lift lever up, Sort Double lane open. TOC bottleneck watch.",
-frozen:"Heated optics on, derate 20%, defrost cycle. Frozen variant sealing ECN.",
-case_crush:"Clamp down, fork primary, pad inspection. Pressure pads long-term.",
-pallet_reject:"Reject lane open, supplier feedback, SPC chart. Pool standard review.",
-scanner:"Speed near people down, clean optics, dual scanner geometry ECN."};
-function scen(name){
- const mode=({scanner:"scanner_occlusion",frozen:"frozen_condensation"})[name]||name;
- const h={mode,unit:mode==="pallet_reject"?"SR-001":"CP-007",state:"HALTED",ts:new Date().toISOString()};
- try{localStorage.setItem("warehouse_halt",JSON.stringify(h))}catch{log("ERROR","Storage unavailable");return}
- syncFleet();log("SCENARIO",mode+" · "+h.unit);
-}
-function recover(){location.href="console.html#wbTitle"}
-const baseline=units.map(u=>({...u}));
-function syncFleet(){
- let h;try{h=JSON.parse(localStorage.getItem("warehouse_halt"))}catch{}
- units.forEach((u,i)=>{if(u.st==="HALTED")Object.assign(u,baseline[i])});
- const target=units.findIndex(u=>u.id===h?.unit);
- if(target>=0){selected=target;Object.assign(units[target],{st:"HALTED",h:41,mode:h.mode})}
- $("orders").textContent=h? h.unit+" · "+h.mode+" · "+(ORD[({frozen_condensation:"frozen",scanner_occlusion:"scanner"})[h.mode]||h.mode]||"Review in repair lab"):"No active study halt";
- renderUnits()
-}
-window.addEventListener("storage",syncFleet);
-window.addEventListener("pageshow",syncFleet);
-$("fleetFilter").addEventListener("change",renderUnits);$("pauseMap").addEventListener("click",()=>{paused=!paused;$("pauseMap").setAttribute("aria-pressed",String(paused));$("pauseMap").textContent=paused?"Resume animation":"Pause animation"});renderUnits();selectUnit(6);log("GOD_PANEL","synthetic fleet, scenarios and orders");
-const mc=$("map").getContext("2d"),cc=$("chart").getContext("2d");let t=0,hist=[];
-setInterval(()=>{if(paused)return;t+=.15;mc.clearRect(0,0,900,420);
-mc.strokeStyle="#1e2630";for(let x=60;x<900;x+=120){mc.strokeRect(x,30,70,360)}
-mc.fillStyle="#6e7b8a";mc.fillText("rack aisles",60,22);mc.fillText("Sort lane",760,22);
-units.forEach((u,i)=>{if(u.st==="RUNNING"){u.y=55+Math.floor(i/7)*145+Math.sin(t/4+i)*24}
-if($("fleetFilter").value!=="ALL"&&u.st!==$("fleetFilter").value)return;mc.fillStyle=u.st==="HALTED"?"#e4572e":u.st==="WATCH"?"#e0a458":"#3fb68b";
-mc.beginPath();if(u.st==="HALTED"){mc.rect(u.x-8,u.y-8,16,16)}else if(u.st==="WATCH"){mc.moveTo(u.x,u.y-10);mc.lineTo(u.x+10,u.y);mc.lineTo(u.x,u.y+10);mc.lineTo(u.x-10,u.y);mc.closePath()}else{mc.arc(u.x,u.y,8,0,Math.PI*2)}mc.fill();if(i===selected){mc.strokeStyle="#dcefff";mc.lineWidth=2;mc.strokeRect(u.x-14,u.y-14,28,28);mc.lineWidth=1;}mc.fillStyle="#c9d1d9";mc.fillText(u.id.slice(3),u.x-10,u.y-14)});
-const pick=241+Math.sin(t)*24;$("kPick").textContent=Math.round(pick);
-$("kSort").textContent=Math.round(312+Math.sin(t/2)*28);$("kOee").textContent=Math.round(81+Math.sin(t/3)*4)+"%";
-hist.push(pick);if(hist.length>140)hist.shift();cc.clearRect(0,0,900,180);
-cc.strokeStyle="#1e2630";for(let y=20;y<180;y+=40){cc.beginPath();cc.moveTo(0,y);cc.lineTo(900,y);cc.stroke()}
-cc.strokeStyle="#d3a23e";cc.lineWidth=2;cc.beginPath();
-hist.forEach((v,i)=>{const x=i/139*880+10,y=165-(v-180)/140*145;i?cc.lineTo(x,y):cc.moveTo(x,y)});cc.stroke();
-},180);
-</script></body></html>
+<link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html" aria-current="page">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><style>
+*{box-sizing:border-box}body{margin:0;background:#080f17;color:#b9cbd9;font:15px/1.5 system-ui;--line:#263848;--mint:#60e0ce}
+main{max-width:1310px;margin:auto;padding:clamp(12px,3vw,42px)}h1,h2,b,strong{color:#f3f8ff}h1{font-size:clamp(24px,3vw,36px);margin:4px 0}h2{font-size:17px;margin:0 0 12px}small,#time{font:13px monospace;color:var(--mint)}.row,#stats,.layout{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
+article,aside,#stats{border:1px solid var(--line);background:#0e1925;padding:clamp(12px,2vw,24px);border-radius:12px;margin:14px 0}
+#stats div{flex:1;min-width:100px}strong{display:block;font:600 23px monospace}.layout{display:grid;grid-template-columns:2fr 1fr;align-items:start;gap:18px}
+button,main a{font:inherit;cursor:pointer;padding:8px 12px;color:#d9ecff;background:#172839;border:1px solid #354b60;border-radius:7px;text-decoration:none;display:inline-block}
+button:hover,button[aria-pressed=true],main a:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}
+#play{background:var(--mint);color:#071420;font-weight:650}#lanes button,.axis{width:100%;display:grid;grid-template-columns:76px 1fr 105px;align-items:center;text-align:left;gap:10px;margin:7px 0;padding:13px 9px}
+.axis{padding-block:0;font-size:12px}.rail{height:8px;background:repeating-linear-gradient(90deg,#354f65 0 12%,#223747 12% 13%);position:relative;border-radius:8px}
+.rail i{position:absolute;top:-4px;transform:translateX(-50%);width:16px;height:16px;background:var(--ink);border:3px solid #0a1422;border-radius:5px;box-shadow:0 0 0 1px var(--ink)}
+progress,input{accent-color:var(--mint);width:100%;min-width:0}fieldset{border:none;margin:0;padding:0}label{display:block;margin:12px 0}output{float:right;color:white}input[type=checkbox]{width:auto}#events{font:13px/2 monospace}#events div{border-bottom:1px solid var(--line)}#why{border-left:3px solid #ffc26b;padding-left:12px}#detail{color:white}#trend{background:repeating-linear-gradient(#172637 0 1px,transparent 1px 25%)}#fault{color:#ffc26b}summary{cursor:pointer}
+@media(max-width:850px){.layout{display:block}#stats div{min-width:86px}#lanes button,.axis{grid-template-columns:62px 1fr 85px;font-size:13px;gap:7px}.axis{font-size:10px}.axis .row{gap:2px}strong{font-size:18px}}
+</style>
+<main><div class="row"><div><small>OPERATIONS / SIMULATED · 2×</small><h1>From pallet inspection to dispatch</h1></div>
+<div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><button id="reset">Reset run</button></div></div>
+<div id="notice" role="status"></div><div id="stats"></div>
+<div class="layout"><div><article><h2>Mission lanes</h2>
+<div class="axis"><span>Grab</span><div class="row"><span>Start</span><span>Pick</span><span>Exit</span></div><span>State</span></div>
+<div id="lanes"></div><p id="why"></p><p id="detail"></p>
+<div class="row"><button id="fault"></button><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><p id="halt"></p>
+<small>STUDY HISTORY / drag to review</small><input aria-label="Review recorded states" id="cursor" type="range" min="0">
+</article>
+<article><div class="row"><h2>Queue and supply</h2><span id="scale"></span></div>
+<svg id="trend" viewBox="0 0 630 100" width="100%" aria-label="Waiting jobs and pallet inventory over simulated time"></svg>
+<span style="color:#ffc26b">━ Waiting jobs</span>　<small>━ Ready pallets</small></article></div>
+<div><aside><h2>Operating conditions</h2><fieldset id="params">
+<label>Job interval <output id="arrivalOut"></output><input id="arrival" type="range" min="4" max="30"></label>
+<label>Pick cycle <output id="pickOut"></output><input id="pick" type="range" min="10" max="45"></label>
+<label>Sort inspection <output id="inspectOut"></output><input id="inspect" type="range" min="4" max="35"></label>
+<label>Target rejection <output id="rejectOut"></output><input id="reject" type="range" min="0" max="100" step="5"></label>
+<label><input id="blocked" type="checkbox"> Close shared exit</label></fieldset>
+<details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a five-pallet buffer. Three pickers use separate lanes and share one exit in arrival order. Transfer takes five seconds. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
+<a href="machine.html#cycle">Separate motion study →</a></details></aside>
+<aside><h2>Mission and incident history</h2><div id="events"></div><p><button id="download">Export history · JSON</button></p></aside></div></div></main>
+<script src="console-flow.js"></script></body></html>
