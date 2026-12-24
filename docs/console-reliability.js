@@ -88,6 +88,7 @@ function report(){
   const b=document.createElement('button');b.textContent=x.unit+' · '+x.mode.replaceAll('_',' ')+' · '+new Date(x.ts).toLocaleString();
   b.setAttribute('aria-pressed',String(x===selected));b.onclick=()=>{chosen=x.id;report()};return b
  }));
+ window.RobStudy?.renderTrace(selected?.trace,$('archivedTrace'));
  $('bundle').disabled=!selected;
  if(!selected){$('proof').textContent='No stops recorded yet. Open Fleet, choose a robot and simulate a halt.';return}
  const x=selected,f=x.frame,g=x.gate;
@@ -113,3 +114,4 @@ window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{if(!view.hidden&&[key,'warehouse_halt'].includes(e.key))report()});
 window.addEventListener('pageshow',route);route();
 })();
+
