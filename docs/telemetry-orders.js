@@ -32,12 +32,11 @@ function loopGateState(h) {
   if (!g) return { ok: false, why: "Gate not verified. Open the merged console and run the gate." };
   if (!g.pass) return { ok: false, why: "Gate FAIL (SF " + (g.sf != null ? g.sf : "–") + "). Fix the lever in the merged console." };
   if (h && h.ts && g.ts && Date.parse(g.ts) < Date.parse(h.ts)) return { ok: false, why: "Gate result predates this halt. Re-verify the gate in the merged console." };
+  if (!repairKey(h,g)) return {ok:false, why:"Recheck this incident in the engineering console."};
   return { ok: true, why: "Gate PASS (SF " + (g.sf != null ? g.sf : "–") + ")" };
 }
 function loopNoteFor(h) {
-  if (!h || !h.ts) return null;
-  const t0 = Date.parse(h.ts);
-  return loopNotes().find(r => r && r.mode === h.mode && r.unit === (h.unit || "CP-007") && r.ts && Date.parse(r.ts) >= t0) || null;
+  return verifiedRepair(h, loopGate(), loopNotes()) || null;
 }
 function loopLeverSignal(mode) {
   const d = loopData(mode);
@@ -120,7 +119,7 @@ function loopRelease() {
     loopBusPush("REPAIR_BLOCKED", "engineer note missing");
     return;
   }
-  try { localStorage.removeItem(LOOP_KEYS.halt); } catch (_) { }
+  try { localStorage.removeItem(LOOP_KEYS.halt); } catch (_) { if (rs) rs.textContent = "Storage unavailable. Release blocked."; return; }
   loopBusPush("REPAIR", h.mode + " on " + (h.unit || "CP-007") + " · note " + note.id + " · gate PASS · human release");
   addUnitEvent(h.unit + " released after note " + note.id + " and gate PASS", "ok");
   pushLog("Human release: " + h.mode + " on " + h.unit + " · note " + note.id + " · gate PASS", "ok");
