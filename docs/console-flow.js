@@ -19,7 +19,7 @@ function tick(s){
    event(s,'SR-001',fail?'Pallet diverted':'Pallet accepted');
   }
  }
- for(const u of units){
+ for(const u of [...units].sort((a,b)=>a.done-b.done)){
   if(s.h?.unit===u.id){u.phase='Held';continue}
   if(!u.job){
    if(u.soc<=25||u.charging){
