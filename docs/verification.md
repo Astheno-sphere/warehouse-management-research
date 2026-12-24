@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**Release 38** · Incident review displays nine evidence checks and exports them with the record. A paired hold screen checks recording span, largest gap, sample count, least-squares loss and all post-test samples against the floor. Synthetic examples cannot be attached. A recovered three-sample dip must trigger review. Limits are illustrative. Pending signed interventions, route handoff evidence, calibrated criteria and repeated matched tests.
+
 **Reliability release 36** · Nine Node test files, repeat lifecycle and 22 Python tests passed. A separate mock browser run attached two CSV blobs to a simulated hold, checked a −3 kPa/s change and a 64-character SHA-256 digest. Input hours are session-only. Source identity remains unverified.
 
 **Floor release 35** · Moved the trial below fleet positions. Check the stock denominator against capacity and use Compare vacuum while a hold is open. At 2 kPa/s the baseline trips at 14 s. At 18 °C air, 0 °C surface, 80% RH and 28 kg the hypothetical model trips at 8 s. Neither preview writes to the ledger. All staged Node suites, recurrence replay and 22 Python tests passed locally. Narrow-screen zoom needs device verification.
@@ -17,7 +19,7 @@ Last checked 25 December 2026. Independent simulation. No manufacturer telemetry
 | 5. Evidence | Browser ledger and incident JSON include fleet snapshot and trial trace. Operator-linked CSV summaries retain sample counts, deltas and SHA-256 fingerprints | Durable authenticated shared event store |
 | 6. Repair | Mock DOM test checks blocked restart, note and matching mechanical gate | Identity, sign-off and equipment-specific acceptance checks |
 | 7. Revisions | Counts by mode and seal plus vacuum stops per 1,000 manually entered simulated hours | Serial history, revision exposure hours and comparable cohorts |
-| 8. Follow-up | Stable recovery and recurring leak branches exercised. Paired CSV net decay calculation tested with synthetic inputs | Validate with matched real traces. CSV review remains independent of incident evidence |
+| 8. Follow-up | Stable recovery and recurring leak branches exercised. Paired CSV net decay calculation tested with synthetic inputs | Validate with matched real traces. Verify sensor identity and matched test conditions |
 | 9. Recurrence | Same-unit recurrence and cross-unit grouping tested | Longitudinal fleet rates, confidence intervals and alerting |
 
 ## Reproduce locally
