@@ -60,28 +60,34 @@ function floorView(f,units,sort,selected,routes,heat){
  const box=(x,y,w,h,fill,stroke='none',r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
  const path=(d,c,w,dash='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
  let svg='<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#233648"/></pattern></defs>'+box(0,0,800,370,'url(#dots)');
- svg+=label(20,28,'SORT / INFEED')+label(211,28,'STAGING')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
+ svg+=label(20,28,'SORT / INFEED')+label(186,28,'GRAB / SOC')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
  const sc=sort==='Held'?red:sort==='Buffer full'?amber:mint;
  svg+='<g data-unit="SR-001">'+box(16,72,148,219,'#132332',selected==='SR-001'?mint:'#34495c',9)+label(30,100,'SR-001',sc,19)+label(30,123,sort,sc);
  for(let i=0;i<f.p.capacity;i++)svg+=box(31+i*120/f.p.capacity,151,120/f.p.capacity-3,48,i<f.stock?mint:'#304357');
- svg+=label(31,223,f.stock+' / 5 ready')+box(31,246,117,6,'#314355')+box(31,246,117*Math.min(1,f.sort/f.p.inspect),6,sc)+'</g>';
+ svg+=label(31,223,f.stock+' / '+f.p.capacity+' ready')+box(31,246,117,6,'#314355')+box(31,246,117*Math.min(1,f.sort/f.p.inspect),6,sc)+'</g>';
  const exit=f.p.blocked?red:f.owner?mint:'#52697b';
  svg+=box(689,143,93,76,'#122535',exit)+label(701,173,'GATE',exit)+label(701,198,f.p.blocked?'Closed':f.owner||'Free','#fff');
  let markers='';
  units.forEach((u,i)=>{
   const y=86+i*98, ink=u.phase==='Held'?red:/Queue|closed|Await/.test(u.phase)?amber:mint;
   const transfer=Math.max(0,u.age-(u.duration||0))/(u.transfer||f.p.transfer);
-  const x=!u.job?235:u.age<=4?235+u.age*50:u.age<=u.duration?435+Math.max(0,u.age-u.duration+3)*48:579+transfer*140;
-  const cy=y+(181-y)*Math.min(1,transfer*1.6);
+  const x=!u.job?235:u.age<=4?235+u.age*50:u.age<=u.duration?435+Math.max(0,u.age-u.duration+3)*48:579+Math.min(1,transfer)*83;
+  const cy=y+(181-y)*Math.min(1,transfer*1.06);
   const d='M184 '+y+'H579L666 181H690';
   svg+=path(d,'#1c3040',27);
   if(routes)svg+=path(d,selected===u.id?ink:'#607887',1.6,'7 6');
-  for(let j=0;j<9;j++)svg+=box(315+j*30,y-42,26,18,'#26394b','#395065',2)+box(315+j*30,y+23,26,18,'#26394b','#395065',2);
+  for(let j=0;j<9;j++){
+   const left=315+j*30;
+   for(const top of [y-42,y+23]){
+    svg+=box(left,top,27,18,'#243748','#486074',1)+box(left+3,top+3,10,12,'#40586c')+box(left+15,top+3,9,12,'#334b60');
+   }
+  }
+  if(u.job)svg+=label(697,y===184?246:y+5,'M'+u.job.id,ink,16);
   if(heat)svg+='<g opacity="'+Math.min(.85,u.wait/Math.max(1,f.t))+'">'+box(184,y-16,410,32,amber)+'</g>';
-  svg+=label(186,y-24,u.id,ink,17)+label(186,y+38,heat?u.wait+' s wait':u.phase,'#dce6ef',14);
-  markers+='<g data-unit="'+u.id+'" transform="translate('+x+' '+cy+')">'+(u.id===selected?'<circle r="23" fill="#162d36" stroke="'+ink+'" stroke-width="2"/>':'')+box(-15,-11,30,22,ink,'#08131d',5)+box(-10,-7,13,14,'#17323c')+path('M7 -5l5 5-5 5','#10222c',2)+'</g>';
+  svg+=label(184,y-24,u.id,ink,16)+label(253,y-24,Math.round(u.soc)+'%', '#c8d7e4',14)+label(186,y+38,heat?u.wait+' s wait':u.phase,'#dce6ef',14);
+  markers+='<g data-unit="'+u.id+'" transform="translate('+x+' '+cy+')">'+(u.id===selected?'<circle r="23" fill="#162d36" stroke="'+ink+'" stroke-width="2"/>':'')+box(-19,-13,38,26,'#0a1724',ink,5)+box(-16,-10,16,20,'#34495c')+box(-14,-8,12,16,u.job?'#e6c38f':'#192839')+'<circle cx="9" r="7" fill="'+ink+'"/>'+path('M6 3L10 -3L16 0','#10222c',2)+'</g>';
  });
- return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+f.waiting,amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
+ return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+(f.waiting??f.queue.length),amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
 }
 function sensitivity(f){
  const rows=[];
@@ -108,7 +114,28 @@ function outlook(f){
  for(let i=0;i<120;i++)tick(n);
  return n.shipped-base;
 }
-if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity};
+// Isolated replay uses the same detector without persisting or releasing a hold.
+function preview35(loss,env){
+ const model=initial();
+ model.study=Study31.start(model,model.units[0].id,loss,env);
+ if(!model.study)return null;
+ while(model.t<30){model.t++;if(Study31.sample(model))break}
+ return model.study;
+}
+function chart35(loss,env){
+ const ref=preview35(loss,null),run=preview35(loss,env);
+ if(!ref||!run)return '';
+ const x=t=>50+520*t/ref.trip,y=v=>16+(65-v)*2.2;
+ const line=(r,color,dash)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'" points="'+r.samples.map(([t,v])=>x(t)+','+y(v)).join(' ')+'"/><circle cx="'+x(r.trip)+'" cy="'+y(r.samples.at(-1)[1])+'" r="5" fill="'+color+'"/>';
+ return '<strong>Simulated time to hold</strong> · Preview only'+
+ '<svg viewBox="0 0 600 182" role="img" aria-label="Vacuum magnitude versus elapsed seconds"><g fill="#c4d4e5" font-size="15">'+
+ [60,40,20].map(v=>'<path d="M50 '+y(v)+'H570" stroke="'+(v===40?'#efaa55':'#344758')+'"/><text x="14" y="'+(y(v)+5)+'">'+v+'</text>').join('')+
+ '<text x="10" y="14">kPa</text><text x="415" y="59" fill="#ffc476">40 kPa threshold</text>'+
+ [0,Math.floor(ref.trip/2),ref.trip].map(t=>'<text text-anchor="middle" x="'+x(t)+'" y="175">'+t+' s</text>').join('')+
+ line(ref,'#c4d4e5','7 5')+line(run,'#55dfc6','0')+'</g></svg>'+
+ '<span style="color:#55dfc6">━ Selected conditions '+run.trip+' s</span>　┄ Base loss '+ref.trip+' s · '+(ref.trip===run.trip?'Traces overlap':(ref.trip-run.trip)+' s earlier');
+}
+if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity,preview35,chart35};
 else{
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
  let routes=true,heat=false;
@@ -264,9 +291,16 @@ else{
   }catch{$('notice').textContent='Settings rejected. Use a complete fleet-study/1 export within the slider limits.'}
   e.target.value='';
  };
+ let zoom35=false;
+ $('zoom35').onclick=()=>{
+  zoom35=!zoom35;
+  $('floor').classList.toggle('zoom35',zoom35);
+  $('zoom35').setAttribute('aria-pressed',zoom35);
+ };
  function climate34(){
   const num=id=>$(id).value===''?NaN:Number($(id).value);
   const env=Study31.conditions(num('air34'),num('surface34'),num('rh34'),num('kg34'),$('rev34').value,$('outcome34').value);
+  $('preview35').innerHTML=env?chart35(+$('loss31').value,env):'';
   $('risk34').textContent=env?'Dew point '+env.dew.toFixed(1)+' °C · '+(env.wet?'Condensation possible':'Surface above dew point')+' · modelled loss '+(+$('loss31').value+env.extra)+' kPa/s':'Enter values inside the listed ranges.';
   return env
  }
