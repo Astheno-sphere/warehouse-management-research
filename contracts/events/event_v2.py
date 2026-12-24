@@ -47,6 +47,10 @@ EVENT_TYPES = frozenset({
     "mission.queued",
     "mission.workflow.frozen",
     "dispatch.requested",
+    "map.published",
+    "map.zone.defined",
+    "zone.state.changed",
+    "pose.observed",
 })
 
 MAX_EVENT_BYTES = 32768
