@@ -156,3 +156,22 @@ const CONSOLE_MODES = {
     lever: "lift"
   }
 };
+
+/* Browser simulation only. Bind a saved observation to one halt and input set. */
+function repairKey(h, g) {
+  if (!h || !g || !h.unit || !h.mode || !Number.isFinite(Date.parse(h.ts)) ||
+      !(Date.parse(g.ts) >= Date.parse(h.ts)) || g.haltTs !== h.ts ||
+      g.unit !== h.unit || g.mode !== h.mode || g.pass !== true) return null;
+  const {payload, clamp, friction, lift} = g;
+  if (![payload, clamp, friction, lift].every(Number.isFinite) ||
+      payload < 5 || payload > 60 || clamp < 400 || clamp > 2400 ||
+      friction < .1 || friction > .8 || lift < .1 || lift > 1.5 ||
+      2 * friction * clamp / (payload * 9.81) < 1.5) return null;
+  return JSON.stringify([h.unit,h.mode,h.ts,payload,clamp,friction,lift]);
+}
+function verifiedRepair(h, g, notes) {
+  const key = repairKey(h,g);
+  return key && Array.isArray(notes) && notes.find(n => n && n.repairKey === key &&
+    n.unit === h.unit && n.mode === h.mode && n.gate === "PASS" &&
+    Date.parse(n.ts) >= Date.parse(h.ts) && typeof n.note === "string" && n.note.trim().length >= 12);
+}
