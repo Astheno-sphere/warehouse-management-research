@@ -111,22 +111,22 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
  #operations #floor.zoom35{min-width:730px}
 }
 @media(min-width:681px){#zoom35{display:none}}
-#audit38{background:white;padding:16px;border:1px solid #cad3db;margin:12px 0}
+#audit38{background:#0c1620;color:#edf5fc;padding:16px;border:1px solid #304355;margin:12px 0}
 #steps38,.limits38{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#steps38 div{border-left:3px solid #b7c3ce;padding:3px 10px;line-height:1.5;font-size:13px;color:#47596b}
-#steps38 strong{display:block;color:#172b40}
-#steps38 .recorded{border-color:#008377}
-#steps38 .attention{border-color:#bd5500}
+#steps38 div{border-left:3px solid #465b70;padding:3px 10px;line-height:1.5;font-size:14px;color:#c8d7e4}
+#steps38 strong{display:block;color:#edf5fc;font:600 14px/1.6 system-ui}
+#steps38 .recorded{border-color:#60e0ce}
+#steps38 .attention{border-color:#ffb454}
 #paired34{scroll-margin-top:85px}
 .limits38{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
 .limits38 input{width:100%;min-width:0}
-#screen38{font-weight:600;color:#183952}
+#screen38{font-weight:600;color:#edf5fc;line-height:1.6}#screen38:not(:empty){background:#122638;padding:12px;border-left:3px solid #8babc8}#reliability #next38{color:#cedce8}#reliability #audit38 h2{color:#fff}
 #overlay34{border-radius:4px}
 @media(max-width:760px){#steps38,.limits38{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main id="operations"><div class="row"><div><small>WAREHOUSE 01 / SIMULATED</small><h1>Grab &amp; Sort</h1></div>
 <div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
-<nav class="tools" aria-label="Engineering tools"><a href="#trial" style="background:#184ab4;color:white">Compare vacuum</a><a href="#conditions" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M6 15V21"/></svg>Parameters</a><a href="#sweep" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3M3 21H22M7 17V11M12 17V5M17 17V8"/></svg>Capacity study</a><a href="#incident30" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L22 21H2ZM12 9V14M12 16V18"/></svg>Simulate fault</a><a href="#reliability" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 4V11H10M12 6V12L16 15"/></svg>Repair audit</a><a href="#reliability" id="traceLink" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20V21H4ZM4 9H20M4 15H20M10 9V21"/></svg>CSV analysis</a><a href="index.html#bench" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17L17 4L21 8L8 21H4ZM13 8L17 12"/></svg>Mechanical bench</a><a href="telemetry.html" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12H7L10 4L14 20L17 12H23"/></svg>Signals</a></nav><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
+<nav class="tools" aria-label="Engineering tools"><a href="#trial" style="background:#184ab4;color:white">Compare vacuum</a><a href="#conditions" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M6 15V21"/></svg>Parameters</a><a href="#sweep" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3M3 21H22M7 17V11M12 17V5M17 17V8"/></svg>Capacity study</a><a href="#incident30" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L22 21H2ZM12 9V14M12 16V18"/></svg>Simulate fault</a><a href="#reliability" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 4V11H10M12 6V12L16 15"/></svg>Repair audit</a><a href="#repair">Repair test</a><a href="#reliability" id="traceLink" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20V21H4ZM4 9H20M4 15H20M10 9V21"/></svg>CSV analysis</a><a href="index.html#bench" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17L17 4L21 8L8 21H4ZM13 8L17 12"/></svg>Mechanical bench</a><a href="telemetry.html" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12H7L10 4L14 20L17 12H23"/></svg>Signals</a></nav><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
 <div class="layout"><div><article id="map30"><div class="row"><h2>Fleet positions</h2><div><button id="zoom35" aria-pressed="false">Zoom</button> <button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
 <div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
 <div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
@@ -175,7 +175,7 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <main id="reliability" hidden>
 <div class="row"><div><small>RELIABILITY / BROWSER STUDY</small><h1>Incident review</h1></div><a href="#operations">Back to fleet →</a></div>
 <div id="metrics"></div>
-<section id="audit38"><div class="row"><h2>Incident evidence</h2><a id="review38" href="#paired34">Test a repair ↓</a></div><p id="next38"></p><div id="steps38"></div></section>
+<section id="audit38"><div class="row"><h2>Incident evidence</h2><a id="review38" href="#repair">Test a repair ↓</a></div><p id="next38"></p><div id="steps38"></div></section>
 <div class="layout"><div><article><small>01 / SELECTED INCIDENT</small><h2>From stop to release</h2><div id="proof"></div><div class="study-signal" id="archivedTrace"></div><div class="row"><a href="console.html#wbTitle">Current repair lab →</a><button id="bundle">Export incident JSON</button><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/study-archive.md">SQLite archive guide ↗</a></div></article>
 <article id="paired34"><small>REPAIR EVIDENCE / LOCAL CSV</small><h2>Vacuum recovery</h2>
 <div class="row"><button id="stable38">Stable example</button><button id="dip38">Hidden drop example</button></div>
@@ -201,6 +201,6 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Seal A · hours<input id="hoursA" type="number" min="0" step="any"></label>
 <label>Seal B · hours<input id="hoursB" type="number" min="0" step="any"></label>
 <div id="rates36" aria-live="polite"></div></details><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=39"></script><script src="console-flow.js?v=39"></script></body></html>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=34"></script><script src="console-reliability.js?v=40"></script><script src="console-flow.js?v=39"></script></body></html>
 
 
