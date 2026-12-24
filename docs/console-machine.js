@@ -23,6 +23,7 @@ const meshes=parts.map(([name,b,axis])=>{
  return {mid,half,faces:[lo.slice().reverse(),hi,...lo.map((p,i)=>[p,lo[(i+1)%n],hi[(i+1)%n],hi[i]])]};
 });
 function draw(){
+ if($("drawing").innerHTML)$("drawing").innerHTML=sheet();
  const pick=val('part'),solo=pick>=0&&$('solo').checked, center=solo?meshes[pick].mid:[0,0,1125],
  rad=Math.PI/180,y=val('yaw')*rad,e=val('pitch')*rad,cy=Math.cos(y),sy=Math.sin(y),ce=Math.cos(e),se=Math.sin(e),
  scale=val('zoom')/100*(solo?212/Math.hypot(...meshes[pick].half):.185)/(1+val('explode')*.004);
@@ -72,5 +73,36 @@ $('play').onclick=()=>{
 function save(name,body,type){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([body],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 $('export').onclick=()=>save('CP-v2.svg',svg.outerHTML,'image/svg+xml');
 $('bom').onclick=()=>save('CP-v2.csv',['component,x_mm,y_mm,z_mm,volume_cm3',...parts.map(([name,b,a,v],i)=>[name,...meshes[i].half.map(x=>2*x),v].join(','))].join('\n'),'text/csv');
+function sheet(){
+ const i=val('part'), chosen=i<0?meshes:[meshes[i]];
+ const low=[0,1,2].map(k=>Math.min(...chosen.map(m=>m.mid[k]-m.half[k])));
+ const span=low.map((x,k)=>Math.max(...chosen.map(m=>m.mid[k]+m.half[k]))-x);
+ const scale=260/Math.max(...span);
+ const views=[[1,2,0,1,'FRONT'],[0,2,1,1,'RIGHT'],[1,0,2,1,'PLAN']];
+ const panels=views.map(([a,b,d,sign,label],j)=>{
+  const w=span[a]*scale,h=span[b]*scale;
+  const outlines=chosen.slice().sort((p,q)=>sign*(p.mid[d]-q.mid[d])).map(m=>{
+   const x=(m.mid[a]-low[a])*scale,y=label==='PLAN'?(m.mid[b]-low[b])*scale:h-(m.mid[b]-low[b])*scale;
+   const u=m.half[a]*scale,v=m.half[b]*scale;
+   return parts[meshes.indexOf(m)][2]===d?
+    `<ellipse cx="${x}" cy="${y}" rx="${u}" ry="${v}"/>`:
+    `<rect x="${x-u}" y="${y-v}" width="${2*u}" height="${2*v}"/>`;
+  }).join('');
+  return `<g transform="translate(${180+380*j} 80)"><text text-anchor="middle">${label}</text>
+  <g transform="translate(${-w/2} ${166-h/2})"><g fill="#f3f6f8" stroke="#162d40" stroke-width="1.4">${outlines}</g>
+  <path d="M0 ${h+6}v26m0 -9h${w}m0 9v-26M-6 0h-26m9 0v${h}m-9 0h26" stroke="#08746d" fill="none"/>
+  <text x="${w/2}" y="${h+49}" text-anchor="middle">${+span[a].toFixed(2)}</text>
+  <text transform="translate(-31 ${h/2}) rotate(-90)" text-anchor="middle">${+span[b].toFixed(2)}</text></g></g>`;
+ }).join('');
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 520" width="100%" font-family="monospace" font-size="17" fill="#183249"><rect width="1140" height="520" fill="white"/><path d="M20 52H1120M20 456H1120" stroke="#36546a"/><text x="26" y="35">CP–V2 / ${i<0?'ASSEMBLY':title(i)} · NOMINAL EXTENTS / mm</text>${panels}<text x="26" y="490">STUDY ONLY · REST POSITION · NTS · STEP ${sha.slice(0,12)}</text></svg>`;
+}
+$('makeSheet').onclick=()=>{
+ $('drawing').innerHTML=sheet();$('drawing').scrollIntoView({block:'nearest'});
+};
+$('saveSheet').onclick=()=>save('CP-v2-views.svg',sheet(),'image/svg+xml');
+if(typeof location!=='undefined'){
+ const index=new URLSearchParams(location.search).get('solid');
+ if(index!==null&&parts[+index])$('part').value=+index;
+}
 draw();
 })();
