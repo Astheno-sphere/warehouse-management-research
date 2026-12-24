@@ -1,1 +1,28 @@
 .robops-shell{position:sticky;top:0;z-index:99;background:#101925;border-bottom:1px solid #34485e;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;color:#e4edf5;font:13px system-ui}.robops-shell a{padding:9px 14px;border-radius:6px;color:#b8c9db;text-decoration:none;border:1px solid transparent}.robops-shell a[aria-current]{background:#21394c;border-color:#47788c;color:#e5fbff}.robops-shell a:hover{background:#25364a}.robops-shell strong{margin-right:12px}.robops-shell small{margin-left:auto;color:#aebdce}button:not(.unit){min-height:34px}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #71d4e5;outline-offset:3px}.machine-instrument{background:#101925;border:1px solid #34485e;border-radius:12px;padding:16px;color:#e4edf5}.machine-instrument svg{width:100%;display:block}.machine-instrument output{display:block;color:#9ed9e5;font:14px monospace;padding:10px}.machine-instrument button{background:#203449;color:#e4edf5;border:1px solid #456079;border-radius:6px;padding:8px 14px}.machine-instrument button[aria-pressed=true]{border-color:#71d4e5;background:#284a5b}@media(max-width:700px){.robops-shell{position:static;padding:8px}.robops-shell a{padding:6px}.robops-shell small{margin-left:0}}
+body{margin:0;background:#09111a;color:#e2ebf4;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.robops-shell{background:#0d1823;padding:12px 3vw;position:relative;top:auto;gap:4px;letter-spacing:0}
+.robops-shell strong{margin-right:18px;font:600 12px monospace;letter-spacing:.12em;color:#83e1d1}
+.robops-shell a{font-size:14px;white-space:nowrap;padding:8px 12px}
+.robops-shell a[aria-current],.robops-shell a:hover{background:#193942;color:#a5f5e8;border-color:#30615e}
+.lab,.lab *{box-sizing:border-box}.lab{max-width:1440px;margin:0 auto;padding:clamp(12px,3vw,42px);overflow-wrap:anywhere}
+.lab h1,.lab h2{margin:6px 0 18px;color:#f1f6fb;letter-spacing:-.025em;text-transform:none;font-family:system-ui}
+.lab h1{font-size:clamp(24px,3vw,40px)}.lab h2{font-size:21px}
+.lab small,.lab output{color:#89dfd1;font:12px/1.5 monospace;letter-spacing:.06em}
+.lab p{color:#b2c2d4;max-width:75ch}.lab a{color:#89e2d5;text-underline-offset:4px}
+.deck,.quick{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:16px}
+.quick{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:16px 0}
+.plate,.quick a,body .card,body .panel{background:#101c29;border:1px solid #293b4d;border-radius:12px;box-shadow:none;min-width:0}
+.plate,.quick a{padding:clamp(12px,1.6vw,23px)}.quick a{display:grid;text-decoration:none;gap:7px;font-weight:650}.quick span{font:14px/1.45 system-ui;color:#b5c6d6}.quick a:hover{border-color:#78d6c9}
+.lab .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lab label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#c0cedd;font:14px system-ui}
+.lab button,.lab select,.lab summary{cursor:pointer;background:#192c3e;color:#deecf7;border:1px solid #395169;padding:10px 13px;border-radius:7px;max-width:100%;font:500 14px system-ui;letter-spacing:0;text-transform:none;width:auto}
+.lab button:hover,.lab summary:hover{background:#25445a}.lab select{min-width:0}.lab input{accent-color:#65daca;max-width:100%}.lab input[type=range]{width:55%}.lab button:disabled{opacity:.45}
+.lab details{margin:14px 0}.lab iframe{width:100%;height:clamp(330px,40vw,530px);border:0}
+.lab pre{white-space:pre-wrap;max-height:300px;overflow:auto;color:#c4d7ea;font-size:13px}
+#ticks{display:flex;gap:3px;height:46px;align-items:end;margin:14px 0}.lab #ticks button{padding:0;min-height:12px;border:0;border-radius:3px;flex:1;background:#34495c}.lab #ticks .past{background:#468a89}.lab #ticks .current{background:#86f4d7;outline:1px solid white}.lab #ticks .failed{background:#ed9172}
+#preview .robops-shell,#preview main> :not(.deck),#preview aside,#preview .bar{display:none}
+#preview .deck{display:block}#preview main,#preview .plate{padding:0;border:0}#preview #model{height:98vh}
+@media(max-width:780px){.deck{grid-template-columns:1fr}.robops-shell strong{width:100%}.robops-shell a{padding:7px 8px}.robops-shell small{display:none}.lab .grid{grid-template-columns:1fr}.lab .plate{overflow:auto}.lab .conc-grid{grid-template-columns:1fr}}
+
+.lab #ticks button{width:auto;min-width:0}.lab input[type=checkbox]{width:auto}.lab .plate svg{max-width:100%}.lab .grid{padding:0;gap:14px}.lab #ticks{flex-wrap:nowrap}.lab #ticks button{margin:0}.lab .bar button{margin:0}.lab .conc{margin-bottom:26px}body .robops-shell{width:100%;box-sizing:border-box}body .robops-shell a{margin:0}.lab #route canvas{max-width:100%}.lab .bar select{width:auto}body .robops-shell strong{white-space:nowrap}body .robops-shell{display:flex;flex-wrap:wrap}body .robops-shell a{display:block}
+.lab .bar button,.lab button{margin:0}.lab .bar{gap:10px}.lab .quick a{margin:0}.lab .plate{min-width:0}.lab #ticks button{height:25px}.lab .grid .card input[type=range]{width:100%}.lab .grid .card label{flex-wrap:wrap}.lab .grid .card select{width:100%}.lab .grid .card button{margin-top:10px}#scenario .conc-tile{background:#0c1621;color:#c7d7e5}#scenario #concScenarios button{background:#142737;color:#e4eef5}#scenario #concScenarios button:hover{border-color:#62d7cc}.lab #ticks button.current{background:#86f4d7}#preview .deck{min-height:0}.lab #ticks button:focus-visible{outline:2px solid white}body details>summary{cursor:pointer}body .robops-shell a{line-height:1.25}.lab .plate{position:relative}.lab .plate iframe{display:block}.lab h1{line-height:1.13}

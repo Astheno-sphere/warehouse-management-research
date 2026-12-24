@@ -8,27 +8,21 @@
 <title>Fleet reliability | Warehouse engineering system</title>
 <link rel="stylesheet" href="telemetry-viz.css">
 <link rel="stylesheet" href="robops-shell.css"></head>
-<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Design</a><a href="god-panel.html">Fleet</a><a href="telemetry.html" aria-current="page">Telemetry</a><a href="console.html">Engineering</a><a href="machine.html">Machine inspection</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/operations-contracts.md">Architecture</a><small>Research workspace · see page data mode</small></nav>
+<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="telemetry.html" aria-current="page">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
 <div class="backdrop" aria-hidden="true"></div>
 <header class="site-head">
   <div class="eyebrow">Warehouse engineering system · Solwr-centred study</div>
   <div class="hero">
     <div>
-      <h1>Fleet reliability sandbox</h1>
-      <p>One case picker, four live signals, one traceable loop from evidence to decision. Static GitHub Pages shows a labelled synthetic snapshot. Serve this page through the local telemetry API to poll stored events. <strong>No production telemetry is connected.</strong></p>
+      <h1>Fleet telemetry</h1>
+      <p>Mission signals are simulated. Fleet summaries use the source shown alongside. No production telemetry is connected.</p>
     </div>
     <div class="mode-wrap">
       <div id="mode" class="mode"><span class="dot"></span><span id="modeText">Browser demo data</span></div>
       <div id="feedMeta" class="mode-sub">synthetic feed · 5 Hz</div>
     </div>
   </div>
-  <nav class="nav" aria-label="Site links">
-    <a href="./">Test bench</a>
-    <a href="console.html">Merged console</a>
-    <a href="preview-merged.html">View-in-view preview</a>
-    <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">Team demo guide</a>
-    <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repository</a>
-  </nav>
+  
 </header>
 <main>
 <section class="card console" id="operatorPanel" aria-labelledby="vizTitle">
@@ -160,7 +154,7 @@
 </div>
 
 <div class="grid">
-  <section class="card span12 explain">
+  <details class="card span12"><summary style="cursor:pointer">System, integration requirements and product references</summary><section class="card span12 explain">
     <div><h2>What you are witnessing</h2><h3>A traceable design-learning loop, not a production controller</h3><p>Events identify the asset and failure mode, the reliability layer ranks the vital few, engineering theory names the relevant lever, deterministic gates check the proposal, and MCP prepares read-only SolidWorks inspection or Ansys inputs. A human and a licensed, authenticated environment remain responsible for execution and release.</p></div>
     <div class="status-list">
       <div><span>Browser sliders and failure injection</span><span class="tag">Available</span></div>
@@ -202,10 +196,9 @@
   </section>
 
   <section class="card span12"><h2>System architecture</h2><p>Evidence pipeline: observation → validation → incident → engineering hypothesis → verification → human release. <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/operations-contracts.md">Inspect canonical contracts</a>.</p></section>
-</div>
-</main>
+</details></div></main>
 <footer>
-  <p>Aerospace-shaped reliability discipline at warehouse scale. Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</p>
+  <p>Synthetic data is labelled. Grab is studied as a problem and never copied. No safety certification, production telemetry, CAD mutation or solver execution is claimed.</p>
   <p class="cite"><img src="assets/solwr-logo.svg" width="28" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</p>
 </footer>
 <script src="console-data.js"></script>
@@ -227,7 +220,7 @@
   function paint() {
     try {
       var h = JSON.parse(localStorage.getItem("warehouse_halt") || "null");
-      var m = (location.hash.match(/halt=([a-z_]+)/) || [])[1];
+      var m = h && h.mode;
       if (h || m) {
         var mode = m || h.mode, unit = h ? h.unit : "CP-007", ts = h ? h.ts : "now";
         el.textContent = "SYSTEM HALT: " + mode + " on " + unit + " at " + ts + " — unit stopped, diagnosis ready: " + label(mode) + ". Repair note required before restart. Write the note and draft the ECN in the merged console.";
@@ -239,6 +232,7 @@
     } catch (e) { }
   }
   paint();
+  document.getElementById("btnRelease")?.addEventListener("click",()=>setTimeout(paint,0));
   window.addEventListener("storage", function (e) { if (!e.key || e.key === "warehouse_halt") paint(); });
 })();
 </script>

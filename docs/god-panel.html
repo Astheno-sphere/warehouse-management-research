@@ -13,9 +13,9 @@ button{background:#161c24;color:#c9d1d9;border:1px solid #1e2630;padding:7px 10p
 #log{white-space:pre-wrap;min-height:160px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
 :root{color-scheme:dark}*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;background:#0a1018;color:#e0e8f2}header{position:sticky;top:0;z-index:5;background:#101925;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px}header b{font-size:17px;letter-spacing:.04em}a{color:#8dcddd}a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #7ed8ed;outline-offset:3px}.strip{margin:18px 24px;display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;border:0}.kpi{background:#111c29;border:1px solid #28394b;border-radius:9px;min-width:0;padding:12px}.kpi b{font:600 28px/1.3 ui-monospace,monospace}.kpi i,h2{color:#9eb0c5}.grid{margin:0 24px;gap:12px;background:none;grid-template-columns:minmax(0,2fr) minmax(230px,1fr) minmax(230px,1fr)}.panel{background:#111a26;border:1px solid #28394b;border-radius:12px;min-width:0;padding:16px}canvas{background:#0a131e;border:1px solid #28394b;border-radius:8px;display:block}button{border-radius:6px;border-color:#364b61;background:#182738;color:#e0e8f2}button:hover{background:#243b50}.unit{width:auto;margin:0;text-align:left;padding:8px;min-width:0;border-radius:6px;display:flex;flex-direction:column;gap:3px}.unit[aria-pressed=true]{outline:2px solid #8dcddd}#units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sel,#orders{padding:12px;border:1px solid #364b61;border-radius:8px;background:#0a131e}#log{font:11px/1.8 ui-monospace,monospace;overflow-wrap:anywhere}.map-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.map-tools select{background:#182738;color:#e0e8f2;border:1px solid #364b61;padding:6px;border-radius:5px}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.demo{color:#e0a458;font-size:12px}.hint{color:#9eb0c5;font-size:12px}.overview{margin:18px 24px 0}.overview h1{font-size:26px;margin:0}.overview p{margin:4px 0;color:#9eb0c5}@media(max-width:1100px){.grid{grid-template-columns:1fr 1fr}.grid .panel:first-child{grid-column:1/-1}.strip{grid-template-columns:repeat(4,1fr)}}@media(max-width:650px){.grid{grid-template-columns:1fr;margin:0 12px}.strip{grid-template-columns:repeat(2,1fr);margin:12px}.overview{margin:12px}.grid .panel:first-child{grid-column:auto}}
-</style><link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Design</a><a href="god-panel.html" aria-current="page">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Engineering</a><a href="machine.html">Machine inspection</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/operations-contracts.md">Architecture</a><small>Research workspace · see page data mode</small></nav>
+</style><link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html" aria-current="page">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
 <header><b>WAREHOUSE / FLEET OPERATIONS</b><span id="clock"></span>
-<span><a href="console.html">console</a> · <a href="./">bench</a> · <a href="telemetry.html">telemetry</a></span></header>
+</header>
 <section class="overview"><h1>Fleet situational awareness</h1><p>Warehouse 01 · illustrative layout · <strong class="demo">SIMULATED DATA — no production connection</strong></p></section><div class="strip">
 <div class="kpi"><i>FLEET</i><b id="kFleet">20</b></div><div class="kpi"><i>RUNNING</i><b id="kRun" class="ok">18</b></div>
 <div class="kpi"><i>HALTED</i><b id="kHalt" class="bad">1</b></div><div class="kpi"><i>PICKS/H</i><b id="kPick">241</b></div>
@@ -29,16 +29,16 @@ button{background:#161c24;color:#c9d1d9;border:1px solid #1e2630;padding:7px 10p
 <h2>SCENARIOS</h2>
 <button onclick="scen('peak_surge')">Peak surge</button><button onclick="scen('frozen')">Frozen</button>
 <button onclick="scen('case_crush')">Case crush</button><button onclick="scen('pallet_reject')">Pallet reject</button>
-<button onclick="scen('scanner')">Scanner occlusion</button><button onclick="recover()">Reset simulated halts</button></section>
+<button onclick="scen('scanner')">Scanner occlusion</button><button onclick="recover()">Review restart</button></section>
 <section class="panel"><h2>EVENT STREAM</h2><div id="log"></div>
 <h2>ENGINEER ORDERS</h2><div id="orders">No orders. Trigger scenario.</div></section>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 setInterval(()=>$("clock").textContent=new Date().toISOString().slice(11,19)+" UTC",1000);
-let selected=6, paused=false; let units=Array.from({length:20},(_,i)=>({id:"CP-"+String(i+1).padStart(3,"0"),
-x:105+(i%7)*120,y:55+Math.floor(i/7)*145,h:55+Math.random()*45,
-st:i===6?"HALTED":i<3?"WATCH":"RUNNING",mode:["vacuum_loss","case_drop","scanner","none"][i%4]}));
+let selected=6, paused=false; let units=Array.from({length:20},(_,i)=>({id:i>=18?"SR-00"+(i-17):"CP-"+String(i+1).padStart(3,"0"),
+x:105+(i%7)*120,y:55+Math.floor(i/7)*145,h:65+(i*13)%34,
+st:i<3?"WATCH":"RUNNING",mode:["vacuum_loss","case_drop","scanner","none"][i%4]}));
 function renderUnits(){$("units").innerHTML=units.map((u,i)=>({u,i})).filter(({u})=>$("fleetFilter").value==="ALL"||u.st===$("fleetFilter").value).map(({u,i})=>
 `<button type="button" aria-pressed="${i===selected}" class="unit ${u.st==="HALTED"?"bad":u.st==="WATCH"?"warn":"ok"}" onclick="selectUnit(${i})">${u.id}<br>${Math.round(u.h)} · ${u.st}</button>`).join("");
 $("kRun").textContent=units.filter(u=>u.st==="RUNNING").length;
@@ -51,10 +51,24 @@ frozen:"Heated optics on, derate 20%, defrost cycle. Frozen variant sealing ECN.
 case_crush:"Clamp down, fork primary, pad inspection. Pressure pads long-term.",
 pallet_reject:"Reject lane open, supplier feedback, SPC chart. Pool standard review.",
 scanner:"Speed near people down, clean optics, dual scanner geometry ECN."};
-function scen(name){units[6].st="HALTED";units[6].h=41;$("orders").textContent=ORD[name];
-$("kAlarm").textContent=4;log("SCENARIO",name+" CP-007 halted");renderUnits();}
-function recover(){units.forEach(u=>{if(u.st==="HALTED"){u.st="WATCH";u.h=68}});$("kAlarm").textContent=2;
-log("RECOVER","simulated halts reset; no engineering gate verification");renderUnits();}
+function scen(name){
+ const mode=({scanner:"scanner_occlusion",frozen:"frozen_condensation"})[name]||name;
+ const h={mode,unit:mode==="pallet_reject"?"SR-001":"CP-007",state:"HALTED",ts:new Date().toISOString()};
+ try{localStorage.setItem("warehouse_halt",JSON.stringify(h))}catch{log("ERROR","Storage unavailable");return}
+ syncFleet();log("SCENARIO",mode+" · "+h.unit);
+}
+function recover(){location.href="console.html#wbTitle"}
+const baseline=units.map(u=>({...u}));
+function syncFleet(){
+ let h;try{h=JSON.parse(localStorage.getItem("warehouse_halt"))}catch{}
+ units.forEach((u,i)=>{if(u.st==="HALTED")Object.assign(u,baseline[i])});
+ const target=units.findIndex(u=>u.id===h?.unit);
+ if(target>=0){selected=target;Object.assign(units[target],{st:"HALTED",h:41,mode:h.mode})}
+ $("orders").textContent=h? h.unit+" · "+h.mode+" · "+(ORD[({frozen_condensation:"frozen",scanner_occlusion:"scanner"})[h.mode]||h.mode]||"Review in repair lab"):"No active study halt";
+ renderUnits()
+}
+window.addEventListener("storage",syncFleet);
+window.addEventListener("pageshow",syncFleet);
 $("fleetFilter").addEventListener("change",renderUnits);$("pauseMap").addEventListener("click",()=>{paused=!paused;$("pauseMap").setAttribute("aria-pressed",String(paused));$("pauseMap").textContent=paused?"Resume animation":"Pause animation"});renderUnits();selectUnit(6);log("GOD_PANEL","synthetic fleet, scenarios and orders");
 const mc=$("map").getContext("2d"),cc=$("chart").getContext("2d");let t=0,hist=[];
 setInterval(()=>{if(paused)return;t+=.15;mc.clearRect(0,0,900,420);
@@ -70,4 +84,4 @@ cc.strokeStyle="#1e2630";for(let y=20;y<180;y+=40){cc.beginPath();cc.moveTo(0,y)
 cc.strokeStyle="#d3a23e";cc.lineWidth=2;cc.beginPath();
 hist.forEach((v,i)=>{const x=i/139*880+10,y=165-(v-180)/140*145;i?cc.lineTo(x,y):cc.moveTo(x,y)});cc.stroke();
 },180);
-</script><p style="padding:10px 36px;font-family:monospace"><a href="god.html">God view: whole system one screen</a></p></body></html>
+</script></body></html>

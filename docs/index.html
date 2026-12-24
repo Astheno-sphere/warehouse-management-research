@@ -54,103 +54,26 @@ a{color:var(--gold)}.intro{grid-column:1/-1;border-left:3px solid var(--gold);ba
 .hero-visual{margin:18px 36px;padding:26px;border:1px solid #d3a23e55;border-radius:18px;background:radial-gradient(600px 240px at 20% 0,#d3a23e22,transparent),linear-gradient(135deg,#222226,#14181d)}
 .hero-visual h2{font-size:28px;margin:0 0 8px}.hero-visual p{font-size:16px;line-height:1.6;color:#d8d3c8}
 .hero-kpis{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.hero-kpis span{border:1px solid #3a3a40;border-radius:999px;padding:7px 12px;background:#18181b}
-</style><link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html" aria-current="page">Design</a><a href="god-panel.html">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Engineering</a><a href="machine.html">Machine inspection</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/operations-contracts.md">Architecture</a><small>Research workspace · see page data mode</small></nav><style>
-.ops-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 24px;background:#111820;border-bottom:1px solid #344353;color:#e4edf5;font:13px system-ui}.ops-nav a{color:#c6d7e8;text-decoration:none;padding:7px 4px}.ops-nav a:hover,.ops-nav a:focus-visible{color:white;text-decoration:underline}.ops-nav strong{letter-spacing:.08em}.ops-mode{margin-left:auto;color:#f0c879;font-size:11px;letter-spacing:.07em}.ops-nav a[aria-current]{border-bottom:2px solid #50b8c8;color:white}@media(max-width:650px){.ops-nav{gap:8px;padding:8px 12px;position:static}.ops-mode{margin-left:0}}
-</style>
-<header><div class="hero-visual"><h2>Design it. Break it. Predict it. Fix it.</h2>
-<p>Warehouse robot operations in one live system. Grab case picking, Sort pallet grading, telemetry incidents and engineer repair, concordant on one screen.</p>
-<div class="hero-kpis"><span>30 kg Grab</span><span>Sort 300-600/h</span><span>8 scenarios</span><span>83 tests</span><span>26 systems</span></div></div><h1>WAREHOUSE INNOVATION TEST BENCH</h1>
-<div class="sub">Centred on Solwr Robotics, Ålesund · Grab studied as problem, never copied · design-study estimates, not certification</div><div style="padding:0 36px"><a href="telemetry.html">Fleet telemetry</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo</a></div><div style="padding:14px 36px;color:#aaa59b">Browser design-study demo · labelled synthetic failures · simplified formulas ·
-<a href="telemetry.html">fleet reliability</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/team-demo.md">team guide</a> · commercial workers not connected</div><div style="padding:10px 36px;font-family:monospace"><a href="telemetry.html">operator console: gauges, tracks, histograms, export</a></div><section style="padding:20px 36px;border-bottom:1px solid #3a3a40">
-<h2>START HERE IN 30 SECONDS</h2><p>FIVE DEPTHS: Executive · Operations · Reliability · Methods · Integration, one system. <a href='https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/information-architecture.md'>Information architecture</a></p>
-<p style="font-size:17px;line-height:1.6;max-width:900px">I built a warehouse robot system you can play with. Design a 30 kg case-picking robot, break it with real production scenarios, inspect simulated failure precursors, and see the engineer repair and long-term assembly fix. Solwr Grab and Sort are the anchor case.</p>
-<div class="conc-grid">
-<div class="conc-tile"><h3>1 DESIGN</h3><p>Move sliders below. Safety factor and gate update live.</p></div>
-<div class="conc-tile"><h3>2 BREAK IT</h3><p>Peak surge, frozen, case crush, pallet reject. Unit halts.</p></div>
-<div class="conc-tile"><h3>3 FIX IT</h3><p>Diagnosis, theory, repair now, assembly fix, ECN, release.</p></div>
-<div class="conc-tile"><h3>INORBIT LESSONS</h3><p>Incident definitions, sustained alarms, config scopes, role views, VDA 5050. <a href='https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/inorbit-lessons.md'>Lessons doc</a></p></div>
-</div>
-<p><a href="console.html" style="font-size:18px">Open merged console</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research">Repo and library</a></p>
-<section class="ops-entry" aria-label="Operations workspaces"><style>.ops-entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}.ops-entry a{display:block;text-decoration:none;background:#111c29;border:1px solid #344353;border-radius:10px;padding:20px;color:#e4edf5}.ops-entry a:hover{border-color:#78c8d8}.ops-entry small{display:block;color:#9eb0c5;margin:8px 0}.ops-entry strong{font-size:20px}.ops-entry em{font-style:normal;color:#78c8d8;font-size:12px}</style><a href="god-panel.html"><em>01 / OPERATIONS</em><h3>Fleet situation</h3><small>Asset states, illustrative map, incidents and throughput.</small>Open fleet workspace →</a><a href="telemetry.html"><em>02 / OBSERVABILITY</em><h3>Signal investigation</h3><small>Mission phases, time series, distributions and event evidence.</small>Open telemetry →</a><a href="console.html"><em>03 / ENGINEERING</em><h3>Failure to design change</h3><small>Physical hypotheses, engineering gates and repair verification.</small>Open engineering →</a></section>
-<div class="conc-tile"><h3>SORT BEHAVIOUR</h3>
-<p id="sortState">Sort lane running 312 pallets/h, quality grade A, reject 2%</p>
-<p><button onclick="sortFail('broken_board')">Inject broken board</button>
-<button onclick="sortFail('mixed_type')">Inject mixed pallet type</button>
-<button onclick="sortFail('vision_glare')">Inject vision glare</button></p>
-<p id="sortOut">Grab picks cases, Sort grades empty pallets. Injecting a Sort failure stops the lane, raises reject rate, engineer order appears.</p></div>
-<script>
-function sortFail(m){const o={broken_board:"Sort halt: broken board detected by 360 vision, pallet rejected, lane stopped. Repair: clear reject, supplier feedback. Long-term: pool quality standard.",
-mixed_type:"Sort slows: EUR/CHEP/disposable mixed, classification uncertain. Repair: type lanes. Long-term: vision retrain loop.",
-vision_glare:"Sort false grade: shrink-wrap glare. Repair: clean optics, polarising filter. Long-term: dual-angle vision."};
-document.getElementById("sortState").textContent="Sort lane HALTED, reject rate rising";
-document.getElementById("sortOut").textContent=o[m];}
-</script></section><section style="padding:20px 36px;border-bottom:1px solid #3a3a40;max-width:1100px">
-<h2>WHAT IS THIS, IN PLAIN WORDS</h2>
-<p style="font-size:16px;line-height:1.7">Warehouses lose money when robots drop cases, sort bad pallets, or stop in peak season. I built one system that designs the robot, predicts its failures, and writes the engineer fix. Grab picks cases up to 30 kg. Sort grades empty pallets by vision. Both are Solwr products studied as the anchor case.</p>
-<div class="conc-grid">
-<div class="conc-tile"><h3>THE PROBLEM</h3><p>Case drop, frozen optics, weak cartons, broken pallets, scanner glare, peak surge.</p></div>
-<div class="conc-tile"><h3>THE SYSTEM</h3><p>Design gate, scenario engine, telemetry, incident orders, FRACAS, ECN, CAD adapters.</p></div>
-<div class="conc-tile"><h3>THE PROOF</h3><p>83 tests, live dashboards, library 26 systems and 119 records, theory cited.</p></div>
-<div class="conc-tile"><h3>THE BOUNDARY</h3><p>Study system. No production Solwr telemetry, no copied patented geometry.</p></div>
-</div>
-<p style="font-size:16px">Built by Arshad Abbasia, mechanical engineer, MSc Sustainable Energy Logistics, HiMolde. I read logistics pain and mechanical design together, and automate the loop between them.</p>
-</section><section class="conc" style="padding:16px 36px;border-bottom:1px solid #1e2630" aria-label="Concordance">
-<h2>CONCORDANCE · ONE STATE, WHOLE SYSTEM</h2>
-<p style="font-family:monospace"><a href="telemetry.html" style="font-size:18px">OPEN TELEMETRY CONSOLE</a> · <a href="console.html">Merged console</a> · <a href="./#bench">Test bench below</a></p>
-<p style="font-family:monospace"><b>Design</b> bench sliders and gate below · <b>Operations</b> telemetry <span id="concHalt" class="pass">Fleet running · no halt</span> · <b>Innovation</b> 26 systems, 119 records, Solwr Grab/Sort anchor · <b>Test</b> 14-check gate · <b>Thread</b> envelope, sha256 digest, FRACAS, ECN</p>
-<div class="conc-grid">
-  <div class="conc-tile"><h3>OPERATIONS · SHARED HALT</h3><p id="concHaltTile"></p><p class="small">Shared bus keys: <code>warehouse_halt</code>, <code>warehouse_gate</code>, <code>warehouse_fracas</code>, <code>warehouse_bus</code>.</p></div>
+</style><link rel="stylesheet" href="robops-shell.css"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="index.html" aria-current="page">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><main class="lab"><small>WAREHOUSE ENGINEERING / SIMULATED STUDY</small><h1>From a stopped pick to a verified repair</h1>
+<div class="deck"><section class="plate"><div class="bar"><small>01 / EVENT REPLAY</small><select aria-label="Replay trace" id="clip"><option value="incident-lifecycle">Cold-chain incident</option><option value="missions-queue">Mission queue</option><option value="map-traffic">Zone traffic</option></select></div>
+<h2 id="stage" aria-live="polite"></h2><div id="meta"></div><div id="ticks"></div><div class="bar"><button id="back">Previous</button><button id="run">Play</button><button id="next">Next</button><output id="step"></output></div>
+<p id="finding"></p><div id="route"></div><details><summary>Inspect event and measurements</summary><pre id="event"></pre></details>
+<small>Fixture replay · one event per step · separate from the interactive bench</small></section>
+<section class="plate"><small>02 / CASE PICKER V2</small><iframe title="Drag to orbit the STEP study" src="machine.html?preview=1"></iframe><a href="machine.html">Inspect 36 parts and export drawings →</a></section></div>
+<div class="quick"><a href="#scenario">Run a failure<span>Grab and Sort · eight hypotheses</span></a><a href="telemetry.html">Inspect signals<span>Freeze, zoom and review duty cycles</span></a><a href="console.html#wbTitle">Review a repair<span>Diagnosis, evidence and change draft</span></a><a href="#bench">Test the design<span>Eleven inputs and engineering checks</span></a></div>
+<script src="console-inspection.js"></script><script src="console-review.js"></script><section class="plate conc" id="scenario"><h2>Interactive failure study</h2><span id="concHalt"></span><div class="conc-grid">
+  <div class="conc-tile"><h3>OPERATIONS · SHARED HALT</h3><p id="concHaltTile"></p></div>
   <div class="conc-tile"><h3>TEST BENCH · GATE</h3><p id="concGate">Gate not run yet</p><p class="small">Change a bench slider to re-verify. The console writes the same key.</p></div>
   <div class="conc-tile"><h3>DIGITAL THREAD · FRACAS AND ECN</h3><p id="concNotes"></p><p class="small">Browser demo store only, not a production FRACAS.</p></div>
   <div class="conc-tile"><h3>EVENT BUS</h3><p id="concBus">Bus empty</p></div>
 </div>
 <div id="concKpis" class="conc-kpis"></div>
-<h3 style="font-size:13px;letter-spacing:.09em">PRODUCTION SCENARIOS · GRAB AND SORT · ONE CLICK HALTS THE SHARED STATE</h3>
+<h3 style="font-size:13px;letter-spacing:.09em">Grab and Sort · select a scenario to halt a study unit</h3>
 <div id="concScenarios"></div>
-<p style="font-family:monospace"><button type="button" id="concRecover" disabled>Recover · release halt</button> <span class="small">Release in the console or telemetry also needs gate PASS and a saved FRACAS note.</span></p>
+<p style="font-family:monospace"><button type="button" id="concRecover" disabled>Review restart checks</button> <span class="small">Simulated restart requires a passing check and a matching note.</span></p>
 <div id="concOrder" aria-live="polite">No active scenario.</div>
-<div id="concPareto"></div>
-<p style="font-family:monospace">Fleet health line: CP-007 WATCH 62 vacuum_loss · Pareto case_drop cum 30%, scanner 50%, vacuum 65% · <a href="console.html">workbench</a> · <a href="telemetry.html">gauges, tracks, orders</a></p>
-</section>
-<script src="console-data.js"></script>
-<script src="console-scenarios.js"></script>
-<script src="console-scenarios2.js"></script>
-<script src="concordance.js"></script><section class="machine-visual" style="padding:20px 36px;border-bottom:1px solid #3a3a40">
-<h2>THE MACHINE, GRAB AND SORT</h2>
-<section class="machine-instrument"><h3>Case-picker engineering view</h3><p>Illustrative mechanism, not manufacturer CAD. Geometry responds to study inputs; no measured machine dimensions.</p><div role="group" aria-label="Machine view"><button type="button" data-machine="assembly" aria-pressed="true">Assembly</button><button type="button" data-machine="forces" aria-pressed="false">Load path</button><button type="button" data-machine="clearance" aria-pressed="false">Reach envelope</button></div><svg viewBox="0 0 760 420" role="img" aria-label="Conceptual mobile case picker with mast, carriage, gripper and payload"><defs><pattern id="mg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#26394c"/></pattern><marker id="ma" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#efb75d"/></marker></defs><rect width="760" height="420" fill="#0a131e"/><rect width="760" height="420" fill="url(#mg)"/><g stroke="#829bb1" stroke-width="2"><path d="M140 305L360 305L420 265L200 265Z" fill="#476078"/><path d="M140 305V345L360 345V305Z" fill="#24384b"/><path d="M360 305L420 265V305L360 345Z" fill="#344c62"/><rect x="218" y="75" width="24" height="207" fill="#48677d"/><rect x="252" y="75" width="24" height="207" fill="#48677d"/><path d="M218 75L240 58H298L276 75Z" fill="#8da6b8"/><circle cx="180" cy="346" r="23" fill="#0a131e"/><circle cx="320" cy="346" r="23" fill="#0a131e"/><g id="machineArm"><rect x="208" y="135" width="80" height="42" rx="3" fill="#427a89"/><path id="machineReach" d="M288 145H450V165H288Z" fill="#608da1"/><g id="machineLoad"><rect x="450" y="130" width="20" height="60" fill="#5b9eaa"/><path d="M470 130H560V143H470M470 177H560V190H470" fill="#5b9eaa"/><rect x="480" y="143" width="70" height="34" fill="#b49b72" stroke="#e0c9a3"/></g></g></g><g fill="#b8c9db" font-family="system-ui" font-size="13"><text x="90" y="90">Twin mast</text><path d="M160 86H215" stroke="#829bb1"/><text x="90" y="390">Mobile chassis / drive</text><text x="480" y="105">Gripper + case</text></g><g id="machineForces" visibility="hidden" stroke="#efb75d" stroke-width="3" marker-end="url(#ma)"><path id="machineWeight" d="M515 165V240"/><path d="M248 185V260"/><path d="M248 350V295"/></g><g id="machineEnvelope" visibility="hidden" stroke="#71d4e5" fill="none" stroke-dasharray="6 5"><rect x="285" y="70" width="340" height="210"/><path d="M285 250H625"/></g></svg><output id="machineReadout"></output></section><script>(()=>{const q=id=>document.getElementById(id);function draw(){const n=(id,d)=>Number(q(id)?.value??d),reach=n('reach',.65),payload=n('payload',30),dx=(reach-.65)*220;q('machineReach').setAttribute('d','M288 145H'+(450+dx)+'V165H288Z');q('machineLoad').setAttribute('transform','translate('+dx+' 0)');q('machineWeight').setAttribute('transform','translate('+dx+' 0)');q('machineReadout').textContent='Study payload '+payload+' kg | static weight '+(payload*9.81).toFixed(1)+' N | reach '+reach.toFixed(2)+' m | clamp '+n('clamp',1200)+' N';}document.querySelectorAll('[data-machine]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-machine]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));q('machineForces').setAttribute('visibility',b.dataset.machine==='forces'?'visible':'hidden');q('machineEnvelope').setAttribute('visibility',b.dataset.machine==='clearance'?'visible':'hidden')}));document.addEventListener('input',draw);draw()})()</script>
-<div class="conc-grid">
-<div class="conc-tile"><h3>INCIDENT</h3><p>Severity, sustained rule, auto/manual action, FRACAS.</p></div>
-<div class="conc-tile"><h3>MISSION</h3><p>Picks, sort grade, reject rate, OEE per shift.</p></div>
-<div class="conc-tile"><h3>CONFIG</h3><p>Site, zone, unit scopes. Inherit and override.</p></div>
-<div class="conc-tile"><h3>INTEROP</h3><p>VDA 5050, Open-RMF, Edge SDK path.</p></div></div>
-</section><section style="padding:20px 36px;border-bottom:1px solid #3a3a40" aria-label="Role views">
-<h2>ROLE VIEWS, SAME STATE</h2>
-<p><button onclick="roleView('executive')">Executive</button>
-<button onclick="roleView('operations')">Operations</button>
-<button onclick="roleView('reliability')">Reliability</button>
-<button onclick="roleView('methods')">Methods</button>
-<button onclick="roleView('integration')">Integration</button></p>
-<div id="roleOut" role="status" aria-live="polite">Executive: fleet healthy, OEE 81%, halt cost, KPI.</div>
-<script>
-function roleView(r){const o={executive:"Executive: fleet healthy, OEE 81%, halt cost, KPI.",
-operations:"Operations: CP-007 halted, Sort lane, engineer order now.",
-reliability:"Reliability: Pareto, sustained alarms, RUL, FRACAS.",
-methods:"Methods: equations, assumptions, evidence, next tests.",
-integration:"Integration: VDA 5050, Open-RMF, Edge SDK, config scopes."};
-document.getElementById("roleOut").textContent=o[r];}
-</script></section><section style="padding:22px 36px;border-bottom:1px solid #d3a23e55;background:linear-gradient(135deg,#14181d,#1c1c20)">
-<h2>ROBOPS CONTROL PLANE</h2>
-<p style="font-size:16px;line-height:1.7;max-width:1000px">Fleet view, incident management, mission tracking, configuration as code, role embeds and interoperability. Status rules sustained in seconds, incidents with severity and actions, evidence bundle, replay, VDA 5050 and Open-RMF path.</p>
-<div class="conc-grid">
-<div class="conc-tile"><h3>FLEET</h3><p>20 units, health, state, top mode, KPI.</p></div>
-<div class="conc-tile"><h3>INCIDENT</h3><p>Snapshot, alias, comments, attachments, repair, closure window.</p></div>
-<div class="conc-tile"><h3>MISSION</h3><p>Orders, queues, picks, sort grade, OEE.</p></div>
-<div class="conc-tile"><h3>EMBEDS</h3><p>Operator, executive, engineer role views.</p></div>
-<div class="conc-tile"><h3>CONFIG</h3><p>Site zone unit scopes, version, rollback.</p></div>
-<div class="conc-tile"><h3>INTEROP</h3><p>VDA 5050, Open-RMF, Edge and Robot SDK.</p></div>
-</div></section></header>
-<div class="grid">
-<div class="card intro"><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
+<div id="concPareto"></div></section><script src="console-data.js"></script><script src="console-scenarios.js"></script><script src="console-scenarios2.js"></script><script src="concordance.js"></script><h2 id="bench">Mechanical design bench</h2><div class="grid">
+<div class="card intro" hidden><h2>WHAT YOU ARE TESTING</h2><p>Change eleven mechanical and operating parameters, then watch simplified stability, grip, power, stress, runtime and throughput checks respond. Inject a synthetic failure to see which subsystem, design lever and theory the feedback loop would investigate.</p><p><b>This is an explanatory browser sandbox.</b> The Python gate and generated artefacts remain the engineering evidence; no proprietary Grab geometry, production telemetry or safety certification is represented.</p></div>
 <div class="card"><h2>1 · TUNE THE ROBOT</h2>
 <label>Payload kg <b id="v_payload">30</b></label><input type="range" id="payload" min="5" max="60" value="30">
 <label>Clamp force N <b id="v_clamp">1200</b></label><input type="range" id="clamp" min="400" max="3000" step="50" value="1200">
@@ -212,7 +135,7 @@ function calc(saveGate){
  ["Mast stress MPa",stress.toFixed(1),stress<120],["Runtime h est",runtime.toFixed(1),runtime>=6],
  ["Throughput /h est",picks,picks>=150]];
  const pass=rows.every(r=>r[2]);
- if(saveGate){try{localStorage.setItem("warehouse_gate",JSON.stringify({pass:pass,sf:+clampSF.toFixed(2),ts:new Date().toISOString(),source:"bench",payload:p,clamp:c,friction:f,lift:l}))}catch(e){}if(typeof concRender==="function")concRender();}
+ if(saveGate && !concHalt()){try{localStorage.setItem("warehouse_gate",JSON.stringify({pass:pass,sf:+clampSF.toFixed(2),ts:new Date().toISOString(),source:"bench",payload:p,clamp:c,friction:f,lift:l}))}catch(e){}if(typeof concRender==="function")concRender();}
  $("gate").innerHTML=`<div class="big ${pass?"pass":"fail"}">GATE ${pass?"PASS":"FAIL"}</div>`+
   rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="${r[2]?"pass":"fail"}">${r[1]}</b></div>`).join("");
  $("advice").innerHTML=pass?"Gate green. Inject failures on the left and watch the Pareto tell you which lever owns the week."
@@ -226,21 +149,5 @@ function inject(){
  $("advice").innerHTML=`<b>${mode}</b> → subsystem ${m[0]}. Investigate ${m[1]}. Theory: ${m[2]}.
  ECN draft would carry this evidence to a human engineer. AI proposes, gate disposes.`;
 }
-document.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>calc(true)));calc();
-</script><section style="padding:18px 36px"><h2>Evidence architecture</h2><p>Observation → validated evidence → incident → hypothesis → engineering gate → human release. <a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/operations-contracts.md">Read canonical contracts</a>.</p></section><footer style="padding:14px 36px;font-family:monospace"><img src="assets/solwr-logo.svg" width="32" alt="Solwr logo"> Company studied: <a href="https://www.solwr-robotics.com/company/about-us">Solwr Robotics</a>, part of <a href="https://witron.de/en/solwr">WITRON Group</a>. Logo and product names belong to Solwr Robotics AS / WITRON; cited for identification in independent research, no affiliation claimed.</footer><section style="padding:18px 36px;font-family:monospace">
-<h2>SYSTEM HALT SIMULATION, BENCH TO TELEMETRY</h2>
-<p>Inject a failure here, it halts a unit on the telemetry console with engineer diagnosis.</p>
-<button onclick="sendToTelemetry('case_drop')">Halt: case drop</button>
-<button onclick="sendToTelemetry('motor_overheat')">Halt: motor overheat</button>
-<button onclick="sendToTelemetry('vacuum_loss')">Halt: vacuum loss</button>
-<a href="telemetry.html">Open telemetry console</a></section>
-<script>
-function sendToTelemetry(mode){
- const evt={mode:mode,unit:"CP-007",ts:new Date().toISOString(),state:"HALTED"};
- localStorage.setItem("warehouse_halt",JSON.stringify(evt));
- const bus=JSON.parse(localStorage.getItem("warehouse_bus")||"[]");
- bus.push({ts:new Date().toISOString().slice(11,19),type:"HALT",mode:mode,unit:"CP-007"});
- localStorage.setItem("warehouse_bus",JSON.stringify(bus));
- location.href="telemetry.html#halt="+mode;
-}
-</script><p style="padding:10px 36px;font-family:monospace"><a href="console.html">Merged console: design and operations one system</a></p><p style="padding:10px 36px;font-family:monospace"><a href="god-panel.html">God panel: live fleet map scenarios orders</a></p><p><a href="god.html">God view</a></p></body></html>
+document.querySelectorAll(".grid input").forEach(i=>i.addEventListener("input",()=>calc(true)));calc();
+</script><details><summary>Engineering tools and integration status</summary><p>Browser storage shares the active incident (warehouse_halt), timeline (warehouse_bus) and design screen (warehouse_gate) on this device.</p><div class="quick"><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">CAD and simulation<span>Rhino, Blender, Onshape, SolidWorks and Ansys</span></a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/digital-thread-deployment.md">Evidence and worker contracts<span>Telemetry inputs and licensed workers</span></a><a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/replay">Replay sources<span>JSONL traces for offline analysis</span></a></div></details></main></body></html>
