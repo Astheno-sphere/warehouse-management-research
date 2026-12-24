@@ -1,0 +1,19 @@
+const {initial,tick}=require('../docs/console-flow.js'),assert=require('node:assert/strict');
+function run(s,n){
+ for(let i=0;i<n;i++){
+  tick(s);
+  const busy=s.units.filter(u=>u.job).length;
+  assert.equal(s.created,s.shipped+busy+s.queue.length);
+  assert.equal(2+s.good,s.stock+s.shipped+busy);
+  assert(s.stock>=0&&s.stock<=5);
+  assert(s.units.filter(u=>u.phase==='Transfer').length<=1);
+ }
+ return s;
+}
+const s=initial();s.p.blocked=true;run(s,100);assert.equal(s.shipped,0);
+s.p.blocked=false;tick(s);s.h={unit:s.owner};run(s,20);assert.equal(s.shipped,0);
+s.h=null;run(s,500);assert(s.shipped>20);
+const r=initial();r.p.reject=100;run(r,300);assert.equal(r.shipped,2);
+const h=initial();h.h={unit:'SR-001'};run(h,120);assert.equal(h.good,0);
+assert.deepEqual(run(initial(),1000),run(initial(),1000));
+console.log('Flow tests passed');
