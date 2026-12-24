@@ -20,7 +20,7 @@ select{padding:9px;border:1px solid #385063;background:#142332;color:white;borde
 .legend{font:12px system-ui}.legend span:first-child{color:#60e0ce}.legend span:nth-child(2){color:#ffc26b}.legend span:nth-child(3){color:#ff806a}
 #reason,#inspector,#incident,#forecast{background:#0b141d;border-radius:6px;padding:12px;margin:12px 0;font-size:14px}#reason{border-left:3px solid #60e0ce}#mission,#context{display:block;color:#a7bbc9;margin-top:6px}#cursor{cursor:ew-resize}#events button{display:block;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid #263746;border-radius:0;font:13px/1.5 system-ui;padding:9px 0}#events button:hover{color:#60e0ce}#events button:disabled{opacity:.7}#forecast b{font-size:19px}#fault{width:100%}#trend{width:100%}.layout>*{min-width:0}
 @media(max-width:650px){article,aside{padding:11px}main{padding:10px}#stats{padding:12px;font-size:13px}#stats strong{font-size:18px}#floor{min-width:0}.legend{font-size:11px}#assetList button{min-width:43%}}
-</style>
+#alternatives{margin:12px 0}#alternatives progress{display:block;height:10px;margin:5px 0 12px}#alternatives p{font-size:13px;color:#b9cbd9}#compare{margin:10px 0;width:100%}</style>
 <main id="operations"><div class="row"><div><small>OPERATIONS / SIMULATION / SITE 01</small><h1>Fleet operations</h1></div>
 <div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
 <div id="notice" role="status"></div><div id="stats"></div>
@@ -46,8 +46,11 @@ select{padding:9px;border:1px solid #385063;background:#142332;color:white;borde
 <label>Pick cycle <output id="pickOut"></output><input id="pick" type="range" min="10" max="45"></label>
 <label>Sort inspection <output id="inspectOut"></output><input id="inspect" type="range" min="4" max="35"></label>
 <label>Target rejection <output id="rejectOut"></output><input id="reject" type="range" min="0" max="100" step="5"></label>
-<label><input id="blocked" type="checkbox"> Close shared exit</label></fieldset>
-<div id="forecast"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a five-pallet buffer. Three pickers use separate lanes and share one exit in arrival order. Transfer takes five seconds. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<label><input id="blocked" type="checkbox"> Close shared exit</label><details><summary>Resource limits</summary>
+<label>Ready pallet capacity <output id="capacityOut"></output><input id="capacity" type="range" min="2" max="12"></label>
+<label>Exit transfer <output id="transferOut"></output><input id="transfer" type="range" min="2" max="15"></label>
+<label>Charge below or at <output id="reserveOut"></output><input id="reserve" type="range" min="15" max="50"></label></details></fieldset>
+<div id="forecast"></div><button id="compare">Compare next 10 minutes</button><div id="alternatives" aria-live="polite"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
 <p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
 <a href="machine.html#cycle">Separate motion study →</a></details></aside>
 <aside><h2>Mission and incident history</h2><div id="events"></div><p><button id="download">Export history · JSON</button></p></aside></div></div></main>
@@ -62,4 +65,4 @@ select{padding:9px;border:1px solid #385063;background:#142332;color:white;borde
 <svg id="signal" viewBox="0 0 700 180" width="100%" aria-label="Signal by time with dashed upper limit"></svg>
 <p id="result" role="status">Use the header time_s,value and increasing timestamps. Up to 20,000 samples.</p></article></div>
 <div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-reliability.js"></script><script src="console-flow.js?v=28"></script></body></html>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-reliability.js"></script><script src="console-flow.js?v=29"></script></body></html>
