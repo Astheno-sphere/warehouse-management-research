@@ -1,7 +1,7 @@
 // Discrete, deterministic teaching model. One lane per picker and one shared exit.
 function initial(){
  return {t:0,stock:2,good:0,reject:0,sort:0,shipped:0,created:0,queue:[],owner:null,
-  h:null,events:[],p:{arrival:9,inspect:12,reject:10,pick:16,capacity:5,transfer:5,reserve:25,blocked:false},
+  h:null,events:[],p:{arrival:9,inspect:12,reject:10,pick:16,capacity:5,transfer:5,reserve:25,crew:3,charge:2,drain:8,blocked:false},
   units:['CP-007','CP-014','CP-003'].map(id=>({id,age:0,done:0,soc:90,wait:0,job:null,phase:'Idle'}))};
 }
 function event(s,id,msg){s.events.unshift([s.t,id,msg]);s.events.length=Math.min(60,s.events.length)}
@@ -22,8 +22,9 @@ function tick(s){
  for(const u of [...units].sort((a,b)=>a.done-b.done)){
   if(s.h?.unit===u.id){u.phase='Held';continue}
   if(!u.job){
+   if(units.indexOf(u)>=p.crew){u.phase="Off shift";continue}
    if(u.soc<=p.reserve||u.charging){
-    u.phase='Charging';u.soc+=2;u.charging=u.soc<89;continue;
+    u.phase='Charging';u.soc=Math.min(100,u.soc+p.charge);u.charging=u.soc<89;continue;
    }
    if(!s.queue.length){u.phase='Idle';continue}
    if(!s.stock){u.phase='Await pallet';u.wait++;continue}
@@ -42,7 +43,7 @@ function tick(s){
   u.phase='Transfer';u.transfer??=p.transfer;
   if(++u.age>=u.duration+(u.transfer||p.transfer)){
    event(s,u.id,'M'+u.job.id+' delivered · '+(s.t-u.job.start+1)+' s');
-   s.shipped++;u.done++;u.transfer=null;u.soc-=8;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
+   s.shipped++;u.done++;u.transfer=null;u.soc-=p.drain;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
   }
  }
 }
@@ -75,6 +76,17 @@ function floorView(f,units,sort,selected,routes,heat){
  });
  return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+f.waiting,amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
 }
+function sensitivity(f){
+ const rows=[];
+ for(const inspect of [5,9,12,18,30])for(const pick of [10,16,22,30,45]){
+  const n=structuredClone(f);
+  n.queue=Array.from({length:Math.min(f.waiting,600)},(_,i)=>({id:-i,start:f.t}));
+  Object.assign(n.p,{inspect,pick});
+  for(let i=0;i<600;i++)tick(n);
+  rows.push({inspect,pick,delivered:n.shipped-f.shipped,open:n.created-n.shipped});
+ }
+ return rows;
+}
 function compare(f){
  return [['Current',{}],['Faster Sort',{inspect:Math.max(4,f.p.inspect-5)}],['Faster pick',{pick:Math.max(10,f.p.pick-5)}],['Fewer rejects',{reject:Math.max(0,f.p.reject-10)}],['Clear exit',{blocked:false}],['Faster transfer',{transfer:Math.max(2,f.p.transfer-2)}]].map(([name,overrides])=>{
  const n=structuredClone(f);n.p={...n.p,...overrides};
@@ -89,7 +101,7 @@ function outlook(f){
  for(let i=0;i<120;i++)tick(n);
  return n.shipped-base;
 }
-if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView};
+if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity};
 else{
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
  let routes=true,heat=false;
@@ -112,6 +124,7 @@ else{
   paint();
  }
  function paint(){
+  $('sensitivity').hidden=true;
   const f=index<0?frames.at(-1):frames[index];
   const units=f.units.map(u=>({...u,phase:f.h?.unit===u.id?'Held':u.phase}));
   const sort=f.h?.unit==='SR-001'?'Held':f.status||'Ready';
@@ -124,7 +137,7 @@ else{
   $('stats').innerHTML=[['Delivered',f.shipped],['Open jobs',f.created-f.shipped],['Ready pallets',f.stock+' / '+f.p.capacity],['Diverted',f.reject],['Exit',f.p.blocked?'Closed':f.owner||'Free']].map(([l,v])=>'<div>'+l+'<strong>'+v+'</strong></div>').join('');
   const color=u=>u.phase==='Held'?'#ff806a':/Queue|closed|Await/.test(u.phase)?'#ffc26b':'#60e0ce';
   $('lanes').innerHTML=units.map(u=>{
-   const x=!u.job?3:u.age<4?3+u.age*11:u.age<=u.duration?47:47+(u.age-u.duration)*10;
+   const x=!u.job?3:u.age<4?3+u.age*11:u.age<=u.duration?47:47+(u.age-u.duration)*50/(u.transfer||f.p.transfer);
    return '<button data-unit="'+u.id+'" aria-pressed="'+(selected===u.id)+'" style="--ink:'+color(u)+'"><b>'+u.id+'</b><span class="rail"><i style="left:'+x+'%"></i></span><span>'+u.phase+'</span></button>'
   }).join('')+'<button data-unit="SR-001" aria-pressed="'+(selected==='SR-001')+'"><b>SR-001</b><progress max="'+f.p.inspect+'" value="'+f.sort+'"></progress><span>'+sort+'</span></button>';
   $('detail').textContent=selected+' / '+(focus?(focus.job?'M'+focus.job.id+' · ':'')+focus.phase+' · '+focus.soc+'% battery · '+focus.done+' delivered · '+focus.wait+' s waiting':sort+' · '+f.good+' accepted · '+f.reject+' diverted');
@@ -150,7 +163,22 @@ else{
   $('reason').textContent=f.h?f.h.unit+' held · '+String(f.h.mode).replaceAll('_',' '):$('why').textContent;
   $('stamp').textContent=f.t+' s';
   $('mission').textContent=focus?.job?'Assigned job M'+focus.job.id+' · '+(f.t-focus.job.start+1)+' s since arrival · '+focus.duration+' s planned pick cycle':focus?'No active job':'Observed diversion rate · '+(f.good+f.reject?(100*f.reject/(f.good+f.reject)).toFixed(1)+'%':'No samples');
-  $('forecast').innerHTML='<small>IF CONDITIONS CONTINUE / 120 s</small><br><b>'+outlook(f)+' deliveries</b><br>Simulation using current settings and holds.';
+  $('sweep').onclick=()=>{
+   run=false;paint();
+   const rows=sensitivity(f),max=Math.max(...rows.map(r=>r.delivered)),min=Math.min(...rows.map(r=>r.delivered));
+   $('origin30').textContent='From '+f.t+' s · deliveries in 10 simulated minutes. Rows show Sort seconds, columns show pick seconds. Darker cells mean more deliveries. Holds and current jobs carry over.';
+   $('matrix30').innerHTML=['Sort / Pick',10,16,22,30,45].map(x=>'<b>'+x+'</b>').join('')+rows.map(r=>{
+    const v=(r.delivered-min)/Math.max(1,max-min);
+    return (r.pick===10?'<b>'+r.inspect+' s</b>':'')+'<span title="'+r.open+' open jobs" style="background:hsl(222 68% '+(96-61*v)+'%);color:'+(v>.57?'white':'#0d203e')+'">'+r.delivered+'</span>';
+   }).join('');
+   $('csv30').onclick=()=>{
+    const a=document.createElement('a');
+    const csv=['sort_seconds,pick_seconds,delivered,open_jobs',...rows.map(r=>[r.inspect,r.pick,r.delivered,r.open].join(','))].join('\n');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='capacity-simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   };
+   $('sensitivity').hidden=false;$('sensitivity').scrollIntoView({block:'start'});
+  };
+  $('forecast').innerHTML='<small>IF CONDITIONS CONTINUE / 120 s</small><br><b>'+outlook(f)+' deliveries</b>';
   $('incident').textContent=f.h?'Review the active fault and record repair evidence before releasing the unit.':'Select a unit and test how a fault affects dispatch.';
   $('context').textContent=locked?'Historical snapshot. Links open the current study.':'Current shared study · no hardware control';
   $('mode').disabled=locked||!!s.h;
@@ -170,7 +198,7 @@ else{
   }));
   for(const [k,v] of Object.entries(f.p)){
    if(k==='blocked')$(k).checked=v;
-   else{$(k).value=v;$(k+'Out').textContent=v+(k==='capacity'?'':['reject','reserve'].includes(k)?'%':' s')}
+   else{$(k).value=v;$(k+'Out').textContent=v+(['capacity','crew','charge','drain'].includes(k)?'':['reject','reserve'].includes(k)?'%':' s')}
   }
   const history=frames.slice(0,locked?index+1:frames.length).slice(-90);
   const max=Math.max(5,...history.map(a=>a.waiting));
@@ -182,6 +210,10 @@ else{
  $('step').onclick=()=>{run=false;advance()};
  $('cursor').oninput=e=>{run=false;index=+e.target.value;paint()};
  $('lanes').onclick=e=>{const b=e.target.closest('button');if(b){selected=b.dataset.unit;paint()}};
+ $('params').oninput=e=>{
+  const a=e.target;if(a.type!=='range')return;
+  s.p[a.id]=+a.value;record();
+ };
  $('params').onchange=e=>{const a=e.target;if(!(a.id in s.p))return;s.p[a.id]=a.id==='blocked'?a.checked:+a.value;event(s,'Study',a.id+' → '+s.p[a.id]);record()};
  $('fault').onclick=()=>{
   if(index>=0||held())return;
@@ -204,5 +236,9 @@ else{
  let timer;
  function speed(){clearInterval(timer);timer=setInterval(()=>{if(run&&!document.hidden&&!$('operations').hidden)advance()},1000/parseInt($('rate').value))}
  $('rate').onchange=speed;
+ $('close30').onclick=()=>{$('sensitivity').hidden=true;$('sweep').focus()};
+ $('traceLink').onclick=()=>setTimeout(()=>$('trace30').scrollIntoView(),80);
+ document.querySelector('a[href="#sweep"]').onclick=e=>{e.preventDefault();$('sweep').click()};
  sync();record();speed();
 }
+

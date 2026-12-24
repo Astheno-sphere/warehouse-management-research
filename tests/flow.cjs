@@ -36,3 +36,10 @@ const results=require('../docs/console-flow.js').compare(frame);
 assert.equal(results[0].done,run(structuredClone(model),600).shipped-model.shipped);
 assert.equal(JSON.stringify(frame),before);
 const constrained=initial();Object.assign(constrained.p,{capacity:2,reserve:45,transfer:13});run(constrained,600);assert(constrained.shipped>0);
+
+const study=require('../docs/console-flow.js').sensitivity(frame);
+assert.equal(study.length,25);
+assert.equal(study.find(x=>x.inspect===12&&x.pick===16).delivered,results[0].done);
+assert.equal(JSON.stringify(frame),before);
+const solo=initial();Object.assign(solo.p,{crew:1,charge:1,drain:15});
+run(solo,900);assert(solo.shipped>0);assert.equal(solo.units[1].done,0);

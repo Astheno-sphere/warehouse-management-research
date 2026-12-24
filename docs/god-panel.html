@@ -20,12 +20,86 @@ select{padding:9px;border:1px solid #385063;background:#142332;color:white;borde
 .legend{font:12px system-ui}.legend span:first-child{color:#60e0ce}.legend span:nth-child(2){color:#ffc26b}.legend span:nth-child(3){color:#ff806a}
 #reason,#inspector,#incident,#forecast{background:#0b141d;border-radius:6px;padding:12px;margin:12px 0;font-size:14px}#reason{border-left:3px solid #60e0ce}#mission,#context{display:block;color:#a7bbc9;margin-top:6px}#cursor{cursor:ew-resize}#events button{display:block;width:100%;text-align:left;border:0;background:none;border-bottom:1px solid #263746;border-radius:0;font:13px/1.5 system-ui;padding:9px 0}#events button:hover{color:#60e0ce}#events button:disabled{opacity:.7}#forecast b{font-size:19px}#fault{width:100%}#trend{width:100%}.layout>*{min-width:0}
 @media(max-width:650px){article,aside{padding:11px}main{padding:10px}#stats{padding:12px;font-size:13px}#stats strong{font-size:18px}#floor{min-width:0}.legend{font-size:11px}#assetList button{min-width:43%}}
-#alternatives{margin:12px 0}#alternatives progress{display:block;height:10px;margin:5px 0 12px}#alternatives p{font-size:13px;color:#b9cbd9}#compare{margin:10px 0;width:100%}</style>
-<main id="operations"><div class="row"><div><small>OPERATIONS / SIMULATION / SITE 01</small><h1>Fleet operations</h1></div>
+#alternatives{margin:12px 0}#alternatives progress{display:block;height:10px;margin:5px 0 12px}#alternatives p{font-size:13px;color:#b9cbd9}#compare{margin:10px 0;width:100%}/* Operations work surface */
+body:has(#operations:not([hidden])){background:#eef0f2;color:#455163;font:14px/1.45 system-ui;--mint:#2152d5;--line:#d1d7de}
+body .robops-shell{background:#151c26;border:0;box-shadow:none;padding-block:7px}
+body .robops-shell a[aria-current]{background:#364455;border-color:transparent;color:white}
+#operations{max-width:1600px;margin:auto;padding:16px clamp(12px,2.3vw,40px);font-variant-numeric:tabular-nums}
+#operations :is(h1,h2,strong,b){color:#17202b}
+#operations h1{font-size:25px;letter-spacing:-.8px;margin:0}
+#operations h2{font-size:16px;letter-spacing:-.25px;margin:0}
+#operations :is(button,a,select){font:500 13px system-ui;border-radius:4px;border:1px solid #cbd3dc;background:white;color:#26374b;padding:7px 10px;text-decoration:none;min-height:32px}
+#operations :is(button,a):hover{background:#eef4ff;border-color:#6f93e6}
+#operations :is(#play,#compare),#operations [aria-pressed=true]{background:#204fce;color:white;border-color:#204fce}
+#operations :is(small,#time){font:600 11px ui-monospace,monospace;letter-spacing:.05em;color:#415675}
+#operations #time{font-size:13px}
+#operations .tools{display:flex;gap:6px;overflow:auto;padding:12px 0 0;white-space:nowrap}
+#operations .tools a{display:flex;gap:7px;align-items:center}
+#operations .tools svg{width:16px;height:16px;stroke:#214fc3;fill:none;stroke-width:1.6}
+#operations :is(article,aside,#stats){background:white;border:1px solid #d1d7de;border-radius:5px;padding:15px;margin:12px 0 0;box-shadow:0 1px 2px #15223306;scroll-margin-top:65px}
+#operations #stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:10px 0}
+#operations #stats div{font-size:12px;color:#566376;min-width:0;padding:0 16px;border-right:1px solid #dce1e6}
+#operations #stats div:last-child{border:none}
+#operations #stats strong{font-size:21px;line-height:1.25;margin-top:3px}
+#operations .layout{gap:12px;grid-template-columns:minmax(0,1fr) clamp(335px,32%,450px)}
+#operations #floor{background:#121c28;border-radius:3px;max-height:46vh;margin:12px 0 6px}
+#operations .legend span{color:#49566b}
+#operations .legend span:first-child{color:#007057}
+#operations .legend span:nth-child(2){color:#975100}
+#operations .legend span:nth-child(3){color:#bb3215}
+#operations :is(#reason,#incident,#forecast,#inspector){background:#f2f5f9;border-radius:2px;color:#2c3b52;margin:9px 0;padding:9px 11px;font-size:13px}
+#operations #reason{border-color:#2054d4}
+#operations :is(#mission,#context,#scale,#alternatives p){color:#53637a}
+#operations #params{display:grid;grid-template-columns:1fr 1fr;gap:8px 17px;margin:12px 0}
+#params label{font-size:12px;line-height:1.35;margin:0;color:#37485d}
+#params output{color:#1648be;font-weight:650}
+#params input[type=range]{display:block;margin:6px 0 3px;height:14px;accent-color:#2456ce;cursor:pointer}
+#params label:has(#blocked){grid-column:1/-1;order:3}
+#operations #presets{margin:10px 0;gap:4px}
+#operations #presets button{padding:5px 7px;flex:auto;font-size:12px}
+#operations #compare{margin:0 0 7px}
+#operations #forecast{display:flex;align-items:center;justify-content:space-between}
+#operations #forecast b{font-size:15px}
+#operations #fault{color:#972e17;background:#fff7f3;border-color:#e9bcaa}
+#operations #events button{border:none;border-bottom:1px solid #dae2ed;text-align:left}
+#operations #trend{background:#132031}
+#operations #lanes .rail{background:#dae2ed}
+#operations #lanes button[aria-pressed=true] b{color:white}
+#operations #why{display:none}
+#operations #assetList button{min-width:0;padding-inline:6px}
+#operations .matrix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;text-align:center;font:12px ui-monospace,monospace;align-items:center}
+#operations .matrix span{padding:9px 0}
+#operations #sensitivity[hidden]{display:none}
+#operations #sensitivity{margin:12px 0;border-top:1px solid #d4dee9;padding-top:12px}
+#operations #sensitivity p{font-size:12px}
+#operations #csv30{margin-top:10px}
+@media(max-width:920px){
+ #operations .layout{display:flex;flex-direction:column;align-items:stretch}
+ #operations .layout>div{display:contents}
+ #operations .layout article,#operations .layout aside{order:4;margin-top:0}
+ #operations #conditions{order:2}#operations #map30{order:1;margin-top:12px}
+ #operations #incident30{order:3}
+ #operations #stats div{padding:0 6px;font-size:11px}
+ #operations #stats strong{font-size:15px}
+ #operations #floor{max-height:none}
+}
+@media(max-width:550px){
+ #operations #stats{grid-template-columns:repeat(3,1fr);row-gap:10px}
+ #operations :is(aside,article){padding:10px}
+ #operations .row{gap:5px}
+ #operations #time{width:100%}
+ #operations #params{column-gap:9px}
+ #operations #floor{min-width:590px}
+ #operations .mapwrap{overflow-x:auto}
+ #operations #forecast{display:block}
+ #operations .tools{white-space:normal;flex-wrap:wrap}
+}
+</style>
+<main id="operations"><div class="row"><div><small>WAREHOUSE 01 / SIMULATED</small><h1>Dispatch &amp; capacity</h1></div>
 <div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
-<div id="notice" role="status"></div><div id="stats"></div>
-<div class="layout"><div><article><div class="row"><h2>Warehouse flow</h2><div><button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
-<svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg>
+<nav class="tools" aria-label="Engineering tools"><a href="#conditions" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M6 15V21"/></svg>Parameters</a><a href="#sweep" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V3M3 21H22M7 17V11M12 17V5M17 17V8"/></svg>Capacity study</a><a href="#incident30" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3L22 21H2ZM12 9V14M12 16V18"/></svg>Simulate fault</a><a href="#reliability" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 6 19M3 4V11H10M12 6V12L16 15"/></svg>Repair history</a><a href="#reliability" id="traceLink" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3H20V21H4ZM4 9H20M4 15H20M10 9V21"/></svg>CSV analysis</a><a href="index.html#bench" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17L17 4L21 8L8 21H4ZM13 8L17 12"/></svg>Mechanical bench</a><a href="telemetry.html" ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12H7L10 4L14 20L17 12H23"/></svg>Signals</a></nav><div id="notice" role="status"></div><div id="stats"></div><article id="sensitivity" hidden><div class="row"><h2>Capacity study</h2><button id="close30">Close</button></div><p id="origin30"></p><div class="matrix" id="matrix30"></div><button id="csv30">Export 25 runs · CSV</button></article>
+<div class="layout"><div><article id="map30"><div class="row"><h2>Warehouse flow</h2><div><button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
+<div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
 <div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>Illustrative layout</span></div>
 <p id="reason"></p><div id="assetList"></div>
 <div id="inspector"><div id="detail"></div><div id="mission"></div></div>
@@ -39,30 +113,33 @@ select{padding:9px;border:1px solid #385063;background:#142332;color:white;borde
 </article>
 <article><div class="row"><h2>Queue and supply</h2><span id="scale"></span></div>
 <svg id="trend" viewBox="0 0 630 100" width="100%" aria-label="Waiting jobs and pallet inventory over simulated time"></svg>
-<span style="color:#ffc26b">━ Waiting jobs</span>　<small>━ Ready pallets</small></article></div>
-<div><aside><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
-<aside><h2>Operating conditions</h2><div id="presets"><button data-p="normal">Baseline</button><button data-p="rush">Peak</button><button data-p="sort">Sort delays</button><button data-p="exit">Exit closure</button></div><fieldset id="params">
+<span style="color:#945000">━ Waiting jobs</span>　<small>━ Ready pallets</small></article></div>
+<div><aside id="conditions"><h2>Simulation settings</h2><div id="presets"><button data-p="normal">Baseline</button><button data-p="rush">Peak</button><button data-p="sort">Sort delays</button><button data-p="exit">Exit closure</button></div><fieldset id="params">
 <label>Job interval <output id="arrivalOut"></output><input id="arrival" type="range" min="4" max="30"></label>
 <label>Pick cycle <output id="pickOut"></output><input id="pick" type="range" min="10" max="45"></label>
 <label>Sort inspection <output id="inspectOut"></output><input id="inspect" type="range" min="4" max="35"></label>
 <label>Target rejection <output id="rejectOut"></output><input id="reject" type="range" min="0" max="100" step="5"></label>
-<label><input id="blocked" type="checkbox"> Close shared exit</label><details><summary>Resource limits</summary>
+<label><input id="blocked" type="checkbox"> Close shared exit</label>
 <label>Ready pallet capacity <output id="capacityOut"></output><input id="capacity" type="range" min="2" max="12"></label>
 <label>Exit transfer <output id="transferOut"></output><input id="transfer" type="range" min="2" max="15"></label>
-<label>Charge below or at <output id="reserveOut"></output><input id="reserve" type="range" min="15" max="50"></label></details></fieldset>
-<div id="forecast"></div><button id="compare">Compare next 10 minutes</button><div id="alternatives" aria-live="polite"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<label>Charge below or at <output id="reserveOut"></output><input id="reserve" type="range" min="15" max="50"></label><label>Pickers on shift <output id="crewOut"></output><input id="crew" type="range" min="1" max="3"></label>
+<label>Charge % / s <output id="chargeOut"></output><input id="charge" type="range" min="1" max="5"></label>
+<label>Drain % / job <output id="drainOut"></output><input id="drain" type="range" min="1" max="15"></label></fieldset>
+<button id="sweep" style="width:100%">Run 25 capacity scenarios</button><div id="forecast"></div><button id="compare">Compare next 10 minutes</button><div id="alternatives" aria-live="polite"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Off-shift pickers finish assigned work. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
 <p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
-<a href="machine.html#cycle">Separate motion study →</a></details></aside>
+<a href="machine.html#cycle">Separate motion study →</a></details></aside><aside id="incident30"><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
+
 <aside><h2>Mission and incident history</h2><div id="events"></div><p><button id="download">Export history · JSON</button></p></aside></div></div></main>
 <main id="reliability" hidden>
 <div class="row"><div><small>RELIABILITY / BROWSER STUDY</small><h1>Incident review</h1></div><a href="#operations">Back to fleet →</a></div>
 <div id="metrics"></div>
 <div class="layout"><div><article><small>01 / SELECTED INCIDENT</small><h2>From stop to release</h2><div id="proof"></div><div class="row"><a href="console.html#wbTitle">Current repair lab →</a><button id="bundle">Export incident JSON</button></div></article>
-<article><small>02 / ENGINEERING SIGNALS</small><h2>Review a measurement trace</h2>
+<article><small>02 / ENGINEERING SIGNALS</small><h2 id="trace30" style="scroll-margin-top:80px">Review a measurement trace</h2>
 <p>Local CSV only · seconds and one numeric signal in its original units. The trace stays in memory and is separate from simulated incidents.</p>
 <div class="row"><input id="upload" aria-label="Signal CSV" type="file" accept=".csv,text/csv"><button id="example">Example CSV</button></div>
 <label>Upper limit in signal units <input id="threshold" type="number" step="any" value="20"></label>
 <svg id="signal" viewBox="0 0 700 180" width="100%" aria-label="Signal by time with dashed upper limit"></svg>
 <p id="result" role="status">Use the header time_s,value and increasing timestamps. Up to 20,000 samples.</p></article></div>
 <div><aside><small>03 / HISTORY</small><h2>Stops by unit and fault</h2><div id="rank"></div><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-reliability.js"></script><script src="console-flow.js?v=29"></script></body></html>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-reliability.js"></script><script src="console-flow.js?v=30"></script></body></html>
+
