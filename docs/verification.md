@@ -1,0 +1,38 @@
+# Solwr study verification log
+
+Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
+
+## Nine-step demonstration
+
+| Step | Evidence checked | Remaining |
+|---|---|---|
+| 1. Vacuum degradation | Simulated loss at 1, 2 and 5 kPa/s | Sensor calibration and physical traces |
+| 2. Detection | Three consecutive low samples trigger a simulated hold | Estimate false alarms and missed faults |
+| 3. Conditions | Recorded air and surface temperature, RH, payload and calculated dew point. Sensitivities are hypothetical | Fit associations against measured data |
+| 4. Dispatch | Travel-stage job returned to queue and reassigned. Mid-pick work retained | Route planning, transfer permissions and physical interlocks |
+| 5. Evidence | Browser ledger and incident JSON include fleet snapshot and trial trace | Durable authenticated shared event store |
+| 6. Repair | Mock DOM test checks blocked restart, note and matching mechanical gate | Identity, sign-off and equipment-specific acceptance checks |
+| 7. Revisions | Stop counts grouped by unit, mode and simulated seal A/B | Serial history, revision exposure hours and comparable cohorts |
+| 8. Follow-up | Stable recovery and recurring leak branches exercised. Paired CSV net decay calculation tested with synthetic inputs | Validate with matched real traces. CSV review remains independent of incident evidence |
+| 9. Recurrence | Same-unit recurrence and cross-unit grouping tested | Longitudinal fleet rates, confidence intervals and alerting |
+
+## Reproduce locally
+
+From the repository root, run these checks before promoting a change.
+
+```sh
+for suite in evidence flow inspection lifecycle pick-cycle reliability study; do
+  node "tests/$suite.cjs" || exit 1
+done
+REPEAT_TEST=1 node tests/lifecycle.cjs
+python3 -m unittest discover -s tests
+```
+
+Local staged subset passed all seven Node suites, the additional recurring leak branch and 22 Python checks. The lifecycle harness executes the page scripts with mock browser objects. Full repository CI, field data and physical safety checks remain unverified.
+
+## Next session
+
+1. Read this page and issue #1, then compare current main with the last verified release. Do not infer a live deployment from a merge.
+2. Start with the [trial](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#trial). Keep prior holds intact. Check controls, fleet state, repair evidence, [Reliability](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#reliability) and saved exports. See the [archive procedure](study-archive.md).
+3. Prioritize exposure-normalized revision comparisons and trace-to-incident provenance. Follow with read-only robot/WMS adapters, access control, audited storage, synchronized measured signals, routing, CAD worker validation and visual checks on narrow screens.
+4. Record exactly which tests ran. Keep simulated results, imported measurements and verified equipment behavior separate.
