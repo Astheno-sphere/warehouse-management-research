@@ -41,6 +41,12 @@
       <span>Gate <b id="gate" class="ok">PASS</b></span>
       <span>Picks/h <b id="picks">232</b></span>
     </div>
+    <div style="padding:12px 14px;border:1px solid #38485b;border-radius:8px;background:#101923;color:#e2ecf6;margin:12px 0">
+      <label for="marginMeter">Static grip margin · threshold 1.50</label>
+      <meter id="marginMeter" style="display:block;width:100%;height:18px" min="0" max="4" low="1.5" optimum="3" value="3.26"></meter>
+      <div id="repairEvidence" role="status" style="border-left:3px solid;padding-left:10px;margin-top:8px"></div>
+      <small>Simulation only · Grip alone cannot verify a repair or machine safety.</small>
+    </div>
     <p id="gateNote" class="small ok">Gate PASS.</p>
     <h3>Operating hypotheses · Grab and Sort</h3>
     <p class="small">One click sets the condition, halts the unit on the shared bus and fills the workbench. The gate must PASS and the note must be saved before restart.</p>
@@ -50,7 +56,7 @@
       <button type="button" class="danger" id="btnHaltCase" data-halt="case_drop">Halt: case drop</button>
       <button type="button" class="danger" id="btnHaltMotor" data-halt="motor_overheat">Halt: motor overheat</button>
       <button type="button" class="danger" id="btnHaltVacuum" data-halt="vacuum_loss">Halt: vacuum loss</button>
-      <button type="button" class="primary" id="btnRepair">Repair + restart</button>
+      <button type="button" class="primary" id="btnRepair">Simulate restart</button>
     </div>
   </section>
   <section class="panel" aria-labelledby="opsTitle">
@@ -137,7 +143,7 @@
       </div>
       <div>
         <h3>Restart rule</h3>
-        <p class="small">Repair and restart is blocked until the gate is PASS and the engineer note is saved. The note, the ECN draft and the release step use the gate values at the time of the note.</p>
+        <p class="small">Repair and restart is blocked until the gate is PASS and the engineer note is saved. Save the note after a passing check. Changed inputs require matching verification.</p>
       </div>
     </div>
   </div>
