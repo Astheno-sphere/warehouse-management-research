@@ -16,34 +16,42 @@ function validate(p){
  }
  q.blocked=p?.blocked===true;return q;
 }
-function start(s,unit,loss){
+function conditions(air,surface,rh,kg,revision,outcome){
+ if(![air,surface,rh,kg].every(Number.isFinite)||air<0||air>40||surface< -10||surface>50||rh<1||rh>100||kg<1||kg>30||!['A','B'].includes(revision)||!['stable','leak'].includes(outcome))return null;
+ const gamma=Math.log(rh/100)+17.62*air/(243.12+air);
+ const dew=243.12*gamma/(17.62-gamma);
+ return {air,surface,rh,kg,revision,outcome,dew,wet:surface<=dew,extra:Number(surface<=dew)+Number(kg>25)};
+}
+function start(s,unit,loss,env){
  const u=s.units.find(x=>x.id===unit);
  if(!u||s.h||!Number.isInteger(loss)||loss<1||loss>5||s.units.indexOf(u)>=s.p.crew)return null;
- return {unit,loss,start:s.t,phase:'Monitoring',samples:[[s.t,62]],low:0};
+ return {unit,env,loss:loss+(env?.extra||0),start:s.t,phase:'Monitoring',samples:[[s.t,62]],low:0};
 }
 function sample(s){
  const x=s.study;if(!x||!['Monitoring','Watch','Follow-up'].includes(x.phase))return false;
  const u=s.units.find(v=>v.id===x.unit);
  if(!u||s.h?.unit===x.unit)return false;
  const follow=x.phase==='Follow-up';
- const value=follow?62+(s.t%3)-1:Math.max(0,62-x.loss*(s.t-x.start));
+ const value=follow?(x.env?.outcome==='leak'?Math.max(0,62-4*(s.t-x.resume)):62+(s.t%3)-1):Math.max(0,62-x.loss*(s.t-x.start));
  x.samples.push([s.t,value]);if(x.samples.length>120)x.samples.shift();
  if(follow){
+  x.low=value<40?x.low+1:0;
+  if(x.low>=3){x.phase='Recurred';x.repeatAt=s.t;return true}
   x.completed=u.done-x.baseline;
   if(x.completed>=3)x.phase='Observed';
   return false;
  }
  x.low=value<40?x.low+1:0;x.phase=value<50?'Watch':'Monitoring';
  if(x.low<3)return false;
- x.phase='Held';x.trip=s.t;return true;
+ x.before=x.samples.slice();x.phase='Held';x.trip=s.t;return true;
 }
 function release(s,proof){
  const x=s.study;
  if(!x||x.phase!=='Held'||!x.ts||proof?.ts!==x.ts||proof.unit!==x.unit||proof.mode!=='vacuum_loss'||!proof.end||!proof.noteId)return false;
- x.phase='Follow-up';x.baseline=s.units.find(u=>u.id===x.unit).done;x.completed=0;x.noteId=proof.noteId;x.resume=s.t;
+ x.low=0;x.phase='Follow-up';x.baseline=s.units.find(u=>u.id===x.unit).done;x.completed=0;x.noteId=proof.noteId;x.resume=s.t;
  return true;
 }
-if(typeof module!=='undefined'){module.exports={schema,defaults,validate,start,sample,release};return}
+if(typeof module!=='undefined'){module.exports={conditions,schema,defaults,validate,start,sample,release};return}
 const get=id=>document.getElementById(id);
 function read(storage,key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
 const recent=()=>read(sessionStorage,'warehouse.flow.1')?.s;
@@ -64,7 +72,7 @@ function renderTrace(x,node){
  const trace=a.map(([t,v])=>X(t)+','+Y(v)).join(' ');
  node.innerHTML='<svg viewBox="0 0 700 175" width="100%" role="img" aria-label="Illustrative vacuum magnitude in kilopascals against simulated seconds" fill="#bfd2e5" font-family="monospace" font-size="13"><rect width="700" height="175" rx="4" fill="#101c29"/>'+lines+'<polyline points="'+trace+'" fill="none" stroke="#6ae6cf" stroke-width="2.5"/><text x="42" y="164">'+first+' s</text><text x="617" y="164">'+last+' s</text><text x="42" y="19">VACUUM MAGNITUDE / kPa</text></svg>';
  const p=document.createElement('p');
- p.textContent=x.unit+' · '+x.phase+' · '+a.at(-1)[1]+' kPa'+(x.trip!=null?' · trip at '+x.trip+' s':'')+(x.resume!=null?' · '+x.completed+'/3 subsequent deliveries · recovery signal assumed':'');
+ p.textContent=x.unit+' · '+x.phase+' · '+a.at(-1)[1]+' kPa'+(x.env?' · Seal '+x.env.revision+' · '+x.env.kg+' kg · '+x.env.rh+'% RH · dew point '+x.env.dew.toFixed(1)+' °C · '+(x.env.wet?'condensation possible':'above dew point'):'')+(x.trip!=null?' · trip at '+x.trip+' s':'')+(x.resume!=null?' · '+x.completed+'/3 subsequent deliveries · simulated recovery':'');
  node.prepend(p);
 }
 const shell=document.querySelector('.robops-shell');
@@ -87,7 +95,7 @@ function controls(){
   Object.assign(input,{min,max,step});input.title=group+' · '+name+' ('+unit+')';
  }
 }
-window.RobStudy={schema,defaults,validate,start,sample,release,persist,renderTrace,context,ledger};
+window.RobStudy={conditions,schema,defaults,validate,start,sample,release,persist,renderTrace,context,ledger};
 if(!get('operations')&&/telemetry\.html|console\.html/.test(location.pathname)){
  const box=document.createElement('section');box.className='study-signal';box.id='studyTrace';strip.after(box)
 }
