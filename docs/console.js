@@ -37,17 +37,26 @@ function calc(logGate) {
   $("sf").textContent = sf.toFixed(2);
   const pass = sf >= 1.5;
   state.gatePass = pass;
+  const meter = $("marginMeter");
+  if (meter) { meter.max = Math.max(4, Math.ceil(sf)); meter.value = sf; }
   $("gate").textContent = pass ? "PASS" : "FAIL";
   $("gate").className = pass ? "ok" : "crit";
   $("picks").textContent = Math.round(180 + l * 104);
   const note = $("gateNote");
   if (note) {
     note.textContent = pass ? "Gate PASS: grip margin holds at SF " + sf.toFixed(2) + " (minimum 1.5)."
-      : "Gate FAIL: SF " + sf.toFixed(2) + " is below 1.5. Raise clamp or friction, lower payload, or slow lift.";
+      : "Gate FAIL: SF " + sf.toFixed(2) + " is below 1.5. Raise clamp or friction, lower payload, and recheck. Lift speed is outside this static model.";
     note.className = "small " + (pass ? "ok" : "crit");
   }
-  const gate = { pass, sf: +sf.toFixed(2), ts: nowIso(), payload: p, clamp: c, friction: +f.toFixed(2), lift: +l.toFixed(2), mode: state.mode || "" };
+  const gate = { unit: state.unit, haltTs: state.haltedAt, pass, sf: +sf.toFixed(2), ts: nowIso(), payload: p, clamp: c, friction: +f.toFixed(2), lift: +l.toFixed(2), mode: state.mode || "" };
   writeJson(KEY_GATE, gate);
+  if (state.mode && !state.released) {
+    state.noteSaved = !!verifiedRepair(readJson(KEY_HALT,null), gate, readJson(KEY_FRACAS,[]));
+    if (!state.noteSaved) {
+      state.ecnReady = false;
+      $("ecnOut").hidden = true;
+    }
+  }
   broadcast();
   if (logGate) busPush(pass ? "GATE" : "GATE_FAIL", "clamp SF " + sf.toFixed(2));
   renderFlow();
@@ -85,8 +94,14 @@ function setHalt(mode, unit) {
 function repair() {
   if (!state.mode || state.released) { stateMsg("No active halt to repair.", "warn"); return; }
   if (!state.gatePass) { stateMsg("Blocked: gate FAIL. Fix clamp, friction, payload or lift speed first.", "crit"); busPush("REPAIR_BLOCKED", "gate FAIL"); return; }
+  const active = readJson(KEY_HALT,null);
+  const proof = verifiedRepair(active, readJson(KEY_GATE,null), readJson(KEY_FRACAS,[]));
+  if (!proof || proof.repairKey !== localRepairKey()) {
+    state.noteSaved = false;
+    renderFlow();
+  }
   if (!state.noteSaved) { stateMsg("Blocked: save the engineer note to FRACAS before restart.", "warn"); busPush("REPAIR_BLOCKED", "engineer note missing"); return; }
-  try { localStorage.removeItem(KEY_HALT); } catch (_) { }
+  try { localStorage.removeItem(KEY_HALT); } catch (_) { stateMsg("Storage unavailable. Release blocked.", "crit"); return; }
   state.released = true;
   busPush("REPAIR", state.mode + " on " + state.unit + " · note saved · gate PASS · human release");
   stateMsg("Released: " + state.unit + " restarted after note and gate check.", "ok");
@@ -174,7 +189,24 @@ function renderDiag() {
   const note = $("note");
   if (note && !note.dataset.touched) note.placeholder = "Example note for " + d.label.toLowerCase() + ": start from the repair steps above, add the root cause and the long-term assembly change.";
 }
+function localRepairKey() {
+  const g = readJson(KEY_GATE,null);
+  if (!g || g.unit !== state.unit || g.mode !== state.mode || g.haltTs !== state.haltedAt ||
+      g.payload !== +$("payload").value || g.clamp !== +$("clamp").value ||
+      g.friction !== +$("friction").value / 100 || g.lift !== +$("lift").value / 100) return null;
+  return repairKey(readJson(KEY_HALT,null),g);
+}
 function renderFlow() {
+  const info = $("repairEvidence");
+  if (info) {
+    const active = state.mode && !state.released;
+    const notes = readJson(KEY_FRACAS,[]);
+    const history = Array.isArray(notes) ? notes.filter(n => n && n.unit === state.unit && n.mode === state.mode && n.repairKey && n.repairKey !== localRepairKey() && Date.parse(n.ts) < Date.parse(state.haltedAt)) : [];
+    const next = !active ? "Select a hypothesis" : !state.gatePass ? "Grip screen failed" :
+      !state.noteSaved ? "Save verification for these inputs" : "Ready for simulated restart";
+    info.textContent = next + (active ? " · " + state.unit + " · " + history.length + " earlier matching notes" : "");
+    info.style.borderLeftColor = !active ? "#8498ad" : !state.gatePass ? "#ff847c" : state.noteSaved ? "#61d8b0" : "#efbf64";
+  }
   const el = $("flow"); if (!el) return;
   const done = { HALT: !!state.mode, DIAGNOSED: !!(state.mode || state.preview), NOTE: !!state.noteSaved, ECN: !!state.ecnReady, GATE: !!state.gatePass, RELEASE: !!state.released };
   let nowFound = false;
@@ -217,18 +249,27 @@ async function saveNote() {
   const text = ($("note").value || "").trim();
   if (!state.mode || state.released) { stateMsg("Blocked: no active halt. Inject a failure first.", "crit"); return; }
   if (text.length < 12) { stateMsg("Write the engineer note first: diagnosis, repair, long-term fix.", "warn"); return; }
+  const savedKey = localRepairKey(), savedHalt = state.haltedAt;
   const rec = {
+    repairKey: savedKey,
     id: "FRACAS-" + Date.now().toString(36).toUpperCase(), ts: nowIso(), unit: state.unit, mode: state.mode,
     gate: state.gatePass ? "PASS" : "FAIL", note: text,
     digest: await digestOf(state.unit + "|" + state.mode + "|" + text)
   };
+  if (savedHalt !== state.haltedAt || savedKey !== localRepairKey() || rec.unit !== state.unit || rec.mode !== state.mode ||
+      state.released || rec.note !== $("note").value.trim()) {
+    stateMsg("Study changed. Review and save again.", "warn"); return;
+  }
   const list = readJson(KEY_FRACAS, []);
   state.fracas = Array.isArray(list) ? list : [];
   state.fracas.unshift(rec);
   writeJson(KEY_FRACAS, state.fracas.slice(0, 30));
-  state.noteSaved = true; state.ecnReady = false;
+  const persisted = (readJson(KEY_FRACAS,[]) || [])[0];
+  if (!persisted || persisted.id !== rec.id) { stateMsg("Note could not be stored.", "crit"); return; }
+  state.noteSaved = !!savedKey; state.ecnReady = false;
   if ($("ecnOut")) $("ecnOut").hidden = true;
-  stateMsg("Saved " + rec.id + " to FRACAS demo store · sha256 " + rec.digest.slice(0, 12) + "…", "ok");
+  if (!savedKey) stateMsg("Observation stored. Save verification again after a passing screen.", "warn");
+  else stateMsg("Saved " + rec.id + " to FRACAS demo store · sha256 " + rec.digest.slice(0, 12) + "…", "ok");
   busPush("ENGINEER_NOTE", state.mode + " on " + state.unit + " · " + rec.id);
   broadcast();
   renderFracas(); renderFlow();
@@ -273,6 +314,14 @@ function syncFromBus() {
       renderAll();
       if ($("scenarioOut")) $("scenarioOut").textContent = isScenario(h.mode) ? "Active hypothesis: " + CONSOLE_MODES[h.mode].label + " · proposed order: " + CONSOLE_MODES[h.mode].order : "";
     }
+  }
+  if (!h && state.mode && !state.released) {
+    state.mode = null; state.noteSaved = false; state.ecnReady = false;
+    $("scenarioOut").textContent = ""; $("ecnOut").hidden = true;
+    renderAll();
+  } else if (h && state.mode && !state.released) {
+    state.noteSaved = !!localRepairKey() && !!verifiedRepair(h,readJson(KEY_GATE,null),readJson(KEY_FRACAS,[]));
+    renderFlow();
   }
   renderTimeline(); renderFracas();
 }
