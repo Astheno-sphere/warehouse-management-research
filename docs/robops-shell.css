@@ -30,3 +30,12 @@ body .robops-shell{background:#0b141e;border-bottom:1px solid #273641;box-shadow
 body .robops-shell strong{font:650 13px system-ui;letter-spacing:.06em;color:#eef5fa}
 body .robops-shell a[aria-current]{background:#133431;color:#86edda;border-color:#24554f}
 @media(max-width:900px){body .robops-shell{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:7px;gap:3px}body .robops-shell strong,body .robops-shell small{display:none}body .robops-shell a{flex:none;padding:9px}}
+
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:20px}
+#metrics div,#proof{background:#0c1620;border:1px solid #2c4252;border-radius:8px;padding:15px}
+#metrics strong{font:600 24px system-ui;color:#87e9d4}
+#proof{white-space:pre-line;overflow-wrap:anywhere;line-height:2;margin:12px 0;border-left:3px solid #5dd4c0}
+#cases{max-height:320px;overflow:auto;margin-top:18px}#cases button{display:block;width:100%;text-align:left;margin:6px 0}
+#rank progress{display:block;margin:5px 0 14px;height:9px}#upload{max-width:100%;width:230px}#threshold{width:100px;background:#0a141f;border:1px solid #52697b;border-radius:6px;color:white;padding:9px}
+#signal{background:repeating-linear-gradient(#203242 0 1px,transparent 1px 25%),#09121c;border-radius:8px}
+#reliability h2{margin-top:8px}#reliability small{letter-spacing:.06em}

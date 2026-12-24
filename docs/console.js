@@ -84,6 +84,7 @@ function setHalt(mode, unit) {
   if ($("ecnOut")) $("ecnOut").hidden = true;
   if ($("noteState")) stateMsg("", "");
   writeJson(KEY_HALT, { mode: state.mode, unit: state.unit, ts: state.haltedAt, state: "HALTED" });
+  window.captureStudy?.(readJson(KEY_HALT,null));
   applyEffect(mode);
   calc(false);
   renderAll();
@@ -102,6 +103,7 @@ function repair() {
   }
   if (!state.noteSaved) { stateMsg("Blocked: save the engineer note to FRACAS before restart.", "warn"); busPush("REPAIR_BLOCKED", "engineer note missing"); return; }
   try { localStorage.removeItem(KEY_HALT); } catch (_) { stateMsg("Storage unavailable. Release blocked.", "crit"); return; }
+  window.captureStudy?.(active,proof);
   state.released = true;
   busPush("REPAIR", state.mode + " on " + state.unit + " · note saved · gate PASS · human release");
   stateMsg("Released: " + state.unit + " restarted after note and gate check.", "ok");

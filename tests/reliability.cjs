@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {parseTrace,summarize,stats}=require('../docs/console-reliability.js');
+const rows=parseTrace('time_s,value\n0,3\n1,6\n2,8\n3,1\n4,9');
+assert.deepEqual(summarize(rows,5),{peak:9,above:3,episodes:2});
+for(const bad of ['a,b\n0,1\n1,2','time_s,value\n0,1\n0,2','time_s,value\n1,NaN\n2,2'])assert.throws(()=>parseTrace(bad));
+const db={},window={};
+vm.runInNewContext(fs.readFileSync(require.resolve('../docs/console-reliability.js'),'utf8'),{window,document:{getElementById:()=>null},localStorage:{getItem:k=>db[k],setItem:(k,v)=>db[k]=v}});
+const h={unit:'CP-007',mode:'vacuum_loss',ts:'2025-01-01T00:00:00Z'};
+window.captureStudy(h);window.captureStudy(h,null,{stock:4});window.captureStudy(h,{id:'A'});
+window.captureStudy({...h,ts:'2099-01-01T00:00:00Z'});
+const history=JSON.parse(db['warehouse.incident.v1']);
+assert.equal(history.length,2);assert.equal(history[1].frame.stock,4);assert.equal(stats(history).repeats,1);
+assert.equal(stats(history).closed,1);assert.equal(stats([]).mean,null);
+console.log('Signal validation, incident linkage and recurrence passed');

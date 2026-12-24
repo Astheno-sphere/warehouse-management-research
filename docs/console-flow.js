@@ -90,6 +90,7 @@ else{
  const held=()=>{try{return JSON.parse(localStorage.getItem('warehouse_halt'))}catch{return null}};
  function sync(){
   const h=held();
+  if(h&&h.ts!==s.h?.ts)window.captureStudy?.(h,null,{t:s.t,waiting:s.queue.length,stock:s.stock,shipped:s.shipped,parameters:{...s.p},mission:s.units.find(u=>u.id===h.unit)?.job?.id||null});
   if(JSON.stringify(h)===JSON.stringify(s.h))return;
   event(s,h?.unit||s.h?.unit,h?'Halt · '+h.mode:'Shared halt cleared');
   s.h=h;if(h)selected=h.unit;
@@ -180,7 +181,7 @@ else{
   event(s,'Study','Preset · '+k);record()
  };
  let timer;
- function speed(){clearInterval(timer);timer=setInterval(()=>{if(run&&!document.hidden)advance()},1000/parseInt($('rate').value))}
+ function speed(){clearInterval(timer);timer=setInterval(()=>{if(run&&!document.hidden&&!$('operations').hidden)advance()},1000/parseInt($('rate').value))}
  $('rate').onchange=speed;
  sync();record();speed();
 }
