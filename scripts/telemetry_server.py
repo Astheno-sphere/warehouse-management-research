@@ -13,7 +13,7 @@ TOKEN = os.environ.get("TELEMETRY_TOKEN")  # env only, never repo/chat
 WEBHOOK = os.environ.get("ALERT_WEBHOOK_URL")
 ASSET_TYPES = {".svg": "image/svg+xml", ".png": "image/png",
                ".jpg": "image/jpeg", ".webp": "image/webp"}
-PAGES = {"/dashboard": "dashboard.html", "/telemetry.html": "docs/telemetry.html",
+PAGES = {"/machine.html":"docs/machine.html", "/god-panel.html":"docs/god-panel.html", "/index.html":"docs/index.html", "/dashboard": "dashboard.html", "/telemetry.html": "docs/telemetry.html",
          "/console.html": "docs/console.html", "/preview-merged.html": "docs/preview-merged.html"}
 def notify(alert_list):
     if not WEBHOOK or not alert_list: return
@@ -53,7 +53,7 @@ class H(BaseHTTPRequestHandler):
             page = pathlib.Path(PAGES.get(path, "dashboard.html"))
             if not page.is_file(): return self._send({"error":"not found"},404)
             return self._send_file(page, "text/html")
-        if (path.startswith(("/telemetry-", "/console-")) or path in ("/console.css", "/console.js")) and path.endswith((".css", ".js")):
+        if (path.startswith(("/telemetry-", "/console-", "/science-")) or path in ("/console.css", "/console.js", "/robops-shell.css", "/concordance.js")) and path.endswith((".css", ".js")):
             name = pathlib.Path(path).name
             target = pathlib.Path("docs") / name
             if path == "/" + name and target.is_file():
