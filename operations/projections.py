@@ -13,6 +13,7 @@ from typing import Any, Mapping
 from contracts.events import digest
 from contracts.states import TransitionError, transition as state_transition
 from operations.incident_events import apply_incident_events, evidence_count, after_transition, transition_guard
+from operations.maps import handle_map_event, new_map_state
 from operations.missions import (
     after_mission_transition, expire_queues, handle_mission_event,
     mission_transition_guard, new_mission_state,
@@ -38,6 +39,7 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
     evidence_counts: Counter[str] = Counter()
     event_index: list[dict[str, Any]] = []
     mission_state = new_mission_state()
+    map_state = new_map_state()
 
     def violate(event: Mapping[str, Any], reason: str) -> None:
         violations.append({"event_id": event.get("event_id"),
@@ -374,10 +376,18 @@ def project(replay_result: Mapping[str, Any]) -> dict[str, Any]:
         if etype in ("mission.queued", "mission.workflow.frozen", "dispatch.requested"):
             handle_mission_event(event, missions, mission_state, violate)
             continue
+        if etype in ("map.published", "map.zone.defined", "zone.state.changed"):
+            handle_map_event(event, map_state, violate)
+            continue
+        if etype == "pose.observed":
+            if asset_of(event) is None:
+                continue
+            handle_map_event(event, map_state, violate)
+            continue
         violate(event, f"no projection handler for event_type {etype}")
     apply_incident_events(accepted, incidents, violate)
     return finalize_projection(
         replay_result, assets=assets, modes=modes, observations=observations,
         orders=orders, missions=missions, incidents=incidents, screens=screens,
         event_index=event_index, evidence_counts=evidence_counts,
-        mission_state=mission_state, violations=violations)
+        mission_state=mission_state, map_state=map_state, violations=violations)
