@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {rates36,link36}=require('../docs/console-reliability.js');
+const rows=['A','A','B',null,'B'].map((revision,id)=>({id,mode:id===4?'other':'vacuum_loss',trace:{env:{revision}}}));
+assert.deepEqual(rates36(rows,{A:500,B:200}).map(x=>x.rate),[4,5]);
+assert.deepEqual(rates36(rows,{A:0,B:Infinity}).map(x=>x.rate),[null,null]);
+const m={incident:1,beforeHash:'a',afterHash:'b'};
+assert.throws(()=>link36(rows,2,m));
+link36(rows,1,m);
+assert.throws(()=>link36(rows,1,m));
+assert.equal(JSON.parse(JSON.stringify(rows))[1].measurements.length,1);
