@@ -76,3 +76,12 @@ body:has(.study-strip) :is(#wbTitle,#designTitle,#frTitle,#bench){scroll-margin-
 #operations #risk34{grid-column:1/-1;font:13px system-ui;color:#2149a0}
 #patterns34 p{border-left:2px solid #64dcc7;padding-left:10px}
 #overlay34{background:#09131d}#overlay34[hidden]{display:none}
+body .robops-shell{display:flex;flex-wrap:nowrap;align-items:center;overflow-x:auto;white-space:nowrap;gap:4px;background:#101c2a;padding:10px 2.5vw;border:0;font:13px system-ui}
+body .robops-shell a{padding:9px 11px;color:#dce5ef;border-radius:4px;text-decoration:none}
+body .robops-shell strong{margin-right:14px;letter-spacing:.07em}
+body .robops-shell a[aria-current],body .robops-shell a:hover{background:#253e54;color:white}
+body .robops-shell a[href="replay.html"]{color:#82e5d1}
+body :is(button,input,select,a):focus-visible{outline:3px solid #438ce4;outline-offset:3px}
+body :is(main,.lab) :is(h1,h2,h3,button,select,input){font-family:system-ui,sans-serif;letter-spacing:normal}
+body main :is(article,aside){border-radius:5px}
+body main :is(button,select,input){border-radius:4px}
