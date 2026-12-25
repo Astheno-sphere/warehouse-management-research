@@ -5,7 +5,7 @@ function page(name){
  let strip;const nodes={},html=fs.readFileSync('docs/'+name+'.html','utf8');
  function el(){return {style:{},hidden:false,value:'',dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},addEventListener(k,v){this['on'+k]=v},querySelector:()=>el(),querySelectorAll:()=>[],prepend(){},append(){},appendChild(){},replaceChildren(...items){this.items=items},after(){},scrollIntoView(){}}}
  for(const [,tag,id] of html.matchAll(/(<[^>]*? id="([^"]+)"[^>]*>)/g))nodes[id]={...el(),id,value:tag.match(/value="([^"]*)"/)?.[1]||''};
- let timer;const c={crypto:require('crypto').webcrypto,TextEncoder,console,document:{addEventListener(){},getElementById:k=>nodes[k],querySelector:()=>({after:x=>strip=x}),querySelectorAll:()=>[],createElement:el},location:{hash:'',pathname:name+'.html'},Option:class{},structuredClone,setInterval:f=>timer=f,clearInterval(){},setTimeout(){},addEventListener(){},sessionStorage:storage,localStorage:storage};
+ let timer;const c={crypto:require('crypto').webcrypto,TextEncoder,URLSearchParams,console,document:{addEventListener(){},getElementById:k=>nodes[k],querySelector:()=>({after:x=>strip=x}),querySelectorAll:()=>[],createElement:el},location:{hash:'',pathname:name+'.html'},Option:class{},structuredClone,setInterval:f=>timer=f,clearInterval(){},setTimeout(){},addEventListener(){},sessionStorage:storage,localStorage:storage};
  c.window=c;vm.createContext(c);
  for(const [,src] of html.matchAll(/<script src="([^"?]+)/g))vm.runInContext(fs.readFileSync('docs/'+src,'utf8'),c,{filename:src});
  return {nodes,c,strip,tick:()=>timer()};

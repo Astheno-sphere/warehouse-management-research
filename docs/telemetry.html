@@ -7,8 +7,8 @@
 <meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data, a live signal console and a local live API mode.">
 <title>Fleet reliability | Warehouse engineering system</title>
 <link rel="stylesheet" href="telemetry-viz.css?v=45">
-<link rel="stylesheet" href="robops-shell.css?v=45"></head>
-<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="replay.html?v=45">Guided demo</a><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html?v=46">Fleet</a><a href="god-panel.html?v=46#reliability">Reliability</a><a href="telemetry.html?v=45" aria-current="page">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="index.html?v=46#parameters">Operating limits</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
+<link rel="stylesheet" href="robops-shell.css?v=47"></head>
+<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="replay.html?v=45">Guided demo</a><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html?v=47">Fleet</a><a href="god-panel.html?v=47#reliability">Reliability</a><a href="telemetry.html?v=47" aria-current="page">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="index.html?v=46#parameters">Operating limits</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav>
 <div class="backdrop" aria-hidden="true"></div>
 <header class="site-head">
   <div class="eyebrow">Warehouse engineering system · Solwr-centred study</div>
@@ -35,7 +35,7 @@
     <div class="viz-actions" role="group" aria-label="Telemetry view controls">
       <button type="button" class="btn" id="btnFreeze" aria-pressed="false">Freeze</button>
       <button type="button" class="btn" id="btnAuto" aria-pressed="true">Autoscale Y</button>
-      <button type="button" class="btn" id="btnLive">Live</button>
+      <button type="button" class="btn" id="btnLive">Follow latest</button>
       <button type="button" class="btn" id="btnReset">Reset view</button>
       <button type="button" class="btn" id="btnCsv">Export CSV</button>
       <button type="button" class="btn" id="btnPng">Save PNG</button>
@@ -73,6 +73,7 @@ Sample age and gaps over 0.6 s in the last 50 readings. Stale after 1 s. Pausing
     <canvas id="liveChart" tabindex="0" role="img" aria-label="Four stacked time-series tracks for clamp force, motor temperature, battery state and picks per hour. Use arrow keys to pan, plus and minus to zoom, Home to reset."></canvas>
     <div id="chartTip" hidden></div>
   </div>
+  <p class="small">Amber band · watch　 Red band · critical　 Breaks · no samples for over 600 ms. Clamp limits apply during grip.</p>
   <div class="legend" id="legend" aria-label="Signal visibility"></div>
   <div class="strip-wrap">
     <canvas id="stateStrip" aria-label="Signal state timeline over the last 24 seconds"></canvas>
@@ -207,11 +208,11 @@ Sample age and gaps over 0.6 s in the last 50 readings. Stale after 1 s. Pausing
 <script src="console-study.js"></script><script src="console-reliability.js"></script><script src="console-data.js"></script>
 <script src="console-scenarios.js"></script>
 <script src="console-scenarios2.js"></script>
-<script src="telemetry-data.js"></script>
-<script src="telemetry-chart.js"></script>
-<script src="telemetry-model.js"></script>
+<script src="telemetry-data.js?v=47"></script>
+<script src="telemetry-chart.js?v=47"></script>
+<script src="telemetry-model.js?v=47"></script>
 <script src="telemetry-orders.js"></script>
-<script src="telemetry-viz.js?v=45"></script><script src="telemetry-investigate.js"></script>
+<script src="telemetry-viz.js?v=47"></script><script src="telemetry-investigate.js"></script>
 <script>
 (function () {
   var el = document.getElementById("haltState");

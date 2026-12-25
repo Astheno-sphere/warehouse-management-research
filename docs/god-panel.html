@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fleet operations | Warehouse RobOps</title>
-<link rel="stylesheet" href="robops-shell.css?v=45"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="replay.html?v=45">Guided demo</a><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html?v=46" aria-current="page">Fleet</a><a href="god-panel.html?v=46#reliability">Reliability</a><a href="telemetry.html?v=45">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="index.html?v=46#parameters">Operating limits</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><style>
+<link rel="stylesheet" href="robops-shell.css?v=47"></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="replay.html?v=45">Guided demo</a><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html?v=47" aria-current="page">Fleet</a><a href="god-panel.html?v=47#reliability">Reliability</a><a href="telemetry.html?v=47">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="index.html?v=46#parameters">Operating limits</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><style>
 *{box-sizing:border-box}body{margin:0;background:#080f17;color:#b9cbd9;font:15px/1.5 system-ui;--line:#263848;--mint:#60e0ce}
 main{max-width:1310px;margin:auto;padding:clamp(12px,3vw,42px)}h1,h2,b,strong{color:#f3f8ff}h1{font-size:clamp(24px,3vw,36px);margin:4px 0}h2{font-size:17px;margin:0 0 12px}small,#time{font:13px monospace;color:var(--mint)}.row,#stats,.layout{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
 article,aside,#stats{border:1px solid var(--line);background:#0e1925;padding:clamp(12px,2vw,24px);border-radius:12px;margin:14px 0}
@@ -123,7 +123,7 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 #screen38{font-weight:600;color:#edf5fc;line-height:1.6}#screen38:not(:empty){background:#122638;padding:12px;border-left:3px solid #8babc8}#reliability #next38{color:#cedce8}#reliability #audit38 h2{color:#fff}
 #overlay34{border-radius:4px}
 @media(max-width:760px){#steps38,.limits38{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><link rel="stylesheet" href="console-shift.css?v=46">
+</style><link rel="stylesheet" href="console-shift.css?v=47">
 <main id="operations"><div class="row"><div><small>WAREHOUSE 01 / SIMULATED</small><h1>Fleet operations</h1></div>
 <div class="row"><span id="time"></span><button id="play">Pause</button><button id="step">+1 s</button><select aria-label="Playback speed" id="rate"><option>1×</option><option selected>2×</option><option>5×</option><option>10×</option></select><button id="reset">Reset run</button></div></div>
 <nav class="tools" aria-label="Engineering tools"><a href="#shiftLog">Handoff</a><a href="#plans">Plan changes</a><a href="#conditions">Parameters</a><a href="#sweep">Capacity matrix</a><a href="#trial">Vacuum trial</a><a href="#incident30">Fault injection</a><a href="#repair">Repair tests</a><a href="#reliability" id="traceLink">CSV analysis</a></nav>
@@ -138,9 +138,9 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <article id="chart46"><div class="row"><h2>Demand and pallet supply</h2><span id="scale"></span></div>
 <div class="plot46"><svg id="trend" viewBox="0 0 640 184" width="100%" aria-label="Waiting jobs and ready pallets by second"></svg></div>
 <small>Amber · waiting jobs　 Teal · ready pallets　 Shaded · hold<br>Select a time on the plot or use the review slider to inspect that frame.</small></article>
-<article id="plans"><div class="row"><h2>Five-minute dispatch comparison</h2><button id="plan46">Pause and compare</button></div>
+<article id="plans"><div class="row"><h2>Dispatch comparison</h2><label>Horizon <select id="horizon47"><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label><button id="plan46">Pause and compare</button></div>
 <p>Test one change at a time against the current queue, service orders and holds. Lower queue time means less accumulated waiting across all jobs.</p>
-<div class="scroll" id="planRows"></div><p id="planNote" role="status"></p><button hidden id="undo46">Undo last change</button></article>
+<p id="proposal47"></p><div class="scroll" id="planRows"></div><p id="planNote" role="status"></p><button hidden id="undo46">Undo last change</button></article>
 <div id="experiment35"><section id="trial" class="trial31">
   <div><h2>Vacuum loss trial</h2><p id="trialState">Choose a picker. Run a controlled drop in vacuum, then review the repair evidence.</p></div>
   <label>Loss per second <select id="loss31"><option value="1">1 kPa</option><option value="2" selected>2 kPa</option><option value="5">5 kPa</option></select></label>
@@ -164,9 +164,9 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <div><aside id="desk43">
 <div class="row"><h2>Dispatch &amp; service</h2><small>SIM</small></div>
 <p id="alerts43"></p><div id="kpi43"></div>
-<p id="ages43"></p>
+<p id="ages43"></p><div id="open47"></div>
 <table><thead><tr><th>Picker</th><th>Charge</th><th>State</th><th>Jobs</th></tr></thead><tbody id="robots43"></tbody></table>
-<div class="pair43"><label>Dispatch priority<select id="policy43"><option value="balanced">Fewest deliveries</option><option value="energy">Highest charge</option><option value="leastWait">Least prior wait</option></select></label>
+<div class="pair43"><label>Dispatch priority<select id="policy43"><option value="balanced">Fewest deliveries</option><option value="energy">Highest charge</option><option value="leastWait">Least prior wait</option><option value="deadline">Earliest deadline</option></select></label>
 <label>New job target<select id="target43"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option><option value="180">180 s</option></select></label></div>
 <div class="row"><select id="unit43" aria-label="Service picker"><option>CP-007</option><option>CP-014</option><option>CP-003</option></select><span id="supplies43"></span><button id="supply43">Receive kit</button></div>
 <p id="forecast46"></p><p id="detail43"></p><p id="reliability44"></p><div class="row"><button id="order43">Schedule service</button><button id="charge43">Charge to 100%</button></div>
@@ -182,9 +182,9 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Charge below or at <output id="reserveOut"></output><input id="reserve" type="range" min="15" max="50"></label><label>Pickers on shift <output id="crewOut"></output><input id="crew" type="range" min="1" max="3"></label>
 <label>Charge % / s <output id="chargeOut"></output><input id="charge" type="range" min="1" max="5"></label>
 <label>Drain % / job <output id="drainOut"></output><input id="drain" type="range" min="1" max="15"></label></fieldset>
-<button id="sweep" style="width:100%">Run 25 capacity scenarios</button><label>Load study settings <input type="file" id="load31" accept=".json"></label><div id="forecast"></div><button id="compare">Compare next 10 minutes</button><div id="alternatives" aria-live="polite"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Off-shift pickers finish assigned work. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
+<button id="sweep" style="width:100%">Run 25 capacity scenarios</button><label>Load study settings <input type="file" id="load31" accept=".json"></label><div id="forecast"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Off-shift pickers finish assigned work. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
 <p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
-<a href="machine.html#cycle">Separate motion study →</a></details></aside><aside id="incident30"><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html?v=45">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
+<a href="machine.html#cycle">Separate motion study →</a></details></aside><aside id="incident30"><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html?v=47">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
 
 <aside id="shiftLog"><h2>Shift handoff</h2>
 <p id="scope46">Local simulation · notes stay in this browser. Export a copy for the next shift.</p>
@@ -222,6 +222,6 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Seal A · hours<input id="hoursA" type="number" min="0" step="any"></label>
 <label>Seal B · hours<input id="hoursB" type="number" min="0" step="any"></label>
 <div id="rates36" aria-live="polite"></div></details><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=42"></script><script src="console-reliability.js?v=42"></script><script src="operations.js?v=44"></script><script src="console-shift.js?v=46"></script><script src="console-flow.js?v=46"></script></body></html>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=42"></script><script src="console-reliability.js?v=42"></script><script src="operations.js?v=47"></script><script src="console-shift.js?v=47"></script><script src="console-flow.js?v=47"></script></body></html>
 
 

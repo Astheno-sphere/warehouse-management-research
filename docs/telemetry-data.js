@@ -15,9 +15,9 @@ const EMPTY = "off";
 const fallback = {
   events: 237, assets: 20,
   pareto: [
-    { mode: "case_drop", events: 43, cumulative_share: .30 },
-    { mode: "scanner_false_stop", events: 74, cumulative_share: .50 },
-    { mode: "vacuum_loss", events: 35, cumulative_share: .65 },
+    { mode: "scanner_false_stop", events: 74, cumulative_share: 74/237 },
+    { mode: "case_drop", events: 43, cumulative_share: 117/237 },
+    { mode: "vacuum_loss", events: 35, cumulative_share: 152/237 },
     { mode: "throughput_miss", events: 33, cumulative_share: .78 }],
   alerts: [
     { asset_id: "CP-007", status: "CRITICAL", health_score: 62, rul_days_proxy: 18, top_mode: "vacuum_loss" },
