@@ -19,3 +19,7 @@ assert.equal(x.ops.completed,1);assert.equal(x.ops.onTime,0);
 x.p.blocked=true;for(let i=0;i<100;i++)tick(x);
 assert(ops.summary(x).late>0);
 console.log('Service, holds, kit reservation, charging, dispatch and deadlines passed');
+assert.equal(u.closures,1);assert.equal(u.closedSeconds,1);
+assert.equal(u.discharge,s.p.drain);
+assert.throws(()=>ops.configuration({policy:'energy',target:0}));
+assert.deepEqual(ops.configuration({policy:'balanced',target:120}),{policy:'balanced',target:120});
