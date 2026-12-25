@@ -126,3 +126,10 @@ body #reliability #metrics strong{font:600 23px system-ui}
  body #reliability .layout>div{min-width:0}
  body #reliability article{overflow-x:auto}
 }
+body .robops-shell{overflow:visible;flex-wrap:wrap;white-space:normal}
+body .robops-shell small{display:none}
+body .robops-shell a{padding:9px clamp(5px,.65vw,12px)}
+body:has(#operations:not([hidden])) .study-strip{display:none}
+@media(max-width:1200px){body .robops-shell strong{display:none}}
+@media(max-width:1040px){body .robops-shell{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:640px){body .robops-shell{grid-template-columns:repeat(3,minmax(0,1fr))}body .robops-shell a{padding:8px 2px;overflow-wrap:anywhere}}

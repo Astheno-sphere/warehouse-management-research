@@ -10,7 +10,7 @@ function estimate(p) {
   const picks = 3600/cycle * Math.min(p.duty/100, runtime/(runtime+downtime/60));
   const inspected = Math.min(p.arrivals,p.capacity);
   const accepted = p.vision >= p.grade ? inspected*(1-p.reject/100) : 0;
-  return {stop, torque, runtime, downtime, picks, accepted,
+  return {cycle,stop, torque, runtime, downtime, picks, accepted,
     review: inspected-accepted, queue:p.arrivals-inspected,
     clearance:(p.aisle-Math.max(p.width,p.carton))/2,
     opening:p.rack-p.carton, margin:Math.min(p.zone,p.scanner)-stop};
@@ -49,7 +49,7 @@ else (() => {
     ${fields.map(([key,label,unit,min,max,step,value])=>`
       <label for="op-${key}">${label} <output for="op-${key}"></output></label>
       <input type="range" id="op-${key}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${value}">`).join('')}</section>`).join('')+
-    '</div><p>Planning estimates only. Travel assumes constant braking after delay and two driven wheels without losses. Fit assumes centered loads. Picks use 6 m travel, a round trip lift, 4 s handling and full charging plus handling time. Below minimum confidence the entire inspected batch goes to review. These estimates cannot release a hold.</p>';
+    '</div><div class="quick"><a id="test47">Compare in Fleet<span id="transfer47"></span></a></div><p>Planning estimates only. Travel assumes constant braking after delay and two driven wheels without losses. Fit assumes centered loads. Picks use 6 m travel, a round trip lift, 4 s handling and full charging plus handling time. Below minimum confidence the entire inspected batch goes to review. These estimates cannot release a hold.</p>';
   const sliders=[...root.querySelectorAll('input')];
   const panels=root.querySelectorAll('.readout');
   const bench=['speed','mass','payload','lift','battery'].map(k=>document.getElementById(k));
@@ -61,6 +61,15 @@ else (() => {
       el.previousElementSibling.querySelector('output').textContent=el.value+' '+el.dataset.unit;
     }
     const r=estimate(p);
+    const proposal={pick:Math.round(r.cycle),inspect:Math.round(3600/p.capacity),
+      reject:p.vision<p.grade?100:Math.round(p.reject/5)*5};
+    const outside=proposal.pick>45||proposal.pick<10||proposal.inspect>35||proposal.inspect<4;
+    const link=document.getElementById('test47');
+    if(outside)link.removeAttribute('href');
+    else link.href='god-panel.html?v=47&'+new URLSearchParams(proposal)+'#plans';
+    document.getElementById('transfer47').textContent=outside?
+      'Outside fleet model · pick must be 10–45 s and inspection 4–35 s.':
+      'Preview only · '+proposal.pick+' s pick, '+proposal.inspect+' s inspection, '+proposal.reject+'% diverted. Rounded to fleet increments.';
     function show(i,title,value,detail,ratio,warn){
       panels[i].classList.toggle('warning',warn);
       panels[i].innerHTML=`<small>${title}</small><strong>${value}</strong><div><i style="width:${Math.min(100,100*ratio)}%"></i></div>${detail}`;

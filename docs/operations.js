@@ -10,7 +10,7 @@ function audit(s,unit,action){
 }
 function command(s,id,action,value){
  const o=state(s),u=s.units.find(x=>x.id===id);
- if(action==='policy'&&['balanced','energy','leastWait'].includes(value)){
+ if(action==='policy'&&['balanced','energy','leastWait','deadline'].includes(value)){
   o.policy=value;audit(s,'Fleet','Dispatch · '+value);return true;
  }
  if(action==='target'&&Number.isInteger(value)&&value>=20&&value<=300){
@@ -54,7 +54,7 @@ function compare(s,a,b){
 }
 function configuration(data){
  const policy=data?.policy,target=data?.target;
- if(!['balanced','energy','leastWait'].includes(policy)||![30,60,120,180].includes(target))throw Error('Invalid dispatch settings');
+ if(!['balanced','energy','leastWait','deadline'].includes(policy)||![30,60,120,180].includes(target))throw Error('Invalid dispatch settings');
  return {policy,target};
 }
 function account(s){

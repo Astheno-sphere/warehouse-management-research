@@ -2,10 +2,19 @@
 (function(){
 'use strict';
 const flow=typeof module==='undefined'?null:require('./console-flow.js');
-function comparePlans(s){
+function benchInputs(search){
+ const query=new URLSearchParams(search);
+ const read=k=>query.has(k)?Number(query.get(k)):NaN;
+ const pick=read('pick'),inspect=read('inspect'),reject=read('reject');
+ if(![pick,inspect,reject].every(Number.isInteger)||pick<10||pick>45||
+    inspect<4||inspect>35||reject<0||reject>100||reject%5)return null;
+ return {pick,inspect,reject};
+}
+function comparePlans(s,seconds=300,bench=null){
  const advance=flow?flow.tick:tick;
  const cases=[
   ['Current settings',{}],
+  ...(bench?[[ 'Bench proposal',bench ]]:[]),
   ['Inspect faster',{inspect:Math.max(4,s.p.inspect-4)}],
   ['Reduce rejects',{reject:Math.max(0,s.p.reject-10)}],
   ['Shorten pick',{pick:Math.max(10,s.p.pick-4)}],
@@ -19,7 +28,7 @@ function comparePlans(s){
   Object.assign(n.p,patch);
   const onTime=n.ops?.onTime||0;
   let peak=n.queue.length,waiting=0;
-  for(let i=0;i<300;i++){
+  for(let i=0;i<seconds;i++){
    advance(n);
    peak=Math.max(peak,n.queue.length);
    waiting+=n.queue.length;
@@ -45,7 +54,7 @@ function signal(f){
  if(f.units.some(u=>u.done-(u.lastService||0)>=20&&!u.service))return ['Service due','A picker reached the 20-job filter interval.','#desk43','Plan service'];
  return ['Flow running',f.waiting+' waiting · '+(f.owner?f.owner+' owns the exit':'exit available'),'#trial','Run vacuum trial'];
 }
-if(flow){module.exports={comparePlans,serviceForecast,signal};return}
+if(flow){module.exports={benchInputs,comparePlans,serviceForecast,signal};return}
 const $=id=>document.getElementById(id);
 const labels={inspect:'Inspection s',pick:'Pick s',reject:'Reject %',transfer:'Transfer s',blocked:'Closed',reserve:'Reserve %',crew:'Crew'};
 function graph(history,review){
@@ -141,7 +150,10 @@ function paint(f,locked,selected,history,review){
  const step=f.h?1:({Monitoring:0,Watch:0,'Follow-up':3,Observed:4,'Release unconfirmed':2}[f.study?.phase]??-1);
  $('path46').innerHTML=phases.map((name,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+name+'</span>').join('');
  graph(history,review);
+ $('horizon47').disabled=locked;
  $('plan46').disabled=locked||['Monitoring','Watch','Follow-up'].includes(f.study?.phase);
 }
-window.Shift46={paint,comparePlans,labels};
+const bench=benchInputs(location.search);
+if(bench)$('proposal47').textContent='Bench proposal · '+bench.pick+' s pick, '+bench.inspect+' s inspection, '+bench.reject+'% diverted. This row combines all three settings. Matching settings are omitted.';
+window.Shift46={paint,comparePlans,labels,bench};
 })();

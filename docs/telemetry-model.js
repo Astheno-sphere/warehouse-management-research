@@ -152,7 +152,7 @@ function computeAlarm() {
   }
   if (faultUntil && now < faultUntil) return { level: "crit", text: `ALARM: vacuum loss on ${currentUnit} (synthetic fault)` };
   for (const s of SIGNALS) {
-    if (s.lastState === "crit") return { level: "crit", text: `ALARM: ${s.label} below limit on ${currentUnit}` };
+    if (s.lastState === "crit") return { level: "crit", text: `ALARM: ${s.label} ${s.direction==="high"?"above":"below"} limit on ${currentUnit}` };
   }
   if (apiLive) {
     const a = lastApiAlerts.find(x => String(x.asset_id) === currentUnit);

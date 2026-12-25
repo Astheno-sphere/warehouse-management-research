@@ -39,3 +39,8 @@
 #shiftLog [hidden]{display:none!important}
 #notes46{overflow:auto;max-height:320px;padding-left:20px;overflow-wrap:anywhere}
 #notes46 li{padding:10px 0;border-top:1px solid #d2dbe3}
+#open47{max-height:116px;overflow:auto;font:13px/1.75 ui-monospace,monospace;background:#f2f6fa;margin:8px 0}
+#open47 div{padding:2px 8px;border-bottom:1px solid #dae4ed}
+#open47 .late{color:#962e14;background:#fff1e7}
+#operations #plan46{background:#164daa;color:white}
+#operations #map30 #reason{display:none}

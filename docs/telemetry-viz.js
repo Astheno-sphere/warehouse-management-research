@@ -10,6 +10,7 @@ function buildLegend() {
   }
 }
 function setFrozen(next) {
+  if(next && follow)viewEnd=performance.now();
   frozen = next;
   $("btnFreeze").setAttribute("aria-pressed", String(frozen));
   $("btnFreeze").textContent = frozen ? "Resume" : "Freeze";
@@ -96,7 +97,7 @@ function wireChart() {
 function wireControls() {
   $("btnFreeze").addEventListener("click", () => setFrozen(!frozen));
   $("btnAuto").addEventListener("click", () => { autoscale = !autoscale; $("btnAuto").setAttribute("aria-pressed", String(autoscale)); pushLog(autoscale ? "Autoscale on · Y fits the visible samples" : "Autoscale off · fixed gauge ranges", "info"); scheduleRender(); });
-  $("btnLive").addEventListener("click", () => { follow = true; hover = null; scheduleRender(); pushLog("Back to live window", "info"); });
+  $("btnLive").addEventListener("click", () => { if(frozen)setFrozen(false); follow = true; hover = null; scheduleRender(); pushLog("Back to live window", "info"); });
   $("btnReset").addEventListener("click", resetView);
   $("btnCsv").addEventListener("click", exportCsv);
   $("btnPng").addEventListener("click", savePng);

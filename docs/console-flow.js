@@ -7,6 +7,7 @@ function initial(){
   units:['CP-007','CP-014','CP-003'].map(id=>({id,age:0,done:0,soc:90,wait:0,job:null,phase:'Idle'}))};
 }
 function event(s,id,msg){s.events.unshift([s.t,id,msg]);s.events.length=Math.min(60,s.events.length)}
+function due(job){return job.start+(job.target??60)-1}
 function tick(s,report=()=>{}){
  function log(u,action){
   for(const stop of u.job.stops||[])report({...stop,action,unit:u.id,at:s.t});
@@ -24,6 +25,7 @@ function tick(s,report=()=>{}){
    event(s,'SR-001',fail?'Pallet diverted':'Pallet accepted');
   }
  }
+ if(s.ops.policy==='deadline')s.queue.sort((a,b)=>due(a)-due(b)||a.id-b.id);
  for(const u of [...units].sort((a,b)=>Ops43.compare(s,a,b))){
   if(s.h?.unit===u.id){
    const returnable=u.phase==='Travel'&&s.owner!==u.id;
@@ -55,7 +57,8 @@ function tick(s,report=()=>{}){
    if(u.age===u.duration)u.ready=s.t;
   }else u.phase='Queue exit';
  }
- const candidates=units.filter(u=>u.phase==='Queue exit').sort((a,b)=>a.ready-b.ready);
+ const candidates=units.filter(u=>u.phase==='Queue exit').sort((a,b)=>
+  (s.ops.policy==='deadline'?due(a.job)-due(b.job):0)||a.ready-b.ready);
  if(!s.owner&&candidates.length&&!p.blocked)s.owner=candidates[0].id;
  for(const u of candidates){
   if(s.owner!==u.id||p.blocked){u.wait++;u.phase=p.blocked?'Exit closed':'Queue exit';continue}
@@ -174,7 +177,7 @@ else if(!document.getElementById('guided41')){
   index=-1;record();Study31.context();
  }
  function record(){
-  const snapshot=structuredClone({...s,demand:Ops43.summary(s),queue:null,waiting:s.queue.length,events:s.events.slice(0,8)});
+  const snapshot=structuredClone({...s,demand:Ops43.summary(s),queue:null,head:s.queue.slice(0,4).map(({id,start,target})=>({id,start,target})),waiting:s.queue.length,events:s.events.slice(0,8)});
   frames.push(snapshot);if(frames.length>181)frames.shift();
   try{sessionStorage.setItem(key,JSON.stringify({s,frames,selected}))}catch{$('notice').textContent='Session storage unavailable'}
   paint();
@@ -205,10 +208,18 @@ else if(!document.getElementById('guided41')){
    file.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'fleet-study/1',parameters:f.p,dispatch:{policy:f.ops?.policy||'balanced',target:f.ops?.target||60}},null,2)],{type:'application/json'}));
    file.download='fleet-settings.json';file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
   };
+  const work=[...(f.head||[]).map(j=>[j,'Waiting']),...units.filter(u=>u.job).map(u=>[u.job,u.id])];
+  $('open47').replaceChildren(...work.sort(([a],[b])=>due(a)-due(b)).map(([job,who])=>{
+   const item=document.createElement('div'),age=due(job)-f.t;
+   item.className=age<0?'late':'';
+   item.textContent='M'+job.id+' · '+who+' · '+(age<0?-age+' s overdue':age+' s left');
+   return item;
+  }));
+  if(f.waiting>4)$('open47').append('Plus '+(f.waiting-4)+' further waiting jobs');
   $('time').textContent=(locked?'History':'Simulation')+' · '+f.t+' s';
   $('play').textContent=locked?'Return to current':run?'Pause':'Run';
   $('reset').disabled=locked||!!s.h;
-  $('compare').disabled=$('sweep').disabled=['Monitoring','Watch'].includes(f.study?.phase);$('step').disabled=locked;$('params').disabled=locked;
+  $('sweep').disabled=['Monitoring','Watch'].includes(f.study?.phase);$('step').disabled=locked;$('params').disabled=locked;
   $('cursor').max=frames.length-1;$('cursor').value=locked?index:frames.length-1;
   $('stats').innerHTML=[['Delivered',f.shipped],['Open jobs',f.created-f.shipped],['Ready pallets',f.stock+' / '+f.p.capacity],['Diverted',f.reject],['Exit',f.p.blocked?'Closed':f.owner||'Free']].map(([l,v])=>'<div>'+l+'<strong>'+v+'</strong></div>').join('');
   const color=u=>u.phase==='Held'?'#ff806a':/Queue|closed|Await/.test(u.phase)?'#ffc26b':'#60e0ce';
@@ -221,18 +232,6 @@ else if(!document.getElementById('guided41')){
   $('fault').textContent=focus?'Simulate vacuum loss':'Simulate pallet reject';
   $('halt').textContent=f.h?f.h.unit+' · '+f.h.mode+' · held':'No open halt';
   $('why').textContent=f.p.blocked?'Exit closed. Transfers pause and work accumulates.':f.owner&&f.owner===f.h?.unit?'Held unit retains the exit reservation.':units.some(u=>u.phase==='Await pallet')?'Pickers are waiting for accepted pallets. Compare inspection time and reject rate.':f.waiting?f.waiting+' jobs waiting for a free picker.':'All arriving jobs allocated.';
-  $('alternatives').replaceChildren();
-  $('compare').onclick=()=>{
-   run=false;paint();
-   const rows=compare(f),max=Math.max(1,...rows.map(r=>r.done));
-   const head=document.createElement('p');head.textContent='From '+f.t+' s · deliveries / open jobs. Each row changes one input. Active holds persist.';
-   $('alternatives').append(head);
-   for(const r of rows){
-    const el=document.createElement('div'),bar=document.createElement('progress');
-    el.textContent=r.name+' · '+r.done+' / '+r.open;bar.value=r.done;bar.max=max;el.append(bar);$('alternatives').append(el)
-   }
-   const note=document.createElement('p');note.textContent='Sort and pick −5 s each, rejects −10 percentage points, transfer −2 s. Changes stop at slider minimums. Independent simulations, no settings applied.';$('alternatives').append(note)
-  };
   const end=locked?index:frames.length-1;
   $('floor').innerHTML=floorView(f,units,sort,selected,routes,heat);
   $('assetList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.unit===selected));
@@ -282,32 +281,34 @@ else if(!document.getElementById('guided41')){
   window.Shift46.paint(f,locked,selected,history,j=>review(end-history.length+1+j));
   $('planRows').replaceChildren();
   $('undo46').hidden=!rollback;
-  $('undo46').disabled=locked||$('plan46').disabled||!!rollback&&s.p[rollback.key]!==rollback.to;
+  $('undo46').disabled=locked||$('plan46').disabled||!!rollback&&Object.keys(rollback.to).some(k=>s.p[k]!==rollback.to[k]);
  }
- function change(key,to,undo=false){
+ function change(to,undo=false){
   if(index>=0||$('plan46').disabled)return;
-  const from=s.p[key];
-  rollback=undo?null:{key,from,to};
-  s.p[key]=to;
-  const text=(undo?'Reverted ':'Applied ')+key+' '+from+' → '+to+' at '+s.t+' s';
+  const keys=Object.keys(to);
+  const from=Object.fromEntries(keys.map(k=>[k,s.p[k]]));
+  rollback=undo?null:{from,to};
+  Object.assign(s.p,to);
+  const text=(undo?'Reverted ':'Applied ')+keys.map(k=>k+' '+from[k]+' → '+to[k]).join(', ')+' at '+s.t+' s';
   event(s,'Planning',text);$('planNote').textContent=text;record();
  }
- $('undo46').onclick=()=>{if(rollback)change(rollback.key,rollback.from,true)};
+ $('undo46').onclick=()=>{if(rollback)change(rollback.from,true)};
+ $('horizon47').onchange=()=>{$('planRows').replaceChildren();$('planNote').textContent='Run the comparison for the new horizon.'};
  $('plan46').onclick=()=>{
   if(index>=0)return;
   run=false;paint();
   const {comparePlans,labels}=window.Shift46;
-  const rows=comparePlans(s);
+  const rows=comparePlans(s,+$('horizon47').value,window.Shift46.bench);
   const peak=Math.max(1,...rows.map(r=>r.done));
   $('planNote').textContent='Starting at '+s.t+' s · projection only. Apply a setting and resume to observe the result.';
   $('planRows').innerHTML='<table><thead><tr><th>Change</th><th>Delivered</th><th>On time</th><th>Peak queue</th><th>Queue job·s</th><th>Open</th><th>Simulation</th></tr></thead><tbody>'+
    rows.map((r,i)=>{
     const key=Object.keys(r.patch)[0];
-    return '<tr><th>'+r.name+'</th><td><progress max="'+peak+'" value="'+r.done+'"></progress>'+r.done+'</td><td>'+r.onTime+'</td><td>'+r.peak+'</td><td>'+r.waiting+'</td><td>'+r.open+'</td><td>'+(i?'<button data-i="'+i+'">'+labels[key]+' '+s.p[key]+' → '+r.patch[key]+'</button>':'Baseline')+'</td></tr>';
+    return '<tr><th>'+r.name+'</th><td><progress max="'+peak+'" value="'+r.done+'"></progress>'+r.done+'</td><td>'+r.onTime+'</td><td>'+r.peak+'</td><td>'+r.waiting+'</td><td>'+r.open+'</td><td>'+(i?'<button data-i="'+i+'">'+(r.name==='Bench proposal'?'Apply proposal':labels[key]+' '+s.p[key]+' → '+r.patch[key])+'</button>':'Baseline')+'</td></tr>';
    }).join('')+'</tbody></table>';
   $('planRows').onclick=e=>{
    const r=rows[e.target.dataset.i];if(!r||run)return;
-   const [key,to]=Object.entries(r.patch)[0];change(key,to);
+   change(r.patch);
   };
  };
  function advance(){
@@ -396,5 +397,6 @@ else if(!document.getElementById('guided41')){
  $('traceLink').onclick=()=>setTimeout(()=>$('trace30').scrollIntoView(),80);
  document.querySelector('a[href="#sweep"]').onclick=e=>{e.preventDefault();$('sweep').click()};
  sync();record();speed();
+ if(window.Shift46.bench&&location.hash==='#plans')$('plan46').click();
 }
 

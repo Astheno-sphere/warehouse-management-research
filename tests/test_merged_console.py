@@ -63,7 +63,7 @@ class TestMergedConsole(unittest.TestCase):
 
     def test_local_dependencies_only(self):
         self.assertEqual(self.page.scripts, ["console-study.js", "console-reliability.js", "console-data.js", "console-scenarios.js", "console-scenarios2.js", "science-data.js", "console.js?v=46", "science-console.js"])
-        self.assertEqual(self.page.styles, ["console.css", "science-console.css", "robops-shell.css"])
+        self.assertEqual(self.page.styles, ["console.css", "science-console.css", "robops-shell.css?v=47"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
             self.assertNotIn(banned, self.js, banned)

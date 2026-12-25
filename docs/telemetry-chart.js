@@ -53,7 +53,7 @@ function clampView() {
   const now = performance.now();
   if (viewEnd > now) viewEnd = now;
   let earliest = Infinity; for (const arr of buffers.values()) if (arr.length) earliest = Math.min(earliest, arr[0].t);
-  if (earliest !== Infinity && viewEnd - viewSpan < earliest - 2000) viewEnd = earliest - 2000 + viewSpan;
+  if (earliest !== Infinity && viewEnd - viewSpan < earliest - 2000) viewEnd = Math.min(now,earliest - 2000 + viewSpan);
   viewSpan = Math.min(MAX_SPAN, Math.max(MIN_SPAN, viewSpan));
 }
 function resizeChart() {
@@ -68,7 +68,7 @@ function drawChart() {
   const { w, h } = resizeChart();
   const { plotW, plotH } = plotSize();
   const now = performance.now();
-  if (follow) viewEnd = now;
+  if (follow && !frozen) viewEnd = now;
   clampView();
   const t1 = viewEnd, t0 = t1 - viewSpan;
   ctx.clearRect(0, 0, w, h); ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
@@ -78,7 +78,7 @@ function drawChart() {
     const tt = t0 + viewSpan * k / 4, x = PAD_L + plotW * k / 4;
     ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, PAD_T); ctx.lineTo(x, PAD_T + plotH); ctx.stroke();
     ctx.fillStyle = C.muted; ctx.textAlign = k === 0 ? "left" : k === 4 ? "right" : "center";
-    ctx.fillText(k === 4 && follow ? "now" : Math.round((tt - t1) / 1000) + " s", x, h - 8);
+    ctx.fillText(k === 4 && follow && !frozen ? "now" : Math.round((tt - t1) / 1000) + " s", x, h - 8);
   }
   if (!vis.length) {
     ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = "13px ui-sans-serif,system-ui,sans-serif";
@@ -96,9 +96,8 @@ function drawChart() {
     for (const p of inView) { if (p.t > t1) break; if (p.v < lo) lo = p.v; if (p.v > hi) hi = p.v; }
     if (!Number.isFinite(lo)) { lo = autoscale ? s.gaugeMin : 0; hi = autoscale ? s.gaugeMax : 1; }
     if (autoscale) {
-      if (s.idleBelow != null && hi > s.idleBelow) lo = Math.max(lo, s.idleBelow * 0.8);
-      if (s.key !== "clamp") lo = Math.min(lo, s.watch); else hi = Math.max(hi, s.watch);
-      hi = Math.max(hi, s.watch);
+      lo=Math.min(lo,s.watch,s.crit);
+      hi=Math.max(hi,s.watch,s.crit);
       const span = Math.max(hi - lo, 1e-6), pad = span * 0.08; lo -= pad; hi += pad;
     } else { lo = s.gaugeMin; hi = s.gaugeMax; }
     const yOf = v => bot - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * rowH;
@@ -111,26 +110,26 @@ function drawChart() {
     ctx.textAlign = "right"; ctx.fillStyle = C.muted;
     ctx.fillText(fmt(hi, s.decimals), PAD_L - 8, top + 8);
     ctx.fillText(fmt(lo, s.decimals), PAD_L - 8, bot);
+    const band=(a,b,color)=>{
+      ctx.fillStyle=rgba(color,.12);
+      ctx.fillRect(PAD_L,Math.min(yOf(a),yOf(b)),plotW,Math.abs(yOf(a)-yOf(b)));
+    };
+    band(s.watch,s.crit,C.watch);
+    band(s.crit,s.direction==='high'?hi:(s.idleBelow??lo),C.crit);
     if (s.watch >= lo && s.watch <= hi) {
       const ly = yOf(s.watch);
-      ctx.save(); ctx.strokeStyle = C.watch; ctx.globalAlpha = .5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(PAD_L, ly); ctx.lineTo(PAD_L + plotW - PAD_R, ly); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = C.watch; ctx.globalAlpha = .5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(PAD_L, ly); ctx.lineTo(PAD_L + plotW, ly); ctx.stroke(); ctx.restore();
     }
     const pts = [];
     for (const p of inView) { if (p.t > t1) break; pts.push({ x: xOf(p.t), y: yOf(p.v), t: p.t, v: p.v, st: p.st }); }
-    if (pts.length > 1) {
-      const last = pts[pts.length - 1];
-      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const p = pts[i], n = pts[i + 1], mx = (p.x + n.x) / 2, my = (p.y + n.y) / 2;
-        ctx.quadraticCurveTo(p.x, p.y, mx, my);
-      }
-      ctx.lineTo(last.x, last.y);
-      ctx.strokeStyle = s.color; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
-      ctx.lineTo(last.x, bot); ctx.lineTo(pts[0].x, bot); ctx.closePath();
-      const grad = ctx.createLinearGradient ? ctx.createLinearGradient(0, top, 0, bot) : null;
-      if (grad) { grad.addColorStop(0, rgba(s.color, .13)); grad.addColorStop(1, rgba(s.color, 0)); ctx.fillStyle = grad; }
-      else { ctx.globalAlpha = .08; ctx.fillStyle = s.color; }
-      ctx.fill(); ctx.globalAlpha = 1;
+    ctx.beginPath();
+    pts.forEach((p,i)=>{
+      if(i===0||p.t-pts[i-1].t>600)ctx.moveTo(p.x,p.y);
+      else ctx.lineTo(p.x,p.y);
+    });
+    ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
+    for(const p of pts)if(p.st==="crit"){
+      ctx.fillStyle=C.crit;ctx.fillRect(p.x-1.5,p.y-1.5,3,3);
     }
     if (pts.length) { const last = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(last.x, last.y, 3, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill(); }
     if (hover) {
@@ -140,7 +139,7 @@ function drawChart() {
         const a = arr[j - 1], b = arr[j];
         if (a && b) pick = Math.abs(a.t - ht) <= Math.abs(b.t - ht) ? a : b; else pick = a || b;
       }
-      if (pick && pick.t >= t0 && pick.t <= t1) {
+      if (pick && Math.abs(pick.t-ht)<=300 && pick.t >= t0 && pick.t <= t1) {
         const px = xOf(pick.t), py = yOf(pick.v);
         ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill();
         ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.strokeStyle = s.color; ctx.globalAlpha = .35; ctx.stroke(); ctx.globalAlpha = 1;
