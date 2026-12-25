@@ -51,7 +51,11 @@ function release(s,proof){
  x.low=0;x.phase='Follow-up';x.baseline=s.units.find(u=>u.id===x.unit).done;x.completed=0;x.noteId=proof.noteId;x.resume=s.t;
  return true;
 }
-if(typeof module!=='undefined'){module.exports={conditions,schema,defaults,validate,start,sample,release};return}
+function timeline(x){
+ const values=new Map([...(x?.before||[]),...(x?.samples||[])]);
+ return Array.from(values).filter(([t,v])=>Number.isFinite(t)&&Number.isFinite(v)).sort((a,b)=>a[0]-b[0]);
+}
+if(typeof module!=='undefined'){module.exports={timeline,conditions,schema,defaults,validate,start,sample,release};return}
 if(document.getElementById('guided41')){window.RobStudy={conditions,start,sample,release,defaults};return}
 const get=id=>document.getElementById(id);
 function read(storage,key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
@@ -68,10 +72,11 @@ function renderTrace(x,node){
  if(!node)return;
  if(!x){node.replaceChildren();return}
  const a=x.samples,first=a[0][0],last=a.at(-1)[0];
- const X=t=>42+Math.round(632*(t-first)/Math.max(15,last-first)),Y=v=>149-v*1.85;
+ const X=t=>42+Math.round(632*(t-first)/Math.max(1,last-first)),Y=v=>149-v*1.85;
  const lines=[20,40,60].map(v=>'<path stroke="'+(v===40?'#ed9762':'#304257')+'" stroke-dasharray="4 4" d="M42 '+Y(v)+'H674"/><text x="10" y="'+(Y(v)+4)+'">'+v+'</text>').join('');
- const trace=a.map(([t,v])=>X(t)+','+Y(v)).join(' ');
- node.innerHTML='<svg viewBox="0 0 700 175" width="100%" role="img" aria-label="Illustrative vacuum magnitude in kilopascals against simulated seconds" fill="#bfd2e5" font-family="monospace" font-size="13"><rect width="700" height="175" rx="4" fill="#101c29"/>'+lines+'<polyline points="'+trace+'" fill="none" stroke="#6ae6cf" stroke-width="2.5"/><text x="42" y="164">'+first+' s</text><text x="617" y="164">'+last+' s</text><text x="42" y="19">VACUUM MAGNITUDE / kPa</text></svg>';
+ const trace=a.map(([t,v],i)=>(!i||t-a[i-1][0]>1?'M':'L')+X(t)+' '+Y(v)).join('');
+ const marker='<circle cx="'+X(last)+'" cy="'+Y(a.at(-1)[1])+'" r="4" fill="#fff"/>';
+ node.innerHTML='<svg viewBox="0 0 700 175" width="100%" role="img" aria-label="Illustrative vacuum magnitude in kilopascals against simulated seconds" fill="#bfd2e5" font-family="monospace" font-size="13"><rect width="700" height="175" rx="4" fill="#101c29"/>'+lines+'<path d="'+trace+'" fill="none" stroke="#6ae6cf" stroke-width="2.5"/>'+marker+'<text x="42" y="164">'+first+' s</text><text x="617" y="164">'+last+' s</text><text x="42" y="19">VACUUM MAGNITUDE / kPa</text></svg>';
  const p=document.createElement('p');
  p.textContent=x.unit+' · '+x.phase+' · '+a.at(-1)[1]+' kPa'+(x.env?' · Seal '+x.env.revision+' · '+x.env.kg+' kg · '+x.env.rh+'% RH · dew point '+x.env.dew.toFixed(1)+' °C · '+(x.env.wet?'condensation possible':'above dew point'):'')+(x.trip!=null?' · trip at '+x.trip+' s':'')+(x.resume!=null?' · '+x.completed+'/3 subsequent deliveries · simulated recovery':'');
  node.prepend(p);
@@ -96,7 +101,7 @@ function controls(){
   Object.assign(input,{min,max,step});input.title=group+' · '+name+' ('+unit+')';
  }
 }
-window.RobStudy={conditions,schema,defaults,validate,start,sample,release,persist,renderTrace,context,ledger};
+window.RobStudy={timeline,conditions,schema,defaults,validate,start,sample,release,persist,renderTrace,context,ledger};
 if(!get('operations')&&/telemetry\.html|console\.html/.test(location.pathname)){
  const box=document.createElement('section');box.className='study-signal';box.id='studyTrace';strip.after(box)
 }
