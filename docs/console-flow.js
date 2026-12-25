@@ -201,7 +201,7 @@ else if(!document.getElementById('guided41')){
   Study31.renderTrace(f.study,$('liveTrace'));
   $('export31').onclick=()=>{
    const file=document.createElement('a');
-   file.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'fleet-study/1',parameters:f.p},null,2)],{type:'application/json'}));
+   file.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'fleet-study/1',parameters:f.p,dispatch:{policy:f.ops?.policy||'balanced',target:f.ops?.target||60}},null,2)],{type:'application/json'}));
    file.download='fleet-settings.json';file.click();setTimeout(()=>URL.revokeObjectURL(file.href),1000)
   };
   $('time').textContent=(locked?'History':'Simulation')+' · '+f.t+' s';
@@ -306,6 +306,8 @@ else if(!document.getElementById('guided41')){
    if(file.size>4096)throw Error();
    const data=JSON.parse(await file.text()),p=data.parameters,q=Study31.validate(p);
    if(data.schema!=='fleet-study/1'||Object.keys(q).length!==Object.keys(p).length||Object.keys(q).some(k=>p[k]!==q[k])||$('load31').disabled)throw Error();
+   const dispatch=data.dispatch===undefined?null:Ops43.configuration(data.dispatch);
+   if(dispatch)Object.assign(Ops43.state(s),dispatch);
    s.p=q;event(s,'Study','Loaded validated settings');record();$('notice').textContent='Study settings loaded';
   }catch{$('notice').textContent='Settings rejected. Use a complete fleet-study/1 export within the slider limits.'}
   e.target.value='';

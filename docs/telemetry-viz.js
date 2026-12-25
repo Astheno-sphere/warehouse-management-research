@@ -163,7 +163,7 @@ resetUnit("CP-007", true);
 pushLog("Browser demo · seeded synthetic mission model, 5 Hz, duty-coupled signals · no production telemetry", "info");
 addUnitEvent("Demo started on CP-007 · synthetic mission model, not production telemetry", "info");
 render(fallback, false);
-tick();
+if(!location.hostname.endsWith(".github.io"))tick();
 setInterval(genTick, 200);
 scheduleRender();
 if (globalThis.crypto && crypto.subtle) {
@@ -171,3 +171,20 @@ if (globalThis.crypto && crypto.subtle) {
     $("digest").textContent = "Digest demonstration only · sha256:" + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
   });
 }
+// Freshness is about receipt timing, independent of the equipment alarm state.
+function quality44(){
+ const now=performance.now();
+ for(const s of SIGNALS){
+  const node=$('quality-'+s.key);
+  if(!node)continue;
+  const a=buffers.get(s.key).slice(-50);
+  const age=s.currentT==null?null:Math.max(0,now-s.currentT);
+  let gaps=0;
+  for(let i=1;i<a.length;i++)if(a[i].t-a[i-1].t>600)gaps++;
+  const status=frozen?'Paused':age===null?'Missing':age>1000?'Stale':gaps?'Gaps':'Current';
+  node.dataset.status=status;
+  node.textContent=status+' · '+(age===null?'—':(age/1000).toFixed(1)+' s')+' · '+gaps+' gaps';
+ }
+ $('source44').textContent=apiLive?'Local fleet snapshot · '+((now-lastApiOk)/1000).toFixed(1)+' s old':location.hostname.endsWith('.github.io')?'Static site · local API disabled':'Local API offline · demo snapshot';
+}
+quality44();setInterval(quality44,500);

@@ -52,6 +52,11 @@ function compare(s,a,b){
  if(policy==='leastWait')return a.wait-b.wait||a.done-b.done;
  return a.done-b.done;
 }
+function configuration(data){
+ const policy=data?.policy,target=data?.target;
+ if(!['balanced','energy','leastWait'].includes(policy)||![30,60,120,180].includes(target))throw Error('Invalid dispatch settings');
+ return {policy,target};
+}
 function account(s){
  const o=s.ops;
  o.sortTime++;if(s.status==='Held')o.sortHeld++;
@@ -61,7 +66,14 @@ function account(s){
   if(!['Held','Service','Charging','Off shift'].includes(u.phase))o.available++;
   if(['Travel','Pick','Stack','Transfer','Delivered'].includes(u.phase))o.working++;
   if(u.phase==='Charging')u.chargeSeconds=(u.chargeSeconds||0)+1;
-  if(u.phase==='Held')u.holdSeconds=(u.holdSeconds||0)+1;
+  if(u.phase==='Held'){
+   u.holdSeconds=(u.holdSeconds||0)+1;
+   if(!u.activeStop)u.activeStop=s.t;
+  }else if(u.activeStop){
+   u.closedSeconds=(u.closedSeconds||0)+s.t-u.activeStop;
+   u.closures=(u.closures||0)+1;u.activeStop=null;
+  }
+  if(u.phase==='Delivered')u.discharge=(u.discharge||0)+s.p.drain;
  });
 }
 function delivered(s,u){
@@ -75,7 +87,7 @@ function summary(s){
  return {late:jobs.filter(j=>j.target&&s.t-j.start+1>j.target).length,
  oldest:jobs.length?s.t-jobs.reduce((v,j)=>Math.min(v,j.start),s.t)+1:0};
 }
-const api={state,command,standby,compare,account,delivered,summary};
+const api={configuration,state,command,standby,compare,account,delivered,summary};
 if(typeof module!=='undefined'){module.exports=api;return}
 window.Ops43=api;
 const $=id=>document.getElementById(id);
@@ -94,6 +106,7 @@ api.paint=(f,locked,issue)=>{
  $('ages43').textContent='Oldest open '+(q.oldest||0)+' s · Mean delivery '+(o.completed?(o.elapsed/o.completed).toFixed(1)+' s':'—')+' · '+o.completed+' timed jobs';
  const unit=f.units.find(u=>u.id===$('unit43').value)||f.units[0];
  $('detail43').textContent=unit.id+' · '+(unit.chargeSeconds||0)+' s charging · '+(unit.holdSeconds||0)+' s held · '+(unit.done-(unit.lastService||0))+'/20 jobs since service';
+ $('reliability44').textContent='Mean closed hold '+(unit.closures?(unit.closedSeconds/unit.closures).toFixed(1)+' s':'—')+' · '+(unit.closures||0)+' closed · '+((unit.discharge||0)/100).toFixed(2)+' equivalent battery cycles';
  $('supplies43').textContent=o.kits+' kits left';
  $('order43').textContent=unit.service?unit.service.id+' · '+unit.service.remaining+' s left':'Schedule service';
  $('charge43').textContent=unit.topup?'Charge requested':'Charge to 100%';

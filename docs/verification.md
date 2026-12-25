@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**Telemetry 44** · Time since last channel reading, recent gaps and freeze state are separate from signal alarms. GitHub Pages does not poll for a local fleet API. Fleet settings exports include dispatch priority and new job deadline. Closed holds and cumulative simulated discharge are per picker. These are not hardware MTTR or battery state-of-health measurements.
+
 **Fleet operations 43** · Fleet → Dispatch and service supports three picker priorities, per-job timing targets, charging, kit reservations, maintenance orders and run-local action history. A job keeps its original target. Off-shift and held units defer service. The guided demo now synchronizes the three pickers and Sort with the vacuum trace. Run node tests/operations.cjs. No device connection, authenticated audit, true battery ageing model or real inventory integration.
 
 **Saved replay** · In Reliability select an incident with a stored vacuum trace. Scrub or play the recorded samples. The plot leaves gaps over missing seconds and matches available dispatch events by simulation time. Records without a trace have no playback controls.
