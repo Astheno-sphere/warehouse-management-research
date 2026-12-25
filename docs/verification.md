@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**Fleet operations 43** · Fleet → Dispatch and service supports three picker priorities, per-job timing targets, charging, kit reservations, maintenance orders and run-local action history. A job keeps its original target. Off-shift and held units defer service. The guided demo now synchronizes the three pickers and Sort with the vacuum trace. Run node tests/operations.cjs. No device connection, authenticated audit, true battery ageing model or real inventory integration.
+
 **Saved replay** · In Reliability select an incident with a stored vacuum trace. Scrub or play the recorded samples. The plot leaves gaps over missing seconds and matches available dispatch events by simulation time. Records without a trace have no playback controls.
 
 **P0 replay** · Open [Guided demo](replay.html). Follow the nine stages, record a simulated note and inspect the three paired cycles. Repeat with a returning leak and failed bench cycle. Default mission M1 goes to CP-014 at 9 s and arrives at 29 s. The replay deliberately schedules the first pallet near the trip. All records are synthetic. JSON export includes the frames, intervention, model inputs, simulated dispatch events, bench traces, criteria and decision. No persistent incident is altered. Run node tests/replay.cjs for twelve configurations.
