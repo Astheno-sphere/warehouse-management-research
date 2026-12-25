@@ -240,6 +240,34 @@ $('compare34').onclick=async()=>{
   out.textContent='Mean net loss · before (amber) '+m.before.toFixed(3)+' · after (teal) '+m.after.toFixed(3)+' · change '+m.delta.toFixed(3)+' kPa/s. Endpoints only, no automatic release.';
  }catch(e){if(version===version36)out.textContent=e.message}
 };
+let timer42;
+function stop42(){clearInterval(timer42);timer42=null;$('play42').textContent='Replay samples'}
+function replay42(row){
+ stop42();
+ const signal=row?.trace,points=window.RobStudy.timeline(signal);
+ $('scrub42').hidden=!points.length;
+ if(!points.length){$('archivedTrace').replaceChildren();return}
+ const slider=$('cursor42');
+ slider.max=slider.value=points.length-1;
+ function show(){
+  const i=+slider.value,t=points[i][0];
+  const event=(row.dispatch||[]).filter(d=>d.at<=t).at(-1);
+  $('at42').textContent='T + '+t+' s · '+points[i][1]+' kPa'+(event?' · M'+event.mission+' '+event.action+' '+event.unit:'');
+  const phase=t===signal.trip?'Hold':t===signal.repeatAt?'Recurrence':t>signal.resume?'Follow-up':'Monitoring';
+  window.RobStudy.renderTrace({unit:signal.unit,phase,env:signal.env,samples:points.slice(0,i+1)},$('archivedTrace'));
+ }
+ slider.oninput=()=>{stop42();show()};
+ $('play42').onclick=()=>{
+  if(timer42){stop42();return}
+  if(+slider.value>=points.length-1)slider.value=0;
+  show();$('play42').textContent='Pause replay';
+  timer42=setInterval(()=>{
+   if(+slider.value>=points.length-1){stop42();return}
+   slider.value=+slider.value+1;show();
+  },250);
+ };
+ show();
+}
 function report(){
  window.captureStudy(current());
  const rows=records(),a=stats(rows);
@@ -259,7 +287,7 @@ function report(){
   const b=document.createElement('button');b.textContent=x.unit+' · '+x.mode.replaceAll('_',' ')+' · '+new Date(x.ts).toLocaleString();
   b.setAttribute('aria-pressed',String(x===selected));b.onclick=()=>{chosen=x.id;report()};return b
  }));
- window.RobStudy?.renderTrace(selected?.trace,$('archivedTrace'));
+ replay42(selected);
  $('bundle').disabled=!selected;
  const audit=audit38(selected,rows);
  $('steps38').replaceChildren(...audit.map(([name,value,state],i)=>{
@@ -287,7 +315,7 @@ function route(){
  for(const a of document.querySelectorAll('.robops-shell a[href^="god-panel"]')){
   if(a.hash===(show?'#reliability':''))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  }
- if(show)report();
+ if(show)report();else stop42();
  if(repair){if(!$('screen38').textContent)$('dip38').onclick();$('paired34').scrollIntoView()}
 }
 window.addEventListener('hashchange',route);
