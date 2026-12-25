@@ -1,3 +1,4 @@
+const Ops43=typeof module!=='undefined'?require('./operations.js'):window.Ops43;
 const Study31=typeof module!=="undefined"?require("./console-study.js"):window.RobStudy;
 // Discrete, deterministic teaching model. One lane per picker and one shared exit.
 function initial(){
@@ -10,8 +11,8 @@ function tick(s,report=()=>{}){
  function log(u,action){
   for(const stop of u.job.stops||[])report({...stop,action,unit:u.id,at:s.t});
  }
- const {p,units}=s;
- if(s.t++%p.arrival===0)s.queue.push({id:++s.created,start:s.t});
+ const {p,units}=s;Ops43.state(s);
+ if(s.t++%p.arrival===0)s.queue.push({id:++s.created,start:s.t,target:s.ops.target});
  if(s.h?.unit==='SR-001')s.status='Held';
  else if(s.stock>=p.capacity)s.status='Buffer full';
  else{
@@ -23,7 +24,7 @@ function tick(s,report=()=>{}){
    event(s,'SR-001',fail?'Pallet diverted':'Pallet accepted');
   }
  }
- for(const u of [...units].sort((a,b)=>a.done-b.done)){
+ for(const u of [...units].sort((a,b)=>Ops43.compare(s,a,b))){
   if(s.h?.unit===u.id){
    const returnable=u.phase==='Travel'&&s.owner!==u.id;
    if(u.job&&s.h.ts&&!(u.job.stops||[]).some(x=>x.ts===s.h.ts&&x.from===u.id)){
@@ -39,6 +40,7 @@ function tick(s,report=()=>{}){
   }
   if(!u.job){
    if(units.indexOf(u)>=p.crew){u.phase="Off shift";continue}
+   if(Ops43.standby(s,u))continue;
    if(u.soc<=p.reserve||u.charging){
     u.phase='Charging';u.soc=Math.min(100,u.soc+p.charge);u.charging=u.soc<89;continue;
    }
@@ -60,10 +62,11 @@ function tick(s,report=()=>{}){
   u.phase='Transfer';u.transfer??=p.transfer;
   if(++u.age>=u.duration+(u.transfer||p.transfer)){
    event(s,u.id,'M'+u.job.id+' delivered · '+(s.t-u.job.start+1)+' s');
-   log(u,"Delivered");
+   log(u,"Delivered");Ops43.delivered(s,u);
    s.shipped++;u.done++;u.transfer=null;u.soc-=p.drain;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
   }
  }
+ Ops43.account(s);
 }
 function floorView(f,units,sort,selected,routes,heat){
  const mint='#60e0ce',amber='#ffc26b',red='#ff806a';
@@ -171,7 +174,7 @@ else if(!document.getElementById('guided41')){
   index=-1;record();Study31.context();
  }
  function record(){
-  const snapshot=structuredClone({...s,queue:null,waiting:s.queue.length,events:s.events.slice(0,8)});
+  const snapshot=structuredClone({...s,demand:Ops43.summary(s),queue:null,waiting:s.queue.length,events:s.events.slice(0,8)});
   frames.push(snapshot);if(frames.length>181)frames.shift();
   try{sessionStorage.setItem(key,JSON.stringify({s,frames,selected}))}catch{$('notice').textContent='Session storage unavailable'}
   paint();
@@ -183,6 +186,11 @@ else if(!document.getElementById('guided41')){
   const sort=f.h?.unit==='SR-001'?'Held':f.status||'Ready';
   const focus=units.find(u=>u.id===selected);
   const locked=index>=0;
+  Ops43.paint(f,locked,(id,action,value)=>{
+   if(index>=0)return;
+   if(Ops43.command(s,id,action,value)){event(s,id||'Fleet',s.ops.actions[0].action);record()}
+  });
+  $('unit43').onchange=paint;
   const testing=['Monitoring','Watch','Follow-up'].includes(f.study?.phase);
   $('start31').disabled=locked||!!s.h||!focus||testing||units.indexOf(focus)>=f.p.crew;
   $('load31').disabled=locked||testing;
@@ -342,7 +350,7 @@ else if(!document.getElementById('guided41')){
  window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);
  function review(i){if(i<0)return;run=false;index=i;paint()}
  $('assetList').innerHTML=[...s.units.map(u=>u.id),'SR-001'].map(id=>'<button data-unit="'+id+'">'+id+'</button>').join('');
- $('assetList').onclick=$('floor').onclick=e=>{const a=e.target.closest('[data-unit]');if(a){selected=a.dataset.unit;paint()}};
+ $('assetList').onclick=$('floor').onclick=e=>{const a=e.target.closest('[data-unit]');if(a){selected=a.dataset.unit;if(selected!=='SR-001')$('unit43').value=selected;paint()}};
  $('routes').onclick=()=>{$('routes').setAttribute('aria-pressed',routes=!routes);paint()};
  $('heat').onclick=()=>{$('heat').setAttribute('aria-pressed',heat=!heat);paint()};
  $('presets').onclick=e=>{

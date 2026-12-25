@@ -85,3 +85,44 @@ body :is(button,input,select,a):focus-visible{outline:3px solid #438ce4;outline-
 body :is(main,.lab) :is(h1,h2,h3,button,select,input){font-family:system-ui,sans-serif;letter-spacing:normal}
 body main :is(article,aside){border-radius:5px}
 body main :is(button,select,input){border-radius:4px}
+/* Fleet and replay instruments */
+#operations #desk43{order:1;margin-top:0;min-width:0;font-size:13px;scroll-margin-top:76px}
+#operations #desk43 p{font-size:13px;line-height:1.45;margin:9px 0;color:#41546a}
+#operations #desk43 #alerts43{padding:8px 10px;color:#006454;background:#e5f5ef;border-left:3px solid #16785e}
+#operations #desk43 #alerts43.attention{color:#863914;background:#fff2df;border-color:#bc5c19}
+#desk43 table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#desk43 :is(th,td){padding:7px 2px;text-align:left;border-bottom:1px solid #dee5ec}
+#desk43 meter{width:34px;height:12px;vertical-align:middle}
+#desk43 .pair43,#kpi43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#desk43 .pair43 label{font-size:12px;color:#405673}
+#desk43 .pair43 select{width:100%;margin-top:4px}
+#operations #kpi43{grid-template-columns:repeat(4,minmax(0,1fr));font-size:11px;color:#425870;gap:4px}
+#operations #kpi43 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:#122d47}
+#operations #desk43 #order43:enabled{background:#194eac;color:white}
+#operations #desk43 details{margin-top:12px}
+#log43{white-space:pre-line;background:#eef3f9;padding:8px}
+#guided41 #lanes43 svg{display:block;width:100%;margin-top:8px}
+#guided41 #lanes43{font-size:12px;color:#46596b}
+#guided41 #context{overflow-x:auto}
+#guided41 #context button[aria-pressed=true]{background:#164da5;color:white}
+body #reliability :is(article,aside),body .lab .plate{border-radius:5px;border-color:#304458}
+body #reliability :is(h2,strong),body .lab h2{font-family:system-ui;letter-spacing:0}
+body #reliability #proof{font:14px/1.7 ui-monospace,monospace}
+body #reliability #metrics div{border-radius:4px}
+body #reliability #metrics strong{font:600 23px system-ui}
+@media(max-width:920px){
+ body .robops-shell{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));white-space:normal;gap:2px;padding:6px}
+ body .robops-shell :is(strong,small){display:none}
+ body .robops-shell a{font-size:12px;text-align:center;padding:7px 1px;line-height:1.25}
+ #operations .layout #desk43{order:1;margin-top:6px}
+ #operations .layout #experiment35{order:3}
+}
+@media(max-width:520px){
+ body .robops-shell{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body #operations .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ body #operations .tools a{min-height:34px;justify-content:center}
+ body #operations #desk43{padding:10px}
+ #operations #desk43 select{padding-inline:4px}
+ body #reliability .layout>div{min-width:0}
+ body #reliability article{overflow-x:auto}
+}

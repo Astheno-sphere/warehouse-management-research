@@ -17,7 +17,7 @@ function simulate(config,note=''){
  s.stock=0;s.p.inspect=Math.floor(22/trial.loss)+2;s.p.reject=0;
  function record(v){
   frames.push({t:s.t,kPa:v,phase:trial.phase,waiting:s.queue.length,shipped:s.shipped,stock:s.stock,
-   robots:s.units.map(u=>({id:u.id,job:u.job?.id,phase:s.h?.unit===u.id?'Held':u.phase,done:u.done}))});
+   sort:s.status||"Ready",robots:s.units.map(u=>({id:u.id,job:u.job?.id,phase:s.h?.unit===u.id?'Held':u.phase,done:u.done}))});
  }
  record(62);
  while(s.t<30){
@@ -94,8 +94,28 @@ function go(i){
  if(i===6||i===7){cycle=i===7&&run.config.outcome==='dip'?1:0;time=10}
  draw();
 }
+function lanes43(){
+ const frames=run.frames,scale=555/frames.length;
+ const palette={Held:'#c64a32',Charging:'#426dc0',Travel:'#00897d',Pick:'#00897d',Stack:'#00897d',Transfer:'#00897d',Delivered:'#00897d',Inspecting:'#00897d'};
+ const labels=[...frames[0].robots.map(u=>u.id),'SR-001'];
+ const rows=labels.map((id,i)=>{
+  const y=6+23*i;
+  let row='<text x="0" y="'+(y+12)+'" font-size="14" fill="#263d55">'+id+'</text>';
+  let start=0;
+  const phase=j=>i===3?frames[j].sort:frames[j].robots[i].phase;
+  for(let j=1;j<=frames.length;j++){
+   if(j<frames.length&&phase(j)===phase(start))continue;
+   row+='<rect x="'+(77+start*scale)+'" y="'+y+'" width="'+(j-start)*scale+'" height="15" fill="'+(palette[phase(start)]||'#dbe3eb')+'"><title>'+phase(start)+' · '+start+'–'+(j-1)+' s</title></rect>';
+   start=j;
+  }
+  return row+'<text x="639" y="'+(y+12)+'" font-size="13" fill="#24405b">'+(i===3?frames[time].stock+' ready':frames[time].robots[i].job?'M'+frames[time].robots[i].job:'—')+'</text>';
+ }).join('');
+ const cursor=77+(time+.5)*scale;
+ return '<svg viewBox="0 0 700 100" role="img" aria-label="Picker and Sort activity with shared time cursor">'+rows+'<path d="M'+cursor+' 2v95" stroke="#0d2038" stroke-width="2"/></svg>Teal · working　 Red · hold　 Blue · charge　 Grey · waiting';
+}
 function draw(){
  const bench=stage===6||stage===7;
+ $('lanes43').innerHTML=bench?'':lanes43();
  const a=bench?run.tests[cycle].before:run.frames.map(f=>[f.t,f.kPa]);
  const last=a.length-1,f=run.frames[time];
  $('time').max=last;$('time').value=time;
@@ -129,7 +149,8 @@ function draw(){
  if(stage===2)html=table(['Input','Value','Added loss'],[['Surface',e.surface+' °C',e.wet?'1 kPa/s':'0'],['Payload',e.kg+' kg',e.kg>25?'1 kPa/s':'0'],['Humidity',e.rh+'%','Via dew point']]);
  if(stage===3)html+=table(['Time','M1','Action'],run.dispatch.filter(d=>d.at<=time).map(d=>[d.at+' s',d.unit,d.action]));
  if(stage===4||stage===1)html=table(['Trigger window','Magnitude','Below floor'],run.incident.trace.slice(-4).map(([t,v])=>[t+' s',v+' kPa',v<40?'Yes':'No']));
- if(bench)html=table(['Cycle','A · kPa/s','B · kPa/s','B minimum','Screen'],run.tests.map(({cycle,review:r})=>['<button data-cycle="'+cycle+'">'+cycle+'</button>',r.before.loss.toFixed(2),r.after.loss.toFixed(2),r.after.min.toFixed(1),r.status]))+'<p>Choose a cycle to replay it. Least-squares loss over 20 s at 1 Hz. Synthetic bench time is separate from fleet time.</p>';
+ const activeCycle=cycle+1;
+ if(bench)html=table(['Cycle','A · kPa/s','B · kPa/s','B minimum','Screen'],run.tests.map(({cycle,review:r})=>['<button aria-pressed="'+(cycle===activeCycle)+'" data-cycle="'+cycle+'">'+cycle+'</button>',r.before.loss.toFixed(2),r.after.loss.toFixed(2),r.after.min.toFixed(1),r.status]))+'<p>Choose a cycle to replay it. Least-squares loss over 20 s at 1 Hz. Synthetic bench time is separate from fleet time.</p>';
  $('context').innerHTML=html;
 }
 $('context').onclick=e=>{if(e.target.dataset.cycle){cycle=+e.target.dataset.cycle-1;draw()}};
