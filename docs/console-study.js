@@ -52,6 +52,7 @@ function release(s,proof){
  return true;
 }
 if(typeof module!=='undefined'){module.exports={conditions,schema,defaults,validate,start,sample,release};return}
+if(document.getElementById('guided41')){window.RobStudy={conditions,start,sample,release,defaults};return}
 const get=id=>document.getElementById(id);
 function read(storage,key){try{return JSON.parse(storage.getItem(key))}catch{return null}}
 const recent=()=>read(sessionStorage,'warehouse.flow.1')?.s;
