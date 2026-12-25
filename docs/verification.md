@@ -2,6 +2,8 @@
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
+**P0 replay** · Open [Guided demo](replay.html). Follow the nine stages, record a simulated note and inspect the three paired cycles. Repeat with a returning leak and failed bench cycle. Default mission M1 goes to CP-014 at 9 s and arrives at 29 s. The replay deliberately schedules the first pallet near the trip. All records are synthetic. JSON export includes the frames, intervention, model inputs, simulated dispatch events, bench traces, criteria and decision. No persistent incident is altered. Run node tests/replay.cjs for twelve configurations.
+
 **Release 38** · Incident review displays nine evidence checks and exports them with the record. A paired hold screen checks recording span, largest gap, sample count, least-squares loss and all post-test samples against the floor. Synthetic examples cannot be attached. A recovered three-sample dip must trigger review. Limits are illustrative. Pending signed interventions, calibrated criteria and repeated matched tests.
 
 **Reliability release 36** · Nine Node test files, repeat lifecycle and 22 Python tests passed. A separate mock browser run attached two CSV blobs to a simulated hold, checked a −3 kPa/s change and a 64-character SHA-256 digest. Input hours are session-only. Source identity remains unverified.

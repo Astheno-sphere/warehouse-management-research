@@ -110,6 +110,7 @@ function link36(rows,id,item){
  row.measurements=[...old,item];
 }
 if(typeof module!=='undefined'){module.exports={screen38,audit38,rates36,link36,paired,patterns,stats,parseTrace,summarize};return}
+if(document.getElementById('guided41')){window.screenHold=screen38;return}
 const $=id=>document.getElementById(id),key='warehouse.incident.v1';
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function records(){const a=read(key);return Array.isArray(a)?a:[]}

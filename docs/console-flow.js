@@ -147,7 +147,7 @@ function chart35(loss,env){
  '<span style="color:#55dfc6">━ Selected conditions '+run.trip+' s</span>　┄ Base loss '+ref.trip+' s · '+(ref.trip===run.trip?'Traces overlap':(ref.trip-run.trip)+' s earlier');
 }
 if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity,preview35,chart35};
-else{
+else if(!document.getElementById('guided41')){
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
  let routes=true,heat=false;
  let s=initial(),frames=[],index=-1,run=true,selected='CP-007';

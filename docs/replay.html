@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vacuum incident · Warehouse RobOps</title><link rel="stylesheet" href="robops-shell.css"><link rel="stylesheet" href="interface.css?v=41"></head><body class="guided"><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="replay.html" aria-current="page">Guided demo</a><a href="index.html">Workspace</a><a href="machine.html">Inspect CAD</a><a href="god-panel.html">Fleet</a><a href="god-panel.html#reliability">Reliability</a><a href="telemetry.html">Telemetry</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/robot-operations-control-plane.md">Architecture ↗</a><small>Independent study</small></nav><main id="guided41">
+<header><div><small>INDEPENDENT SIMULATION　/　GRAB + SORT</small><h1>Vacuum loss on CP-007</h1></div>
+<div class="actions"><button id="reset">Restart</button><button id="save">Export run ↓</button></div></header>
+<div class="work">
+<nav id="steps" aria-label="Incident stages"></nav>
+<section class="instrument">
+<div class="bar"><strong id="title"></strong><output id="clock"></output></div>
+<p id="explain"></p>
+<div class="plot"><svg id="graph" viewBox="0 0 700 260" role="img" aria-label="Vacuum magnitude and mission state by simulated second"></svg>
+<div class="playback"><button id="play">Play</button><input type="range" id="time" min="0" value="0" aria-label="Incident time"><select id="speed" aria-label="Replay speed"><option>1×</option><option selected>4×</option><option>10×</option></select></div></div>
+<div id="values"></div><div id="context"></div>
+<form id="service" hidden><label>Intervention record<input id="note" maxlength="200" required placeholder="Record the simulated work performed"></label><button type="button" id="example">Use example note</button><button class="primary">Record intervention</button></form>
+<div class="actions"><button id="prev">Back</button><button class="primary" id="next">Next</button></div>
+</section>
+<aside><small>TEST SETUP</small><h2>Operating conditions</h2>
+<label>Surface temperature · °C<input type="number" min="-10" max="50" id="surface" value="6"></label>
+<label>Humidity · %<input type="number" min="1" max="100" id="humidity" value="70"></label>
+<label>Payload · kg<input type="number" min="1" max="30" id="load" value="28"></label>
+<label>Repair scenario<select id="outcome"><option value="stable">Stable recovery</option><option value="leak">Leak returns in service</option><option value="dip">Drop during bench test</option></select></label>
+<button id="apply">Apply and restart</button><p id="error" role="alert"></p>
+<hr><small>REVIEW TOOLS</small>
+<a href="god-panel.html#repair">Check measured CSV files ↗</a><a href="god-panel.html#reliability">Local incident history ↗</a><a href="god-panel.html">Fleet simulator ↗</a>
+<p>Isolated replay. No equipment commands or changes to saved incidents. Export before restarting.</p></aside>
+</div></main>
+<script src="console-study.js?v=41"></script><script src="console-reliability.js?v=41"></script><script src="console-flow.js?v=41"></script><script src="replay.js?v=41"></script></body></html>
