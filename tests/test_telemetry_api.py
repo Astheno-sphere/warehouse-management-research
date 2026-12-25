@@ -74,10 +74,11 @@ class TestTelemetryApi(unittest.TestCase):
             self.hook_thread.join(timeout=5)
         self.tmp.cleanup()
 
-    def _start_server(self, token=None, webhook=None):
+    def _start_server(self, token=None, webhook=None, shift=None):
         self.port = _free_port()
         env = {k: v for k, v in os.environ.items()
                if k not in ("TELEMETRY_TOKEN", "ALERT_WEBHOOK_URL")}
+        env["SHIFT_TOKENS"] = json.dumps(shift or {})
         if token:
             env["TELEMETRY_TOKEN"] = token
         if webhook:
@@ -114,7 +115,7 @@ class TestTelemetryApi(unittest.TestCase):
             data = json.dumps(payload).encode("utf-8")
             headers["Content-Type"] = "application/json"
         if token is not None:
-            headers["X-Telemetry-Token"] = token
+            headers["X-Shift-Token" if path == "/shift-notes" else "X-Telemetry-Token"] = token
         req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}{path}", data=data,
             headers=headers, method=method)
@@ -127,6 +128,25 @@ class TestTelemetryApi(unittest.TestCase):
     def _json(self, method, path, payload=None, token=None):
         status, headers, body = self._request(method, path, payload, token)
         return status, headers, json.loads(body.decode("utf-8"))
+
+    def test_team_handoff(self):
+        self._start_server(shift={"planner":"test-key"})
+        row=dict(unit="CP-007", note="Check the filter", t=5, waiting=1,
+                 delivered=0, status="Held", actor="wrong")
+        self.assertEqual(self._json("GET","/shift-notes")[0],401)
+        self.assertEqual(self._json("POST","/shift-notes",row,"bad")[0],401)
+        self.assertEqual(self._json("POST","/shift-notes",{},"test-key")[0],400)
+        self.assertEqual(self._json("POST","/shift-notes",row,"test-key")[0],201)
+        self.proc.terminate()
+        self.proc.wait(timeout=5)
+        self.proc.stdout.close()
+        self.proc.stderr.close()
+        self._start_server(shift={"reviewer":"read-key"})
+        log=self._json("GET","/shift-notes",token="read-key")[2]["notes"]
+        self.assertEqual(log[0]["actor"],"planner")
+        self.assertEqual(log[0]["note"],row["note"])
+        for page in ("/replay.html","/replay.js","/operations.js","/console-shift.js?v=46","/console-parameters.css"):
+            self.assertEqual(self._request("GET",page)[0],200)
 
     def test_health_read_endpoints_and_pages(self):
         self._start_server()
@@ -165,7 +185,7 @@ class TestTelemetryApi(unittest.TestCase):
             self.assertEqual(status, 200, asset)
             self.assertEqual(headers.get("Content-Type"), ctype, asset)
             self.assertGreater(len(body), 100, asset)
-        for page, text in (("/console.html?v=2", "One loop: design, halt, diagnosis, repair, release"),
+        for page, text in (("/console.html?v=2", "Merged console | Warehouse engineering system"),
                            ("/preview-merged.html", "MERGED PREVIEW")):
             status, headers, body = self._request("GET", page)
             self.assertEqual(status, 200, page)

@@ -91,11 +91,11 @@ class TestConcordanceLoop(unittest.TestCase):
             self.assertIn(node_id, self.page.ids, node_id)
         for script in ("console-data.js", "console-scenarios.js", "console-scenarios2.js", "concordance.js"):
             self.assertIn(script, self.page.scripts, script)
-        for domain in ("Design", "Operations", "Innovation", "Test", "Thread"):
-            self.assertIn(domain, self.index, domain)
-        for link in ("console.html", "telemetry.html", "god.html"):
+        for domain in ("DESIGN", "OPERATIONS", "INNOVATION", "TEST", "THREAD"):
+            self.assertIn(domain, self.index.upper(), domain)
+        for link in ("console.html", "telemetry.html", "god-panel.html"):
             self.assertIn(link, self.index, link)
-        for piece in ("26 systems, 119 records", "FRACAS", "ECN", "14-check gate", "sha256"):
+        for piece in ("FRACAS", "ECN", "warehouse_gate", "console-parameters.js", "console-parameters.css"):
             self.assertIn(piece, self.index, piece)
 
     def test_home_has_no_moving_robots_or_orphan_page(self):

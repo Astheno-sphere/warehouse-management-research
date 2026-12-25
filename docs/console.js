@@ -30,10 +30,27 @@ function busPush(type, detail) {
 function stateMsg(text, cls) { const el = $("noteState"); if (!el) return; el.textContent = text; el.className = "small " + (cls || ""); }
 
 /* ---------- design bench and gate ---------- */
+function drawGrip(p,c,f,sf) {
+  const limit=2*f*c/(1.5*9.81);
+  const x=kg=>42+410*(kg-5)/55;
+  const y=v=>150-30*Math.min(4,v);
+  const points=Array.from({length:56},(_,i)=>x(i+5)+','+y(2*f*c/((i+5)*9.81))).join(' ');
+  const ticks=[5,15,30,45,60].map(v=>'<text x="'+x(v)+'" y="174" text-anchor="middle">'+v+'</text>').join('');
+  $('gripCurve').innerHTML=`<g font-size="13" fill="#c0d5e7">
+    <text x="12" y="18">Static grip factor · capped at 4</text><text x="375" y="18">Payload kg</text>
+    <rect x="42" y="105" width="410" height="45" fill="#452732"/>
+    <path d="M42 30H452M42 150H452" stroke="#40526a"/>
+    <path d="M42 105H452" stroke="#ffb585" stroke-dasharray="5 4"/>
+    <text x="8" y="109">1.5</text><text x="18" y="34">4</text>${ticks}
+    <polyline points="${points}" stroke="#6de5cd" stroke-width="3" fill="none"/>
+    <path d="M${x(p)} 30V150" stroke="#cedaea"/><circle cx="${x(p)}" cy="${y(sf)}" r="5" fill="white"/></g>`;
+  $('gripLimit').textContent='At SF 1.50 · '+limit.toFixed(1)+' kg theoretical grip limit · '+Math.ceil(1.5*p*9.81/(2*f))+' N required per side at '+p+' kg. Other load limits excluded.';
+}
 function calc(logGate) {
   const p = +$("payload").value, c = +$("clamp").value, f = +$("friction").value / 100, l = +$("lift").value / 100;
   $("vPayload").textContent = p; $("vClamp").textContent = c; $("vFriction").textContent = f.toFixed(2); $("vLift").textContent = l.toFixed(2);
   const sf = (2 * f * c) / (p * 9.81);
+  drawGrip(p,c,f,sf);
   $("sf").textContent = sf.toFixed(2);
   const pass = sf >= 1.5;
   state.gatePass = pass;
@@ -78,6 +95,10 @@ function applyEffect(mode) {
 /* ---------- halt, repair, release ---------- */
 function setHalt(mode, unit) {
   if (!CONSOLE_MODES[mode]) return;
+  if (readJson(KEY_HALT,null)) {
+    $("scenarioOut").textContent="An existing hold must be reviewed before injecting another.";
+    return;
+  }
   const d = CONSOLE_MODES[mode];
   state.mode = mode; state.unit = unit || d.unit || "CP-007"; state.haltedAt = nowIso();
   state.released = false; state.noteSaved = false; state.ecnReady = false; state.preview = null;
@@ -157,7 +178,10 @@ function renderScenarios() {
 }
 function renderPareto() {
   const body = $("paretoTable").querySelector("tbody");
-  body.innerHTML = PARETO.map(r => `<tr class="click" data-mode="${esc(r.mode)}" data-lever="${esc(r.lever)}"><td>${esc(r.mode)}</td><td class="n">${r.events} ev</td><td class="n">${Math.round(r.cum * 100)}%</td><td>${esc(r.leverLabel)}</td></tr>`).join("");
+  const rows=[...PARETO].sort((a,b)=>b.events-a.events);
+  const total=rows.reduce((sum,r)=>sum+r.events,0);
+  let cumulative=0;
+  body.innerHTML = rows.map(r => `<tr class="click" data-mode="${esc(r.mode)}" data-lever="${esc(r.lever)}"><td>${esc(r.mode)}</td><td class="n">${r.events} <meter min="0" max="${rows[0].events}" value="${r.events}" style="width:48px"></meter></td><td class="n">${Math.round(100*(cumulative+=r.events)/total)}%</td><td>${esc(r.leverLabel)}</td></tr>`).join("");
   body.querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => highlight(tr.dataset.lever, tr.dataset.mode)));
 }
 function renderTimeline() {

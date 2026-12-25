@@ -1,0 +1,41 @@
+#operations .tools{gap:18px;border-bottom:1px solid #ccd6df;padding:4px 0}
+#operations .tools a{padding:6px 0;border:0;background:none;color:#284b6e;font-weight:600}
+#operations .tools a:hover{text-decoration:underline}
+#shift46{display:grid;grid-template-columns:1fr minmax(280px,38%) auto;align-items:center;background:#102435;color:#d2e0ea;padding:16px 20px;gap:18px;margin:12px 0;border-radius:8px}
+#operations #decision{font:600 20px system-ui;color:#78ebd1}
+#operations #action46{background:#a1f1dc;color:#102435;border:0;padding:10px 16px;font-weight:650}
+#path46{display:flex;gap:4px}
+#path46 span{flex:1;border-top:3px solid #425664;padding-top:6px;text-align:center;font-size:13px}
+#path46 .now{border-color:#ffbd71;color:#ffbd71}
+#path46 .past{border-color:#68dcc1}
+#operations #trend{display:block;cursor:crosshair;border-radius:6px;margin:10px 0}
+#operations #plans{margin:12px 0;padding:16px}
+#plans table{width:100%;border-collapse:collapse;white-space:nowrap}
+#plans th,#plans td{text-align:right;padding:9px;border-bottom:1px solid #dce4ec}
+#plans :is(th,td):first-child{text-align:left}
+#plans progress{width:90px;accent-color:#096c63;margin-right:10px}
+#plans .scroll{overflow:auto}
+#operations #plans button,#operations #desk43 button{min-height:38px}
+#operations #forecast46{border-left:3px solid #0d8476;background:#edf8f6;padding:10px;color:#15483e}
+#operations .tools,#operations label,#operations #params label{font-size:14px}
+#operations #params input[type=range]{height:26px}
+#operations #params{min-width:0}
+#operations .layout>*{min-width:0}
+#operations #chart46{margin-top:12px}
+#operations #plans button:disabled{opacity:.5}
+#operations #desk43{margin-top:0}
+#operations #chart46 small{font:14px system-ui;letter-spacing:0}
+@media(max-width:970px){
+ #shift46{grid-template-columns:1fr;gap:12px;padding:14px}
+ #path46 span{font-size:12px}
+ #operations #action46{text-align:center}
+ #operations .tools{gap:4px}
+ #operations .layout #chart46{order:1}
+ #operations .layout #plans{order:2}
+ #operations #trend{min-width:440px}
+ #chart46 .plot46{overflow:auto}
+}
+#shiftLog textarea,#shiftLog input{display:block;width:100%;padding:10px;font:inherit;color:#172c42;border:1px solid #b2c2d2;background:white;margin:6px 0 12px}
+#shiftLog [hidden]{display:none!important}
+#notes46{overflow:auto;max-height:320px;padding-left:20px;overflow-wrap:anywhere}
+#notes46 li{padding:10px 0;border-top:1px solid #d2dbe3}

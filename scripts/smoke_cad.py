@@ -262,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     all_specs = sorted((ROOT / "examples").glob("*/spec.json"))
+    # The functional study describes two systems and is not a RobotSpec.
+    all_specs = [p for p in all_specs if p.parent.name != "solwr-functional-study"]
     if args.spec:
         wanted = set(args.spec)
         all_specs = [p for p in all_specs if p.parent.name in wanted]

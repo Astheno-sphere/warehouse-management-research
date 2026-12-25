@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {initial,tick}=require('../docs/console-flow.js');
+const {comparePlans,signal,serviceForecast}=require('../docs/console-shift.js');
+const s=initial();
+s.p.blocked=true;
+for(let i=0;i<40;i++)tick(s);
+const copy=structuredClone(s);
+const plans=comparePlans(s);
+assert.deepEqual(copy,s);
+assert.equal(plans[0].done,0);
+assert(plans.find(r=>r.patch.blocked===false).done>0);
+assert.equal(signal(s)[0],'Exit closed');
+s.h={unit:'CP-007',mode:'vacuum_loss',ts:'test'};
+assert.equal(signal(s)[0],'Held · CP-007');
+assert.equal(serviceForecast(s,s.units[0]).jobs,20);
+assert.equal(serviceForecast(s,s.units[0]).untilCharge,9);
+assert(comparePlans(s).every(r=>r.done>=r.onTime));
+assert.equal(s.h.ts,'test');
