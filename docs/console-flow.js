@@ -152,7 +152,7 @@ function chart35(loss,env){
 if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity,preview35,chart35};
 else if(!document.getElementById('guided41')){
  const $=id=>document.getElementById(id),key='warehouse.flow.1';
- let routes=true,heat=false;
+ let routes=true,heat=false,rollback=null;
  let s=initial(),frames=[],index=-1,run=true,selected='CP-007';
  try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){s=saved.s;frames=saved.frames;if(s.units.some(u=>u.id===saved.selected)||saved.selected==="SR-001")selected=saved.selected}}catch{}
  for(const state of [s,...frames])state.p=Study31.validate(state.p);
@@ -186,11 +186,12 @@ else if(!document.getElementById('guided41')){
   const sort=f.h?.unit==='SR-001'?'Held':f.status||'Ready';
   const focus=units.find(u=>u.id===selected);
   const locked=index>=0;
+  if(focus)$('unit43').value=selected;
   Ops43.paint(f,locked,(id,action,value)=>{
    if(index>=0)return;
    if(Ops43.command(s,id,action,value)){event(s,id||'Fleet',s.ops.actions[0].action);record()}
   });
-  $('unit43').onchange=paint;
+  $('unit43').onchange=()=>{selected=$('unit43').value;paint()};
   const testing=['Monitoring','Watch','Follow-up'].includes(f.study?.phase);
   $('start31').disabled=locked||!!s.h||!focus||testing||units.indexOf(focus)>=f.p.crew;
   $('load31').disabled=locked||testing;
@@ -262,9 +263,10 @@ else if(!document.getElementById('guided41')){
   const family=focus?'grab':'sort';
   if($('mode').dataset.family!==family){
    $('mode').dataset.family=family;
-   $('mode').replaceChildren(...(focus?['vacuum_loss','case_drop','motor_overheat','scanner_occlusion','frozen_condensation','case_crush','battery_swap']:['pallet_reject','mixed_pallet']).map(k=>new Option(k.replaceAll('_',' '),k)));
+   $('mode').replaceChildren(...(focus?['vacuum_loss','case_drop','motor_overheat','scanner_occlusion','scanner_false_stop','throughput_miss','peak_surge','fresh_chain_drift','frozen_condensation','case_crush','battery_swap']:['pallet_reject','mixed_pallet']).map(k=>new Option(k.replaceAll('_',' '),k)));
   }
-  $('fault').textContent='Simulate halt · '+selected;
+  const faultLabel=()=>$('fault').textContent='Halt '+selected+' · '+$('mode').value.replaceAll('_',' ');
+  $('mode').onchange=faultLabel;faultLabel();
   const last=frames.findLastIndex((a,i)=>i<=end&&a.h&&(!i||frames[i-1].h?.ts!==a.h.ts));
   $('jump').disabled=last<0;$('jump').onclick=()=>review(last);
   $('events').replaceChildren(...f.events.map(([t,id,m])=>{
@@ -277,10 +279,37 @@ else if(!document.getElementById('guided41')){
    else{$(k).value=v;$(k+'Out').textContent=v+(['capacity','crew','charge','drain'].includes(k)?'':['reject','reserve'].includes(k)?'%':' s')}
   }
   const history=frames.slice(0,locked?index+1:frames.length).slice(-90);
-  const max=Math.max(5,...history.map(a=>a.waiting));
-  $('trend').innerHTML=['waiting','stock'].map((k,i)=>'<polyline fill="none" stroke="'+(i?'#60e0ce':'#ffc26b')+'" stroke-width="2.5" points="'+history.map((a,j)=>[j*7,92-a[k]*84/max].join(',')).join(' ')+'"/>').join('');
-  $('scale').textContent='0–'+max+' · '+history[0].t+'–'+f.t+' s';
+  window.Shift46.paint(f,locked,selected,history,j=>review(end-history.length+1+j));
+  $('planRows').replaceChildren();
+  $('undo46').hidden=!rollback;
+  $('undo46').disabled=locked||$('plan46').disabled||!!rollback&&s.p[rollback.key]!==rollback.to;
  }
+ function change(key,to,undo=false){
+  if(index>=0||$('plan46').disabled)return;
+  const from=s.p[key];
+  rollback=undo?null:{key,from,to};
+  s.p[key]=to;
+  const text=(undo?'Reverted ':'Applied ')+key+' '+from+' → '+to+' at '+s.t+' s';
+  event(s,'Planning',text);$('planNote').textContent=text;record();
+ }
+ $('undo46').onclick=()=>{if(rollback)change(rollback.key,rollback.from,true)};
+ $('plan46').onclick=()=>{
+  if(index>=0)return;
+  run=false;paint();
+  const {comparePlans,labels}=window.Shift46;
+  const rows=comparePlans(s);
+  const peak=Math.max(1,...rows.map(r=>r.done));
+  $('planNote').textContent='Starting at '+s.t+' s · projection only. Apply a setting and resume to observe the result.';
+  $('planRows').innerHTML='<table><thead><tr><th>Change</th><th>Delivered</th><th>On time</th><th>Peak queue</th><th>Queue job·s</th><th>Open</th><th>Simulation</th></tr></thead><tbody>'+
+   rows.map((r,i)=>{
+    const key=Object.keys(r.patch)[0];
+    return '<tr><th>'+r.name+'</th><td><progress max="'+peak+'" value="'+r.done+'"></progress>'+r.done+'</td><td>'+r.onTime+'</td><td>'+r.peak+'</td><td>'+r.waiting+'</td><td>'+r.open+'</td><td>'+(i?'<button data-i="'+i+'">'+labels[key]+' '+s.p[key]+' → '+r.patch[key]+'</button>':'Baseline')+'</td></tr>';
+   }).join('')+'</tbody></table>';
+  $('planRows').onclick=e=>{
+   const r=rows[e.target.dataset.i];if(!r||run)return;
+   const [key,to]=Object.entries(r.patch)[0];change(key,to);
+  };
+ };
  function advance(){
   sync();tick(s,window.recordDispatch39);
   const before=s.study?.completed;
@@ -348,7 +377,7 @@ else if(!document.getElementById('guided41')){
   catch{$('notice').textContent='Cannot share halt with repair lab'}
  };
  $('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'simulation',frames},null,2)],{type:'application/json'}));a.download='fleet-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- $('reset').onclick=()=>{if(index>=0)return;s=initial();frames=[];s.h=held();record();Study31.context()};
+ $('reset').onclick=()=>{if(index>=0)return;s=initial();frames=[];rollback=null;$('planNote').textContent='';s.h=held();record();Study31.context()};
  window.addEventListener('storage',sync);window.addEventListener('pageshow',sync);
  function review(i){if(i<0)return;run=false;index=i;paint()}
  $('assetList').innerHTML=[...s.units.map(u=>u.id),'SR-001'].map(id=>'<button data-unit="'+id+'">'+id+'</button>').join('');

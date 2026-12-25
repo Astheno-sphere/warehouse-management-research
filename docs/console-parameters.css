@@ -1,0 +1,14 @@
+#parameters {margin:24px clamp(12px,3vw,36px);color:var(--muted);font:15px/1.5 system-ui}
+#parameters header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0 20px;gap:12px}
+#parameters :is(h2,h3) {color:var(--text);margin:0 0 6px}
+#parameters .screens {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+#parameters section {padding:20px;background:#101c29;border:1px solid var(--line);border-radius:16px;min-width:0}
+#parameters .readout {--ink:#65d9c6;background:#09131e;padding:16px;border-radius:10px;min-height:174px;font-variant-numeric:tabular-nums}
+#parameters .warning {--ink:#ffad92}
+#parameters strong {display:block;font-size:30px;color:var(--ink)}
+#parameters .readout div {background:#39393e;margin:8px 0 12px}
+#parameters i {display:block;height:5px;background:var(--ink)}
+#parameters label {display:flex;justify-content:space-between;font-size:15px;color:var(--text);margin-top:12px}
+#parameters output {color:#edc77c;font-variant-numeric:tabular-nums}
+#parameters input {height:32px}
+#parameters button {width:auto}
