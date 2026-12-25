@@ -61,8 +61,8 @@ class TestTelemetryVisual(unittest.TestCase):
             self.assertIn(endpoint, self.js, endpoint)
 
     def test_static_page_has_no_external_dependencies(self):
-        self.assertEqual(self.parser.scripts, JS_FILES)
-        self.assertEqual(self.parser.styles, ["telemetry-viz.css", "robops-shell.css"])
+        self.assertEqual(self.parser.scripts, [name + ("?v=45" if name == "telemetry-viz.js" else "") for name in JS_FILES])
+        self.assertEqual(self.parser.styles, ["telemetry-viz.css?v=45", "robops-shell.css?v=45"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
             self.assertNotIn(banned, self.js, banned)
