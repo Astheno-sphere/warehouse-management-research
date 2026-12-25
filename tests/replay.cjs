@@ -16,3 +16,6 @@ for(const surface of [-5,24])for(const kg of [10,28])for(const outcome of ['stab
  }else assert.equal(r.followUp.completed,3);
 }
 console.log('12 configurations with and without intervention passed');
+const {timeline}=require('../docs/console-study.js');
+assert.deepEqual(timeline({before:[[1,62],[2,58]],samples:[[2,58],[70,61]]}),[[1,62],[2,58],[70,61]]);
+assert.deepEqual(timeline(null),[]);
