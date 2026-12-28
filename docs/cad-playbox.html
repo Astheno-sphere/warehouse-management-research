@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>Arshad Grab CAD playbox</title>
+<body style="margin:0;background:#0b1118;color:#e8f0f8;font-family:system-ui"><h2 style="margin:12px">Arshad Grab asset in CAD playbox</h2><p style="margin:12px">Drag orbit, wheel zoom, right-drag pan. Exact STL, 172,772 triangles.</p><div id=v style="height:78vh"></div>
+<script src="stl-data-1.js"></script><script src="stl-data-2.js"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import{OrbitControls}from 'three/addons/controls/OrbitControls.js';import{STLLoader}from 'three/addons/loaders/STLLoader.js';
+const bin=atob(STL1+STL2),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const geo=new STLLoader().parse(buf);geo.computeVertexNormals();
+const pos=geo.attributes.position,cols=[];for(let i=0;i<pos.count;i++){const z=pos.getZ(i)/3089,x=pos.getX(i);cols.push(z>.82?1:.12,z>.82?.75:.16,z>.82?.05:.22)}geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1118);
+const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.45}));mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(.001);mesh.position.set(.4,0,1.5);scene.add(mesh);
+scene.add(new THREE.GridHelper(8,80,0x335577,0x1c2b3a));scene.add(new THREE.AmbientLight(0xffffff,.8));
+const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(4,6,3);scene.add(key);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/(innerHeight*.78),.1,100);cam.position.set(4.5,3.2,5);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight*.78);v.appendChild(ren.domElement);
+const ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,1.4,0);
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam)})();
+</script>
