@@ -1,5 +1,7 @@
 # Solwr study verification log
 
+**29 December · Uploaded geometry** — [Grab](machine.html?v=48) and [Sort](machine.html?v=48&model=sort). Run python tests/cad46.py to reconstruct and verify the lossless gzip/base64 chunks. The STL files are unitless. DXF front and top spans support a millimetre interpretation. Sort mesh height is 5280.076 versus drawing 5282.5 mm. Surface findings reference mesh SHA-256 and model coordinates, not named component IDs. Incident joins use simulated asset IDs and browser storage. No CAD kinematics, manufacturer approval or calibrated prediction is implied.
+
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
 
 **Telemetry 44** · Time since last channel reading, recent gaps and freeze state are separate from signal alarms. GitHub Pages does not poll for a local fleet API. Fleet settings exports include dispatch priority and new job deadline. Closed holds and cumulative simulated discharge are per picker. These are not hardware MTTR or battery state-of-health measurements.
