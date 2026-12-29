@@ -1,31 +1,78 @@
-<!doctype html><meta charset=utf-8><title>Arshad Grab + Sort CAD playbox</title>
-<body style="margin:0;background:#0b1118;color:#e8f0f8;font-family:system-ui">
-<header style="padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-<div><h2 style="margin:0">Arshad assets in CAD playbox</h2><p style="margin:4px 0"><a style="color:#8fd0ff" href="machine.html?v=49">Mesh inspection and DXF drawings</a> · Drag orbit, wheel zoom, right-drag pan.</p></div>
-<nav style="display:flex;gap:8px;flex-wrap:wrap">
-<button data-asset="grab">Grab</button><button data-asset="sort">Sort</button><button data-asset="both">Both</button>
-<button data-view="iso">Iso</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button>
-<button id="turn">Turntable</button><button id="pick">Cycle on</button><button id="wire">Wireframe</button>
-<button id="broken">Broken board</button><button id="glare">Vision glare</button><button id="resume">Resume Sort</button>
-</nav></header>
-<div id="v" style="height:66vh"></div>
-<aside style="padding:12px 16px;line-height:1.7">
-<div id="state">Loading assets…</div><div id="diag" style="color:#ffd166"></div>
-<b>Grab:</b> 172,772 triangles · 2012 × 3104 × 3089 mm · colour zones by region, single mesh.
-<b>Sort:</b> 123,792 triangles · coloured GLB, 737 authored materials · whole-asset sort cycle, no separate joint claimed.
-<br><a style="color:#8fd0ff" href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-grab">Grab STL/DXF</a> ·
-<a style="color:#8fd0ff" href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-sort">Sort STL/DXF</a> ·
-<a style="color:#8fd0ff" href="telemetry.html#sort-loop">Telemetry Sort loop</a>
-</aside>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grab + Sort · Motion study</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1118;color:#e4ecf1;font:15px/1.5 system-ui;margin:0 auto;padding:2vw;max-width:1540px}
+a{color:#9acfe6}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:0}nav,footer{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{font:inherit;border:1px solid #415363;background:#15212d;color:inherit;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,button[aria-pressed=true],#play{background:#b0e3d9;color:#0b2227}button:disabled{opacity:.45}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+article{background:#101b25;border:1px solid #293744;border-radius:12px;padding:14px;min-width:0}
+.view{height:clamp(230px,45vh,560px);background:radial-gradient(#223544,#101b25);position:relative;overflow:hidden}
+.view img,canvas{width:100%;height:100%;object-fit:contain;display:block;position:absolute}
+.view img{padding:6% 13%}p,small{color:#adbfcf}output{font-variant-numeric:tabular-nums}
+.track{height:6px;background:#334655;margin:14px 6px;position:relative;border-radius:4px}
+.track i{position:absolute;width:14px;height:14px;top:-4px;margin-left:-7px;background:#a1e5d3;border-radius:3px}
+#diag{color:#ffd394} [hidden]{display:none}
+@media(max-width:620px){.view{height:24vh}button,select{padding:5px 8px;font-size:14px}}
+</style>
+<a href="team.html?v=51">← Shared simulation</a>　<a href="machine.html">Mesh inspection &amp; DXF</a>
+<h1>Motion study · Grab and Sort</h1>
+<nav><button id="play">Pause</button><button id="reset">Reset</button><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button data-mode="both" aria-pressed="true">Both</button><button data-mode="grab">Grab</button><button data-mode="sort">Sort</button>
+<select id="angle" aria-label="Camera"><option value="iso">Isometric</option><option value="top">Top</option><option value="front">Front</option><option value="side">Side</option></select><button id="turn" aria-pressed="false">Turntable</button><button id="wire" aria-pressed="false">Wireframe</button></nav>
+<main>
+<article id="grab"><h2>Grab · Mobile picker</h2><div id="gv" class="view"><img alt="Grab CAD" src="https://astheno-sphere.github.io/Arshad_Abbasia/site/grab-study.svg"></div>
+<div class="track"><i id="gi"></i></div><output id="gs"></output></article>
+<article id="sort"><h2>Sort · Pallet inspection</h2><div id="sv" class="view"><img alt="Sort CAD" src="https://astheno-sphere.github.io/Arshad_Abbasia/site/sort-study.svg"></div>
+<div class="track"><i id="si"></i></div><output id="ss"></output>
+<footer><button id="broken">Broken board</button><button id="glare">Vision glare</button><button id="resume" disabled>Resume Sort</button></footer><div role="status" id="diag"></div></article>
+</main>
+<p id="info">CAD previews · Loading interactive models…</p>
+<small>Illustrative timing, independent of the dashboard. Both clocks run across views. Grab moves as a single body. Sort stays fixed while the marker tracks pallet progress. Views are scaled independently. No joint or controller data.</small>
+<footer><a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-grab">Grab STL/DXF</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-sort">Sort STL/DXF</a> · <a href="telemetry.html#sort-loop">Telemetry</a></footer>
+<script src="motion.js?v=52"></script>
+<script>
+const el=id=>document.getElementById(id);
+let c=clock(),last=null,draw3D=null,spin=false,wire=false,dirty=true;
+const sync=()=>{last=performance.now();dirty=true;el('play').textContent=c.playing?'Pause':'Play';el('resume').disabled=!c.hold;el('broken').disabled=el('glare').disabled=!!c.hold};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)c.playing=false;
+sync();
+el('play').onclick=()=>{c.playing=!c.playing;sync()};
+el('reset').onclick=()=>{c=clock();c.playing=false;el('diag').textContent='';sync()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+ for(const id of ['grab','sort'])el(id).hidden=b.dataset.mode!=='both'&&id!==b.dataset.mode;
+ document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true
+});
+for(const id of ['broken','glare'])el(id).onclick=()=>{
+ c.hold=id;if(id==='broken')c.reject=true;
+ el('diag').textContent=id==='broken'?'Held · Current pallet marked for rejection on exit.':'Held · Simulated confidence 71% below 85%. Resume to simulate reinspection.';sync()
+};
+el('resume').onclick=()=>{c.hold='';el('diag').textContent='';sync()};
+document.addEventListener('visibilitychange',()=>last=null);
+function frame(now){
+ const dt=last===null?0:Math.max(0,Math.min(.25,(now-last)/1000));last=now;
+ step(c,dt*Number(el('speed').value));
+ const f=travel(c.grab),g=c.grab%8,s=c.sort%6;
+ el('gi').style.left=(1+98*f)+'%';el('si').style.left=(1+98*s/6)+'%';
+ const gs=(g<3?'Approach':g<4?'Pick':g<7?'Return':'Unload')+' · '+Math.floor(c.grab/8)+' completed cycles';
+ const ss=(c.hold?'Held':s<2?'Infeed':s<4?'Inspect':'Outfeed')+' · A '+c.A+' / B '+c.B+' / Reject '+c.R;
+ if(el('gs').textContent!==gs)el('gs').textContent=gs;
+ if(el('ss').textContent!==ss)el('ss').textContent=ss;
+ if(draw3D)draw3D(f,dt);else el('gv').firstElementChild.style.transform='translateX('+((f-.5)*20)+'%)';
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+function fallback(){if(draw3D)return;el('info').textContent='CAD previews · 3D unavailable. Playback and fault controls remain active.';for(const id of ['angle','turn','wire'])el(id).disabled=true}
+setTimeout(fallback,18000);
+</script>
 <script src="stl-data-1.js"></script><script src="stl-data-2.js"></script>
 <script src="sort-glb-1.js"></script><script src="sort-glb-2.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';import{OrbitControls}from 'three/addons/controls/OrbitControls.js';
 import{STLLoader}from 'three/addons/loaders/STLLoader.js';import{GLTFLoader}from 'three/addons/loaders/GLTFLoader.js';
+try{
 async function gunzip(a,b){const bin=atob(a+b),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
  return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1118);scene.fog=new THREE.Fog(0x0b1118,14,34);
 const geo=new STLLoader().parse(await gunzip(STL1,STL2));geo.computeVertexNormals();
 const pos=geo.attributes.position,cols=[];
 for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let c;
@@ -34,55 +81,55 @@ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let c;
 geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
 const grabMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.42});
 const grabMesh=new THREE.Mesh(geo,grabMat);grabMesh.rotation.x=-Math.PI/2;grabMesh.scale.setScalar(.001);
-grabMesh.castShadow=grabMesh.receiveShadow=true;grabMesh.position.set(.45,0,1.55);
-const grabRig=new THREE.Group();grabRig.add(grabMesh);scene.add(grabRig);
 const gltf=await new GLTFLoader().parseAsync(await gunzip(SORT1,SORT2),'');
 const sortInner=gltf.scene;sortInner.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});
-const box=new THREE.Box3().setFromObject(sortInner),size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
-const sc=3.1/Math.max(size.y,.001);sortInner.scale.setScalar(sc);
-sortInner.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
-const sortRig=new THREE.Group();sortRig.add(sortInner);scene.add(sortRig);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({color:0x111c28,roughness:.9}));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-scene.add(new THREE.GridHelper(14,140,0x3a6ea5,0x1c2b3a));
-scene.add(new THREE.AmbientLight(0xffffff,.85));
-const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(5,8,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
-const rim=new THREE.DirectionalLight(0x88bbff,1.1);rim.position.set(-6,3,-5);scene.add(rim);
-const cam=new THREE.PerspectiveCamera(45,innerWidth/(innerHeight*.66),.1,100);
-const views={iso:[5.2,3.8,6.2],front:[0,2,9],side:[9,2,0],top:[0,10,.01]};cam.position.set(...views.iso);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.shadowMap.enabled=true;ren.setSize(innerWidth,innerHeight*.66);
-document.getElementById('v').appendChild(ren.domElement);
-const ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,1.4,0);ctl.enableDamping=true;
-let mode='both',turn=false,cycle=true,halted=false,t0=performance.now();
-let picks=0,gradeA=0,gradeB=0,rejects=0,lastGrabCycle=-1,lastSortCycle=-1,vision=96;
-function layout(){grabRig.visible=mode!=='sort';sortRig.visible=mode!=='grab'}
-document.querySelectorAll('[data-asset]').forEach(b=>b.onclick=()=>{mode=b.dataset.asset;layout()});
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{cam.position.set(...views[b.dataset.view]);ctl.target.set(0,1.4,0)});
-document.getElementById('turn').onclick=e=>{turn=!turn;e.target.textContent='Turntable '+(turn?'on':'off')};
-document.getElementById('pick').onclick=e=>{cycle=!cycle;t0=performance.now();e.target.textContent='Cycle '+(cycle?'on':'off')};
-document.getElementById('wire').onclick=()=>{grabMat.wireframe=!grabMat.wireframe};
-const diag=document.getElementById('diag');
-document.getElementById('broken').onclick=()=>{halted=true;diag.textContent='SORT HALTED · broken board: grade Reject, divert to reject bay S2, supplier claim evidence. Diagnosis: board damage, not vision.'};
-document.getElementById('glare').onclick=()=>{halted=true;vision=71;diag.textContent='SORT HALTED · vision glare: confidence 71% below 85% reject threshold. Diagnosis: lighting/glare, re-inspect before release.'};
-document.getElementById('resume').onclick=()=>{halted=false;vision=96;diag.textContent='Sort resumed · vision 96% · grade A release.'};
-layout();
-const state=document.getElementById('state');let frame=0;
-(function loop(now){requestAnimationFrame(loop);frame++;
- if(turn){grabRig.rotation.y+=.008;sortRig.rotation.y+=.008}
- const gt=cycle?((now-t0)/8000)%1:0,gc=Math.floor((now-t0)/8000);
- if(cycle&&gc!==lastGrabCycle&&lastGrabCycle>=0)picks++;lastGrabCycle=gc;
- const gx=mode==='both'?-2.4:0;
- grabRig.position.x=gx+(cycle?(gt<.35?-1.4*Math.sin(gt/.35*Math.PI/2):gt<.55?-1.4:gt<.8?-1.4+1.4*Math.sin((gt-.55)/.25*Math.PI/2):0):0);
- grabRig.position.y=cycle&&(gt>.35&&gt<.8)?.16*Math.sin((gt-.35)/.45*Math.PI):0;
- const st=cycle&&!halted?((now-t0)/6000)%1:0,scyc=Math.floor((now-t0)/6000);
- if(cycle&&!halted&&scyc!==lastSortCycle&&lastSortCycle>=0){const r=(scyc*37)%100;if(r<78)gradeA++;else if(r<94)gradeB++;else rejects++}lastSortCycle=scyc;
- const sx=mode==='both'?2.4:0;
- sortRig.position.x=sx+(cycle&&!halted?Math.sin(st*Math.PI*2)*.9:0);
- sortRig.position.y=cycle&&!halted?.22*Math.abs(Math.sin(st*Math.PI)):0;
- if(cycle&&!halted)sortRig.rotation.y=Math.sin(st*Math.PI*2)*.35;
- if(frame%15===0){const total=gradeA+gradeB+rejects,rr=total?(100*rejects/total).toFixed(1):'0.0';
-  const sf=(3.26-.25*Math.sin(gt*Math.PI*2)).toFixed(2);
-  state.innerHTML='<b>Loop state · '+mode.toUpperCase()+'</b> · Grab grip SF '+sf+' · picks '+picks+' · Sort '+(halted?'<span style="color:#ff7b72">HALTED</span>':'running')+' · vision '+vision+'% · grade A '+gradeA+' / B '+gradeB+' / Reject '+rejects+' · reject rate '+rr+'%'}
- ctl.update();ren.render(scene,cam)})(performance.now());
-</script>
 
+const panels=[['gv',grabMesh],['sv',sortInner]].map(([id,model])=>{
+ const host=el(id),scene=new THREE.Scene(),rig=new THREE.Group();
+ rig.add(model);scene.add(rig);
+ const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ rig.position.copy(center).negate();
+ const span=size.length(),run=id==='gv'?span*.28:0;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8397af,1.8));
+ const light=new THREE.DirectionalLight(0xffffff,2.3);light.position.set(5,8,4);scene.add(light);
+ const grid=new THREE.GridHelper(span*1.6,32,0x456072,0x2b404e);grid.position.y=-size.y/2-span*.001;scene.add(grid);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,span*.001,span*15);
+ const ctl=new OrbitControls(camera,renderer.domElement);
+ ctl.minZoom=.5;ctl.maxZoom=12;ctl.autoRotateSpeed=.85;
+ let refresh=true,w=0,h=0,prev=-1;
+ ctl.addEventListener('change',()=>refresh=true);
+ renderer.domElement.addEventListener('pointerdown',()=>{if(spin){spin=false;el('turn').setAttribute('aria-pressed','false')}});
+ function view(){
+  ctl.target.set(0,0,0);camera.zoom=1;
+  camera.position.set(...({iso:[.55,.65,1],top:[0,1,.0001],front:[0,0,1],side:[1,0,0]})[el('angle').value]).normalize().multiplyScalar(span*3);
+  camera.updateProjectionMatrix();ctl.update();refresh=true;
+ }
+ view();
+ return {host,renderer,view,render(f,dt){
+  if(!host.clientWidth)return;
+  if(w!==host.clientWidth||h!==host.clientHeight){
+   w=host.clientWidth;h=host.clientHeight;renderer.setSize(w,h,false);
+   const ratio=w/h,half=Math.max((span+run)*.54/ratio,Math.hypot(size.y,size.z)*.55,span*.54);
+   Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});camera.updateProjectionMatrix();refresh=true;
+  }
+  ctl.autoRotate=spin&&c.playing;ctl.update(dt);
+  if(run&&prev!==f){rig.position.x=-center.x+(f-.5)*run;prev=f;refresh=true}
+  if(refresh||dirty){renderer.render(scene,camera);refresh=false}
+ }};
+});
+el('angle').onchange=()=>panels.forEach(p=>p.view());
+el('turn').onclick=()=>{spin=!spin;el('turn').setAttribute('aria-pressed',spin)};
+el('wire').onclick=()=>{
+ wire=!wire;el('wire').setAttribute('aria-pressed',wire);
+ for(const model of [grabMesh,sortInner])model.traverse(o=>{if(o.isMesh)for(const mat of [].concat(o.material)){mat.wireframe=wire;mat.needsUpdate=true}});
+ dirty=true
+};
+for(const p of panels)p.host.replaceChildren(p.renderer.domElement);
+draw3D=(f,dt)=>{panels.forEach(p=>p.render(f,dt));dirty=false};
+for(const id of ['angle','turn','wire'])el(id).disabled=false;
+el('info').textContent='Drag to orbit · Scroll to zoom · Right-drag to pan · Choose a view to recenter.';
+last=null
+}catch(err){console.error(err);fallback()}
+</script></html>
