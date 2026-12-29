@@ -1,5 +1,7 @@
 # Solwr study verification log
 
+**Team station** · [Grab + Sort](team.html?v=50) pairs two CAD views with one deterministic shift and a fault-free reference. Six synthetic signals drive holds. The 5-point slope is for screening. Three 12-reading bench cycles and a 30-second observation distinguish failed checks from recurrence. Export before resetting. The PLC logic is illustrative. This run is separate from the browser incident ledger. Run node tests/team.cjs.
+
 **29 December · Uploaded geometry** — [Grab](machine.html?v=48) and [Sort](machine.html?v=48&model=sort). Run python tests/cad46.py to reconstruct and verify the lossless gzip/base64 chunks. The STL files are unitless. DXF front and top spans support a millimetre interpretation. Sort mesh height is 5280.076 versus drawing 5282.5 mm. Surface findings reference mesh SHA-256 and model coordinates, not named component IDs. Incident joins use simulated asset IDs and browser storage. No CAD kinematics, manufacturer approval or calibrated prediction is implied.
 
 Last checked 25 December 2026. Independent simulation. No manufacturer telemetry or equipment connection. Retain this file as the handoff between sessions. Record the date, test environment, failures, and open items whenever a status changes.
@@ -52,3 +54,4 @@ Local staged subset passed all seven Node suites, the additional recurring leak 
 2. Start with the [trial](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#trial). Keep prior holds intact. Check controls, fleet state, repair evidence, [Reliability](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html#reliability) and saved exports. See the [archive procedure](study-archive.md).
 3. Verify exposure from machine counters and source identity from signed trace metadata. Test attachment and zoom on physical phones. Follow with read-only robot/WMS adapters, access control, audited storage, synchronized measured signals, routing, CAD worker validation and visual checks on narrow screens.
 4. Record exactly which tests ran. Keep simulated results, imported measurements and verified equipment behavior separate.
+
