@@ -1,0 +1,41 @@
+{
+  "grab": {
+    "name": "warehouse_robot.main_design.stl",
+    "parts": [
+      "grab0.txt",
+      "grab1.txt",
+      "grab2.txt",
+      "grab3.txt",
+      "grab4.txt"
+    ],
+    "size": 8638684,
+    "sha": "0e457843de2f3f4552cd122d4e609f528533a8ac2d3883344dd4aa1b991b5361"
+  },
+  "sort": {
+    "name": "sort stl file.stl",
+    "parts": [
+      "sort0.txt",
+      "sort1.txt",
+      "sort2.txt"
+    ],
+    "size": 6189684,
+    "sha": "fed68e33e1cfe8a45fc64baef9af52ed135d877690856259126720f8166b4b50"
+  },
+  "grab2d": {
+    "name": "gpt.dxf",
+    "parts": [
+      "grab2d0.txt",
+      "grab2d1.txt"
+    ],
+    "size": 2764643,
+    "sha": "7e465cc3259d0ec182ee1ded5633a39c9932adecc218747328a85b2e245738d7"
+  },
+  "sort2d": {
+    "name": "sort.dxf",
+    "parts": [
+      "sort2d0.txt"
+    ],
+    "size": 2335029,
+    "sha": "6223b645d90532ff915ecf1af27d734fed8c2fa84fab7567d01e6a460c4500a3"
+  }
+}
