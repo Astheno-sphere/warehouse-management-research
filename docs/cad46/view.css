@@ -1,0 +1,21 @@
+*{box-sizing:border-box}body{background:#eef1f4;color:#15283b;font:14px/1.5 system-ui;margin:0}
+main{max-width:1600px;margin:auto;padding:18px 3vw}
+header,.tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+header{margin-bottom:14px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:12px 0 4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:14px;align-items:start}
+section,aside{background:white;border:1px solid #ccd5db;padding:16px;border-radius:5px;min-width:0}
+button,select,textarea,header a{border:1px solid #b8c6d3;background:white;color:#19344f;padding:8px 11px;border-radius:4px;font:inherit;text-decoration:none;cursor:pointer}
+a{color:#1557aa}button:hover,header a:hover{border-color:#1957ac}
+[aria-pressed=true],header [aria-current],#save{background:#174f9e;color:white}
+.tools{justify-content:flex-start;margin-bottom:10px}.tools select{margin-right:auto}
+#viewport{background:#111e2a;position:relative;height:clamp(330px,61vh,850px);overflow:hidden}
+canvas{height:100%;width:100%;touch-action:none;cursor:grab}
+#mark{position:absolute;border:3px solid #ffb333;border-radius:50%;width:16px;height:16px;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #101b27}
+p,small{color:#526579;font-size:13px}label{display:block;font-weight:600;margin:10px 0}
+label :is(select,textarea){display:block;width:100%;font-weight:400;margin-top:4px}
+#metrics{display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid #dae1e9;padding-top:10px}
+#metrics b{display:block;font-size:17px}#signal,#point{background:#edf3f8;padding:10px;white-space:pre-line}
+#history button{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid #dadfe4}
+.preview :is(nav,header,aside,.tools,#metrics,p){display:none}.preview :is(main,section){padding:0;border:0}.preview .layout{display:block}.preview #viewport{height:100vh}
+@media(max-width:850px){.layout{grid-template-columns:1fr}section{padding:8px}#viewport{height:47vh}.tools>*{padding:6px}}
