@@ -132,10 +132,13 @@ $('pin').onclick=()=>{armed=!armed;$('pin').setAttribute('aria-pressed',String(a
 new ResizeObserver(queue).observe(viewport);
 const key='cad.findings.v1';
 function read(k){try{const v=JSON.parse(localStorage.getItem(k));if(Array.isArray(v))return v}catch{}return []}
-function list(){return read('warehouse.incident.v1').filter(x=>x.unit===$('unit').value)}
+function list(){
+ let recent=[];
+ try{recent=JSON.parse(sessionStorage.getItem('cad.team.v1')||'[]')}catch{}
+ return [...(Array.isArray(recent)?recent:[]),...read('warehouse.incident.v1')].filter(x=>x.unit===$('unit').value)}
 function findings(){return read(key).filter(x=>x.unit===$('unit').value&&x.sha===sources[model].sha)}
 function refresh(){
- const old=$('case').value;
+ const old=$('case').value||query.get('case');
  $('case').replaceChildren(new Option('Independent inspection',''));
  for(const row of list())$('case').add(new Option(row.mode+' · '+row.ts,row.id));
  if(list().some(x=>x.id===old))$('case').value=old;
@@ -150,6 +153,10 @@ function show(){
   const samples=x.trace?.before||x.trace?.samples||[];
   signal.textContent+='\n'+x.mode+' · '+same.length+' recorded\n'+(x.end?'Release recorded':'Release unconfirmed');
   if(samples.length)signal.textContent+='\nSimulated minimum '+Math.min(...samples.map(p=>p[1])).toFixed(1)+' kPa';
+  if(x.readings){
+   signal.textContent+='\n'+x.modeLabel+' · '+x.readings.at(-1)[1].toFixed(2)+' at hold · limit '+x.limit+' · '+x.phase;
+   if(x.repairs?.length)signal.textContent+='\nLast simulated cycles · '+x.repairs.at(-1).checks.map(t=>t.pass?'pass':'fail').join(' / ');
+  }
   if(x.noteId)signal.textContent+='\nRepair note '+x.noteId;
   signal.textContent+='\n'+(x.measurements?.at(-1)?.review?.status||'No linked measurement screen');
   const history=same.filter(r=>Date.parse(r.ts)<=Date.parse(x.ts)).sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts));
@@ -185,4 +192,5 @@ for(const [id,k] of [['stl',model],['dxf',model+'2d']])$(id).onclick=async()=>do
  parseSTL(await source(model));fit();
  parseDrawing(await source(model+'2d'));queue();
 })().catch(e=>$('status').textContent=e.message);
+
 
