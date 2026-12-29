@@ -152,6 +152,12 @@ function show(){
   if(samples.length)signal.textContent+='\nSimulated minimum '+Math.min(...samples.map(p=>p[1])).toFixed(1)+' kPa';
   if(x.noteId)signal.textContent+='\nRepair note '+x.noteId;
   signal.textContent+='\n'+(x.measurements?.at(-1)?.review?.status||'No linked measurement screen');
+  const history=same.filter(r=>Date.parse(r.ts)<=Date.parse(x.ts)).sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts));
+  const loss=history.map(r=>r.measurements?.at(-1)?.review?.after?.loss).filter(Number.isFinite).slice(-3);
+  if(loss.length===3){
+   signal.textContent+='\nLast three post-test losses · '+loss.map(v=>v.toFixed(2)).join(' → ')+' kPa/s';
+   if(loss[2]>loss[1]&&loss[1]>loss[0])signal.textContent+='\nRising loss · check test conditions and review seal history. Screening only.';
+  }
   if(same.length>1)signal.textContent+='\nRepeated mode · review prior interventions';
  }
  $('history').replaceChildren(...findings().filter(f=>f.incident===(x?.id||null)).map(f=>{
@@ -179,3 +185,4 @@ for(const [id,k] of [['stl',model],['dxf',model+'2d']])$(id).onclick=async()=>do
  parseSTL(await source(model));fit();
  parseDrawing(await source(model+'2d'));queue();
 })().catch(e=>$('status').textContent=e.message);
+
