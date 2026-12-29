@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf-8><title>Arshad Grab + Sort CAD playbox</title>
 <body style="margin:0;background:#0b1118;color:#e8f0f8;font-family:system-ui">
 <header style="padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-<div><h2 style="margin:0">Arshad assets in CAD playbox</h2><p style="margin:4px 0">Exact geometry. Drag orbit, wheel zoom, right-drag pan.</p></div>
+<div><h2 style="margin:0">Arshad assets in CAD playbox</h2><p style="margin:4px 0"><a style="color:#8fd0ff" href="machine.html?v=49">Mesh inspection and DXF drawings</a> · Drag orbit, wheel zoom, right-drag pan.</p></div>
 <nav style="display:flex;gap:8px;flex-wrap:wrap">
 <button data-asset="grab">Grab</button><button data-asset="sort">Sort</button><button data-asset="both">Both</button>
 <button data-view="iso">Iso</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button>
@@ -85,3 +85,4 @@ const state=document.getElementById('state');let frame=0;
   state.innerHTML='<b>Loop state · '+mode.toUpperCase()+'</b> · Grab grip SF '+sf+' · picks '+picks+' · Sort '+(halted?'<span style="color:#ff7b72">HALTED</span>':'running')+' · vision '+vision+'% · grade A '+gradeA+' / B '+gradeB+' / Reject '+rejects+' · reject rate '+rr+'%'}
  ctl.update();ren.render(scene,cam)})(performance.now());
 </script>
+
