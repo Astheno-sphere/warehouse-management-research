@@ -60,28 +60,51 @@ function forecast(r){
  if(slope*sign(m)<=0)return null;
  return Math.max(0,Math.ceil((m[4]-a[4].v)/slope))
 }
-if(node){module.exports={start,advance,inject,repair,modes,forecast};return}
+if(node){module.exports={start,advance,inject,repair,modes,forecast,trace};return}
 const $=id=>document.getElementById(id);
 let r=start(),running=true,timer;
 for(const [k,m] of Object.entries(modes))$('mode').add(new Option(m[0],k));
 const limits={arrival:['Job interval · s',4,30],inspect:['Sort cycle · s',4,35],pick:['Pick cycle · s',10,45],reject:['Reject · %',0,100],capacity:['Pallet slots',2,12],crew:['Pickers',1,3],dwell:['Trip readings',1,6]};
 $('params').innerHTML=Object.entries(limits).map(([k,[name,min,max]])=>'<label>'+name+'<input required type="number" min="'+min+'" max="'+max+'" id="p-'+k+'" value="'+(r.a.p[k]??r.dwell)+'"></label>').join('');
-function graph(m){
- const rows=r.series.slice(-60),last=rows.at(-1),min=Math.min(m[3],m[4],...rows.map(x=>x.v))-m[5],max=Math.max(m[3],m[4],...rows.map(x=>x.v))+m[5];
- const y=v=>148-128*(v-min)/(max-min),x=i=>52+570*i/Math.max(12,rows.length-1);
- let svg='';
- for(let i=0;i<5;i++){
+function trace(series,m,incidents){
+ const rows=series.slice(-60),last=rows.at(-1);
+ const min=Math.min(m[3],m[4],...rows.map(x=>x.v))-m[5];
+ const max=Math.max(m[3],m[4],...rows.map(x=>x.v))+m[5];
+ const y=v=>154-132*(v-min)/(max-min),x=i=>54+564*i/Math.max(12,rows.length-1);
+ const limit=y(m[4]);
+ let svg='<g fill="#486075" font-size="13" style="font-variant-numeric:tabular-nums">';
+ svg+='<rect x="54" width="564" y="'+(sign(m)>0?22:limit)+'" height="'+(sign(m)>0?limit-22:154-limit)+'" fill="#fff0e6"/>';
+ for(let i=0;i<=4;i++){
   const v=min+(max-min)*i/4;
-  svg+='<path d="M52 '+y(v)+'H622" stroke="#dce4eb"/><text x="4" y="'+(y(v)+4)+'">'+v.toFixed(1)+'</text>'
+  svg+='<path d="M54 '+y(v)+'H618" stroke="#dce4eb"/><text text-anchor="end" x="46" y="'+(y(v)+4)+'">'+v.toFixed(1)+'</text>'
  }
- svg+='<path d="M52 '+y(m[4])+'H622" stroke="#be501a" stroke-width="2" stroke-dasharray="6 4"/>';
- for(const e of r.incidents){
+ const ticks=Math.min(5,Math.floor((rows.length-1)/3));
+ for(let j=0;j<=ticks;j++){
+  const i=ticks?Math.round(j*(rows.length-1)/ticks):0;
+  svg+='<path d="M'+x(i)+' 22V154" stroke="#768fa3" opacity=".13"/><text text-anchor="middle" x="'+x(i)+'" y="175">'+rows[i].t+'s</text>'
+ }
+ svg+='<path d="M54 '+limit+'H618" stroke="#b34b16" stroke-width="1.6" stroke-dasharray="6 4"/>';
+ const raw=[],mean=[];
+ rows.forEach((p,i)=>{
+  raw.push(x(i)+','+y(p.v));
+  const k=series.length-rows.length+i;
+  if(k>=4)mean.push(x(i)+','+y(series.slice(k-4,k+1).reduce((sum,a)=>sum+a.v,0)/5));
+ });
+ svg+='<polyline stroke="#517c9c" stroke-width="1.7" fill="none" points="'+raw.join(' ')+'"/>';
+ if(mean.length>1)svg+='<polyline stroke="#00776b" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" fill="none" points="'+mean.join(' ')+'"/>';
+ for(const e of incidents){
   const i=rows.findIndex(p=>p.t===e.at);
-  if(i>=0)svg+='<path d="M'+x(i)+' 18V149" stroke="#bf412b"/><text x="'+Math.min(588,x(i))+'" y="13">Hold</text>'
+  if(i>=0)svg+='<path d="M'+x(i)+' 18V154" stroke="#b13724"/><text fill="#a53320" text-anchor="middle" x="'+x(i)+'" y="14">Hold</text>'
  }
- svg+='<polyline stroke="#00796f" stroke-width="3" fill="none" points="'+rows.map((p,i)=>x(i)+','+y(p.v)).join(' ')+'"/>';
- rows.forEach((p,i)=>{if(i%10===0)svg+='<text x="'+(x(i)-6)+'" y="170">'+p.t+'s</text>'});
- $('chart').innerHTML='<g fill="#496075" font-size="13">'+svg+'<circle cx="'+x(rows.length-1)+'" cy="'+y(last.v)+'" r="4" fill="#00796f"/></g>';
+ rows.forEach((p,i)=>{
+  const trip=bad(m,p.v);
+  svg+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="'+(i===rows.length-1?4.5:trip?2.8:1.5)+'" fill="'+(trip?'#b13724':'#315e81')+'"><title>'+p.t+' s · '+p.v.toFixed(2)+' '+m[2]+'</title></circle>'
+ });
+ return svg+'</g>';
+}
+function graph(m){
+ const last=r.series.at(-1);
+ $('chart').innerHTML=trace(r.series,m,r.incidents);
  $('sample').textContent=last.v.toFixed(1)+' '+m[2];
  const eta=forecast(r);$('forecast').textContent=eta===null?'Limit '+m[4]+' '+m[2]:'5-sample trend · '+eta+' s to limit';
 }
@@ -149,3 +172,4 @@ tab(location.hash==='#system'?'system':'fault');
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
 if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
 })();
+
