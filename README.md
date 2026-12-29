@@ -1,6 +1,8 @@
 # Warehouse Innovation System
 
-**Robot operations intelligence · Fleet observability · Reliability engineering · CAD/CAE digital thread**
+**How long can picking continue when pallet sorting stops?**
+
+[Run Grab and Sort together](https://astheno-sphere.github.io/warehouse-management-research/team.html?v=51). Inject a delayed PLC heartbeat or a vacuum leak. Compare deliveries against an unaffected run, record an intervention and test for recurrence. The chart shows each one-second reading alongside a trailing five-second mean. Only raw readings count toward a hold.
 
 [Launch workspace](https://astheno-sphere.github.io/warehouse-management-research/) · [Fleet map](https://astheno-sphere.github.io/warehouse-management-research/god-panel.html) · [Canonical operations contracts](docs/operations-contracts.md)
 
@@ -228,3 +230,4 @@ For a repair study, start a vacuum trial in Fleet. After the hold, open Repair l
 Pages stores up to 50 shift notes locally. Use Export log for JSON. To retain notes across browsers on a local telemetry server, set SHIFT_TOKENS in the server environment to a JSON object mapping each operator name to a distinct random token. Keep the values outside the repository. Start the server from the repository root with `python scripts/telemetry_server.py 8765 events.db`. Open [the local fleet](http://127.0.0.1:8765/god-panel.html?team=1#shiftLog). Enter the token in the handoff panel. Read and append access are shared by authenticated operators. Notes are stored in SQLite with UTC timestamps and server-assigned authors. The latest 50 are displayed. This is a local research service, with no robot commands, external identity provider or production deployment. The ingestion API has a separate TELEMETRY_TOKEN.
 
 **Bench to Fleet** carries the rounded pick cycle, seconds per inspection and diversion percentage into the comparison via the URL. The batch goes to review when confidence is below the selected threshold. Rejection rounds to five percentage points. The link is disabled when timings fall outside the fleet model. Apply proposal affects future work. Undo restores the three settings together. Earliest deadline prioritizes waiting missions and free exit slots while retaining an existing exit reservation.
+
