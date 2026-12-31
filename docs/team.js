@@ -185,7 +185,7 @@ function guide56(){
   Observed:[4,'Observation complete · 30 simulated seconds','Compare attempts and revisions, or export the incident history and linked CAD findings.','Review handoff']
  };
  const [stage,title,detail,action]=states[r.phase];
- document.querySelectorAll('.step56 span').forEach((x,i)=>x.classList.toggle('active56',i===stage));
+ document.querySelectorAll('.step56 span').forEach((x,i)=>{x.classList.toggle('active56',i===stage);x.classList.toggle('done57',i<stage);if(i===stage)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
  $('headline56').textContent=title;$('next56').textContent=detail;$('action56').textContent=action;
  $('stock56').textContent=service.parts[r.key]+' · '+r.stock56[r.key]+' in stock';
  $('jobs56').textContent=r.a.schedule?'Imported orders · '+r.a.created+'/'+r.a.schedule.length:'Periodic jobs · '+r.a.created+' received';
@@ -251,6 +251,7 @@ function draw(){
  $('metrics').innerHTML=[['Queued',s.queue.length],['In progress',s.units.filter(x=>x.job).length],['Fault-free deliveries',r.b.shipped],['Delivery gap',delta]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
  $('signal').textContent=m[0];graph(m);
  $('state').textContent=m[1]+' · '+r.phase+' · '+Math.min(r.count,r.dwell)+' / '+r.dwell+' violations';
+ $('guide56').dataset.phase=r.phase; $('state').dataset.phase=r.phase;
  $('state').className=held||r.phase==='Degrading'?'warn':'';
  $('effect').textContent=held?(m[1]==='SR-001'?'Sort stopped. Pickers can finish work using remaining pallets.':'CP-007 stopped. Other pickers can take queued jobs. A load already picked stays assigned.'):'Hold after '+r.dwell+' readings '+(sign(m)>0?'above ':'below ')+m[4]+' '+m[2]+'. Illustrative limit at 1 Hz.';
  $('repair').hidden=!held;$('inject').hidden=held;$('inject').disabled=!['Normal','Observed'].includes(r.phase);
@@ -292,11 +293,60 @@ function reset(schedule=null){
  r=start($('mode').value,params,dwell);r.id=crypto.randomUUID();if(schedule){r.a.schedule=schedule;r.b.schedule=schedule}for(let i=0;i<24;i++)advance(r);
  $('repair').reset();$('outcome').onchange();$('err56').textContent='';draw();play(true)
 }
-function tab(id){
- for(const b of $('tabs').children){$(b.dataset.tab).hidden=b.dataset.tab!==id;b.setAttribute('aria-current',b.dataset.tab===id)}
+function bind57(list,activate){
+ const buttons=[...list.children];
+ list.onkeydown=e=>{
+  const idx=buttons.indexOf(e.target);
+  if(idx<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(idx+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
+  buttons[n].focus();activate(buttons[n])
+ };
+ list.onclick=e=>{if(buttons.includes(e.target))activate(e.target)}
 }
+function tab(id){
+ for(const b of $('tabs').children){
+  const active=b.dataset.tab===id,p=$(b.dataset.tab);
+  p.hidden=!active;b.id=b.dataset.tab+'Tab';b.tabIndex=active?0:-1;
+  b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);b.setAttribute('aria-selected',active);
+  p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id)
+ }
+}
+function sheet57(id,write=true){
+ for(const b of $('modes57').children){
+  const key=b.getAttribute('aria-controls'),active=key===id;
+  b.tabIndex=active?0:-1;b.setAttribute('aria-selected',active);$(key).hidden=!active
+ }
+ if(write)history.replaceState(null,'','#'+id);
+}
+bind57($('modes57'),b=>sheet57(b.getAttribute('aria-controls')));
+bind57($('tabs'),b=>{sheet57('shift57',false);tab(b.dataset.tab);history.replaceState(null,'','#'+b.dataset.tab)});
+function route57(){
+ const key=location.hash.slice(1);
+ sheet57(['p0','p1'].includes(key)?key:'shift57',false);
+ if(['fault','system','setup'].includes(key))tab(key)
+}
+window.addEventListener('hashchange',route57);
+document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>{
+ sheet57('shift57');const go=btn.dataset.go;
+ if(go==='orders')return $('import56').click();
+ if(go==='fault')return focus56(r.phase==='Held'?'outcome':'mode');
+ review56(true);
+ const el=go==='ledger'?$('ledger56'):$('revs56').closest('table');
+ el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'center'})
+});
+function theme57(dark){
+ document.body.classList.toggle('night57',dark);
+ $('theme57').setAttribute('aria-pressed',dark);
+ $('theme57').textContent=dark?'Light theme':'Dark theme'
+}
+try{theme57(localStorage.getItem('shift.theme')==='night')}catch{theme57(false)}
+$('theme57').onclick=()=>{
+ const dark=!document.body.classList.contains('night57');theme57(dark);
+ try{localStorage.setItem('shift.theme',dark?'night':'day')}catch{}
+};
 $('respond55').onclick=()=>{tab('fault');$('fault').scrollIntoView({block:'center'});$(r.phase==='Held'?'note':'mode').focus()};
-$('tabs').onclick=e=>{if(e.target.dataset.tab)tab(e.target.dataset.tab)};
+
 $('pause').onclick=()=>play(!running);$('speed').onchange=()=>play(running);
 $('mode').onchange=()=>{r.key=$('mode').value;r.drift=0;r.count=0;r.repeat=false;r.series=[];r.checks=[];r.phase='Normal';advance(r);draw()};
 $('settings').onsubmit=e=>{
@@ -325,10 +375,11 @@ $('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'Independent simulation',...r},null,2)],{type:'application/json'}));a.download='warehouse-shift.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('team.run.50',JSON.stringify(r))}catch{}});
-tab(['#setup','#system'].includes(location.hash)?location.hash.slice(1):'fault');
+tab('fault');route57();
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
 if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;service.init(r);if(r.a.schedule)$('schedule56').value='order,arrival_s,target_s\n'+r.a.schedule.map(x=>[x.id,x.start,x.target].join(',')).join('\n');$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
 })();
+
 
 
 
