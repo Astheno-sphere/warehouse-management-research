@@ -1,27 +1,27 @@
 (()=>{
 if(window!==top&&new URLSearchParams(location.search).has('preview'))return;
 const routes=[
- ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=53'],
- ['Motion study','Shelf transfer, pallet inspection and grading','cad-playbox.html?v=53'],
- ['Fleet operations','Jobs, dispatch, charging and exit capacity','god-panel.html?v=53#operations'],
- ['Simulation settings','Demand, energy, buffer and staffing','god-panel.html?v=53#conditions'],
- ['Incident review','Compare stops, recurrence and repair evidence','god-panel.html?v=53#reliability'],
- ['Telemetry','Inspect channels, freeze data and export CSV','telemetry.html?v=53#operatorPanel'],
- ['Repair lab','Test load, friction, clamp force and lift','console.html?v=53#designTitle'],
- ['Replay','Review a vacuum incident under different conditions','replay.html?v=53'],
- ['CAD inspection','Orbit a mesh and record a finding','machine.html?v=53'],
- ['Engineering bench','Design limits and failure scenarios','index.html?v=53#bench']
+ ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=55'],
+ ['Assembly breakdown','Separate mesh zones, isolate a group and record a finding','cad-playbox.html?v=55'],
+ ['Fleet operations','Jobs, dispatch, charging and exit capacity','god-panel.html?v=55#operations'],
+ ['Simulation settings','Demand, energy, buffer and staffing','god-panel.html?v=55#conditions'],
+ ['Incident review','Compare stops, recurrence and repair evidence','god-panel.html?v=55#reliability'],
+ ['Telemetry','Inspect channels, freeze data and export CSV','telemetry.html?v=55#operatorPanel'],
+ ['Repair lab','Test load, friction, clamp force and lift','console.html?v=55#designTitle'],
+ ['Replay','Review a vacuum incident under different conditions','replay.html?v=55'],
+ ['CAD inspection','Orbit a mesh and record a finding','machine.html?v=55'],
+ ['Engineering bench','Design limits and failure scenarios','index.html?v=55#bench']
 ];
 const adapters=[
- ['Telemetry input','Browser · paste Teleplot text or a CSV row','telemetry.html?v=53#sendLine'],
- ['Fleet settings','Browser · import or export settings JSON','god-panel.html?v=53#conditions'],
- ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=53#save'],
- ['STL and DXF','Browser · supplied meshes and drawing views','machine.html?v=53'],
+ ['Telemetry input','Browser · paste Teleplot text or a CSV row','telemetry.html?v=55#sendLine'],
+ ['Fleet settings','Browser · import or export settings JSON','god-panel.html?v=55#conditions'],
+ ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=55#save'],
+ ['STL and DXF','Browser · supplied meshes and drawing views','machine.html?v=55'],
  ['CadQuery and Rhino','Offline · STEP and 3DM generation'],
  ['SolidWorks and Ansys','Disconnected · requires workstation integration'],
  ['ROS 2, MQTT and OPC UA','Planned collectors · no robot feed'],
  ['WMS','Disconnected · simulated jobs only'],
- ...['health','fleet','alerts','pareto'].map((p,i)=>['GET /'+p,'Local HTTP · '+['event count','asset reports','alert list','fault ranking'][i]+' · requires the same-origin service','telemetry.html?v=53#modeText'])
+ ...['health','fleet','alerts','pareto'].map((p,i)=>['GET /'+p,'Local HTTP · '+['event count','asset reports','alert list','fault ranking'][i]+' · requires the same-origin service','telemetry.html?v=55#endpoint55'])
 ];
 const panel=document.createElement('dialog');panel.id='directory53';panel.setAttribute('aria-label','Workspace directory');
 panel.innerHTML='<div class="bar53"><strong>Workspace directory</strong><button type="button">Close</button></div><input type="search" aria-label="Search workspace" placeholder="Find a setting, tool or API"><div class="rows53"></div>';
@@ -78,3 +78,29 @@ box.oninput=render;
 fetch('catalog53.json').then(r=>r.json()).then(data=>{tools=data.tools.map(t=>[t.name,t.category+' · '+t.what,t.repo]);if(panel.open)render()}).catch(()=>{});
 })();
 
+
+(()=>{
+ const target=document.querySelector('#operatorPanel');
+ if(!target)return;
+ const details=document.createElement('details');details.id='endpoint55';
+ details.innerHTML='<summary>Telemetry API · connection checks</summary><p>Read-only checks for the local fleet service. These report response shape and round-trip time. A valid response alone does not establish a live machine feed.</p><button type="button" class="btn">Check local service</button><output aria-live="polite"></output>';
+ target.prepend(details);
+ const button=details.querySelector('button'),out=details.querySelector('output');
+ const paths=['health','fleet','alerts','pareto'];
+ if(location.hostname.endsWith('.github.io')){
+  button.remove();out.textContent=paths.map(p=>'GET /'+p+'   ·   offline on GitHub Pages').join('\n');return
+ }
+ button.onclick=async()=>{
+  button.disabled=true;out.textContent='Checking…';
+  const rows=await Promise.all(paths.map(async p=>{
+   const begin=performance.now(),key=p==='health'?'events':p;
+   try{
+    const res=await fetch('/'+p,{cache:'no-store',signal:AbortSignal.timeout(4000)});
+    if(!res.ok)return '/'+p+' · HTTP '+res.status;
+    const obj=await res.json(),ok=p==='health'?Number.isFinite(obj[key]):Array.isArray(obj[key]);
+    return '/'+p+' · '+(ok?'Valid shape':'Unexpected payload')+' · '+Math.round(performance.now()-begin)+' ms'
+   }catch{return '/'+p+' · No valid JSON response'}
+  }));
+  out.textContent=rows.join('\n');button.disabled=false
+ }
+})();

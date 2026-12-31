@@ -1,14 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grab and Sort · CAD inspection</title><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="cad46/view.css"><link rel="stylesheet" href="studio53.css"><script defer src="studio53.js"></script></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=53">Grab + Sort</a><a href="god-panel.html?v=53">Fleet</a><a aria-current="page" href="machine.html?v=53">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=53#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=53">Guided demo</a><a href="team.html?v=53#system">Systems</a></nav><main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grab and Sort · CAD inspection</title><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="cad46/view.css"><link rel="stylesheet" href="studio53.css?v=55"><script defer src="studio53.js?v=55"></script></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=55">Grab + Sort</a><a href="god-panel.html?v=55">Fleet</a><a aria-current="page" href="machine.html?v=55">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=55#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=55">Guided demo</a><a href="team.html?v=55#system">Systems</a></nav><main>
 <header><h1>Geometry inspection</h1><div><a id="grab" href="?model=grab">Grab</a><a id="sort" href="?model=sort">Sort</a></div></header>
 <div class="layout">
 <section>
 <div class="tools"><select id="view" aria-label="Projection"><option value="3D">STL · Orbit</option><option>FRONT</option><option>TOP</option><option>RIGHT</option></select><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="pin" aria-pressed="false">Pin surface</button></div>
-<div id="viewport"><canvas id="mesh"></canvas><canvas id="drawing" hidden></canvas><span id="mark" hidden></span></div>
+<div class="assembly55"><label>Inspection zone <select disabled id="zone55"><option value="-1">Full assembly</option></select></label>
+<label>Separate <input id="spread55" type="range" min="0" max="100" value="0" disabled><output id="gap55">0%</output></label>
+<label><input type="checkbox" disabled id="only55"> Isolate</label><button id="reset55">Reassemble</button>
+<small id="part55">Reading mesh groups…</small></div><div id="viewport"><canvas id="mesh"></canvas><canvas id="drawing" hidden></canvas><span id="mark" hidden></span></div>
 <p id="status" role="status">Reading geometry…</p>
 <div id="metrics"></div><p id="compare"></p>
 </section>
 <aside><small>ENGINEERING STUDY</small><h2 id="name"></h2>
-<p>Contributor geometry. Product identity inferred from filenames and dimensions. No manufacturer validation.</p>
+<p>Zone names are inferred from geometry. Separation is illustrative. Pins use original XYZ. Contributor geometry. Product identity inferred from filenames and dimensions. No manufacturer validation.</p>
 <label>Simulated asset<select id="unit"></select></label>
 <label>Local incident<select id="case"></select></label>
 <div id="signal"></div>
@@ -16,10 +19,11 @@
 <label>Inspection finding<textarea id="finding" rows="3" placeholder="Observed condition and proposed test"></textarea></label>
 <button id="save">Save finding locally</button> <button id="export">Export JSON</button>
 <p id="notice" role="status"></p><div id="history"></div>
-<hr><a href="cad-playbox.html?v=53">Coloured models and motion study</a><br><a href="telemetry.html#sort-loop">Telemetry</a> · <a href="god-panel.html?v=53#reliability">Incident review</a> · <a href="console.html#wbTitle">Repair lab</a>
+<hr><a href="cad-playbox.html?v=55">Compare exploded views</a><br><a href="telemetry.html#sort-loop">Telemetry</a> · <a href="god-panel.html?v=55#reliability">Incident review</a> · <a href="console.html#wbTitle">Repair lab</a>
 <h2>Original files</h2><button id="stl">STL</button> <button id="dxf">DXF</button>
 <p>DXF views are for reference, not cutting. STL units inferred from drawing dimensions.</p></aside></div></main>
-<script src="cad46/view.js?v=50"></script></body></html>
+<script src="cad46/view.js?v=55"></script></body></html>
+
 
 
 

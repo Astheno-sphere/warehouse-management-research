@@ -61,8 +61,8 @@ class TestTelemetryVisual(unittest.TestCase):
             self.assertIn(endpoint, self.js, endpoint)
 
     def test_static_page_has_no_external_dependencies(self):
-        self.assertEqual(self.parser.scripts, [name + ("?v=47" if name in ("telemetry-viz.js","telemetry-chart.js","telemetry-model.js","telemetry-data.js") else "") for name in JS_FILES])
-        self.assertEqual(self.parser.styles, ["telemetry-viz.css?v=45", "robops-shell.css?v=47"])
+        self.assertEqual(self.parser.scripts, ["studio53.js?v=55"] + [name + ("?v=47" if name in ("telemetry-viz.js","telemetry-chart.js","telemetry-model.js","telemetry-data.js") else "") for name in JS_FILES])
+        self.assertEqual(self.parser.styles, ["telemetry-viz.css?v=45", "robops-shell.css?v=47", "studio53.css?v=55"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
             self.assertNotIn(banned, self.js, banned)
@@ -128,4 +128,5 @@ class TestTelemetryVisual(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

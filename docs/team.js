@@ -60,7 +60,38 @@ function forecast(r){
  if(slope*sign(m)<=0)return null;
  return Math.max(0,Math.ceil((m[4]-a[4].v)/slope))
 }
-if(node){module.exports={start,advance,inject,repair,modes,forecast,trace};return}
+function scenario55(s,delay){
+ const a=structuredClone(s),history=[0],initial=a.shipped;
+ const late=new Set();let starve=null;
+ for(let i=0;i<120;i++){
+  if(i===delay)a.h=null;
+  engine.tick(a);
+  if(starve===null&&a.units.some(u=>u.phase==='Await pallet'))starve=i+1;
+  for(const job of [...a.queue,...a.units.map(u=>u.job)])if(job&&a.t>=job.start+(job.target??60)-1)late.add(job.id);
+  if((i+1)%5===0)history.push(a.shipped-initial);
+ }
+ return {history,delivered:a.shipped-initial,late:late.size,starve};
+}
+function impact55(r){
+ const unit=modes[r.key][1],copy=structuredClone(r.a);
+ const active=!!copy.h;
+ if(!active)copy.h={unit,mode:r.key,ts:'forecast'};
+ const held=scenario55(copy,Infinity),restored=scenario55(copy,active?30:0);
+ return {unit,active,held,restored,gap:restored.delivered-held.delivered}
+}
+function summary55(r){
+ const {unit,active,held,restored,gap}=impact55(r);
+ const top=Math.max(1,held.delivered,restored.delivered);
+ const line=(x,color,dash)=>'<polyline stroke="'+color+'" stroke-width="2.6" stroke-dasharray="'+dash+'" fill="none" points="'+x.history.map((n,i)=>(30+i*14)+','+(88-n*74/top)).join(' ')+'"/>';
+ $('impactTitle').textContent=(active?'Current hold · ':'What if we lose ')+unit+(active?'':'?');
+ $('estimate55').textContent=(gap>=0?gap+' fewer':-gap+' more')+' deliveries with a sustained hold';
+ $('desc55').textContent='Next 120 s · '+held.delivered+' delivered if held, '+restored.delivered+(active?' if restored at 30 s.':' if available.')+' '+held.late+' orders still open at or beyond deadline during hold.'+(held.starve?' First picker waits for a pallet at +'+held.starve+' s.':'');
+ $('trend55').innerHTML='<g fill="#c0d1de" font-size="12"><path d="M30 14H366M30 51H366M30 88H366" stroke="#395068"/><text x="5" y="18">'+top+'</text><text x="9" y="91">0</text><text x="30" y="106">Now</text><text x="183" y="106">+60 s</text><text x="332" y="106">+120 s</text></g>'+line(restored,'#8de4ce','none')+line(held,'#ffc482','5 4');
+ $('inspect55').href='machine.html?v=55&explode=1&model='+(unit==='SR-001'?'sort':'grab')+'&unit='+unit;
+ $('respond55').textContent=active?'Review hold':'Choose a fault';
+}
+
+if(node){module.exports={impact55,start,advance,inject,repair,modes,forecast,trace};return}
 const $=id=>document.getElementById(id);
 let r=start(),running=true,timer;
 for(const [k,m] of Object.entries(modes))$('mode').add(new Option(m[0],k));
@@ -109,6 +140,7 @@ function graph(m){
  const eta=forecast(r);$('forecast').textContent=eta===null?'Limit '+m[4]+' '+m[2]:'5-sample trend · '+eta+' s to limit';
 }
 function draw(){
+ summary55(r);
  const incident=r.incidents.at(-1);
  const s=r.a,m=modes[r.key],held=r.phase==='Held',u=s.units[0],delta=r.b.shipped-s.shipped;
  $('time').textContent='T + '+s.t+' s';
@@ -162,6 +194,7 @@ function reset(){
 function tab(id){
  for(const b of $('tabs').children){$(b.dataset.tab).hidden=b.dataset.tab!==id;b.setAttribute('aria-current',b.dataset.tab===id)}
 }
+$('respond55').onclick=()=>{tab('fault');$('fault').scrollIntoView({block:'center'});$(r.phase==='Held'?'note':'mode').focus()};
 $('tabs').onclick=e=>{if(e.target.dataset.tab)tab(e.target.dataset.tab)};
 $('pause').onclick=()=>play(!running);$('speed').onchange=()=>play(running);
 $('mode').onchange=()=>{r.key=$('mode').value;r.series=[];r.checks=[];r.phase='Normal';advance(r);draw()};
@@ -181,5 +214,6 @@ tab(['#setup','#system'].includes(location.hash)?location.hash.slice(1):'fault')
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
 if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
 })();
+
 
 
