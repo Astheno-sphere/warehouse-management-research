@@ -1,8 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=55"><script defer src="studio53.js?v=55"></script><link rel="stylesheet" href="service56.css"></head><body>
-<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=56">Grab + Sort</a><a href="god-panel.html?v=55">Fleet</a><a href="machine.html?v=55">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=55#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=55">Guided demo</a></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=57"><script defer src="studio53.js?v=57"></script><link rel="stylesheet" href="service56.css"></head><body class="shiftPage57">
+<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=57">Grab + Sort</a><a href="god-panel.html?v=55">Fleet</a><a href="machine.html?v=55">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=55#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=55">Guided demo</a></nav>
 <main id="guided41">
 <header><div><small>WAREHOUSE STUDY　 /　 SIMULATED SHIFT</small><h1>Grab + Sort</h1></div>
 <div class="tools"><output id="time"></output><button id="pause">Pause</button><select aria-label="Clock speed" id="speed"><option>1×</option><option selected>4×</option><option>12×</option></select><button id="save">Export JSON</button><button id="csv53">Signal CSV</button></div></header>
+<div class="switch57">
+<div role="tablist" aria-label="Shift and integration readiness" id="modes57"><button id="shiftTab" aria-controls="shift57" role="tab" aria-selected="true">Shift</button><button id="p0Tab" aria-controls="p0" role="tab" aria-selected="false" tabindex="-1">P0 · Core</button><button id="p1Tab" aria-controls="p1" role="tab" aria-selected="false" tabindex="-1">P1 · Integration</button></div>
+<button id="theme57" type="button" aria-pressed="false">Dark theme</button>
+</div>
+<section id="p0" class="map57" role="tabpanel" aria-labelledby="p0Tab" hidden>
+<h2>Core capabilities</h2><p>Three working demonstrations. None can issue a command to a robot.</p>
+<article><strong>Telemetry <em>Local API</em></strong><div>Inspect signals, paste a reading or replay a fault. The local service exposes health, fleet, alerts and fault counts. GitHub Pages uses synthetic data.<p>Pending · PLC, OPC UA, MQTT and ROS 2 feeds.</p></div><a href="telemetry.html?v=57#endpoint55">Check endpoints →</a></article>
+<article><strong>Assembly inspection <em>Mesh study</em></strong><div>Separate six zones per machine, isolate geometry and pin an observation at original XYZ coordinates.<p>Pending · Manufacturer part numbers, verified assemblies and joint definitions.</p></div><a href="cad-playbox.html?v=57">Compare assemblies →</a></article>
+<article><strong>Repair verification <em>CSV + simulation</em></strong><div>Open a hold. Enter a technician and revision, then select Imported CSV under Test outcome. Each of three cycles requires 12 readings. One breach retains the hold.<p>Pending · Calibrated acquisition, approved limits and equipment release. The 30-second follow-up is simulated.</p></div><button data-go="fault">Open incident</button></article>
+</section>
+<section id="p1" class="map57" role="tabpanel" aria-labelledby="p1Tab" hidden>
+<h2>Operations and engineering integration</h2><p>Use the same browser tab for the paired shift, its CAD findings and its handoff.</p>
+<article><strong>Mission dispatch <em>CSV replay</em></strong><div>Replay the same order file in two runs. A held picker returns unpicked travel jobs to the queue. Loaded jobs stay assigned.<p>Pending · Live WMS intake and dispatch acknowledgements.</p></div><button data-go="orders">Import missions</button></article>
+<article><strong>Maintenance <em>Simulation</em></strong><div>Each hold opens an order. Record a technician, intervention and kit use. A failed test keeps the order open.<p>Pending · Shared maintenance database and physical stock reconciliation.</p></div><button data-go="ledger">View work orders</button></article>
+<article><strong>Revision history <em>Run evidence</em></strong><div>Compare attempts, failed tests and returns by signal, revision and test source. Export the handoff with linked CAD findings.<p>Pending · Lifetime estimates from validated fleet history.</p></div><button data-go="revision">Compare revisions</button></article>
+<article><strong>CAD and analysis <em class="off57">Disconnected</em></strong><div>Inspect the supplied STL and DXF files, save findings locally and export JSON.<p>Pending · SolidWorks model updates and Ansys solves require workstation integration.</p></div><a href="machine.html?v=57">Inspect geometry →</a></article>
+</section>
+<div id="shift57" role="tabpanel" aria-labelledby="shiftTab">
 <section id="guide56" aria-label="Guided repair">
 <div class="step56"><span>01　Detect</span><span>02　Assign</span><span>03　Verify</span><span>04　Observe</span><span>05　Review</span></div>
 <div class="head56"><div><strong id="headline56"></strong><p id="next56"></p></div><button class="primary" id="action56"></button></div>
@@ -31,7 +49,7 @@
 <section><h2>Fleet activity</h2><p id="capacity53"></p><div id="activity"></div><div id="events"></div></section>
 </div>
 <aside>
-<nav id="tabs"><button data-tab="fault">Incident</button><button data-tab="setup">Parameters</button><button data-tab="system">Systems</button></nav>
+<nav id="tabs" role="tablist" aria-label="Shift inspection"><button data-tab="fault">Incident</button><button data-tab="setup">Parameters</button><button data-tab="system">Systems</button></nav>
 <section id="fault">
 <label>Failure scenario<select id="mode"></select></label>
 <div id="state" role="status"></div><p id="effect"></p>
@@ -65,8 +83,9 @@
 <details><summary>04　Repair and engineering review</summary><p>Hold → intervention → repeated checks → observation. The last 30 team incidents are available to the CAD inspector in this tab. Export the full run before resetting. The separate reliability ledger stores browser incidents and matched CSV evidence.</p><a href="god-panel.html?v=55#repair">Measured CSV screening</a> · <a href="replay.html?v=55">Nine-step replay</a> · <a href="index.html#bench">Mechanical bench</a></details>
 <details><summary>05　Adapters and limitations</summary><p>Browser inputs include STL, DXF, local CSV and fleet settings JSON. The telemetry console supports a separate local HTTP service. GitHub Pages has no live PLC, OPC UA, MQTT, ROS 2, robot or WMS connection. No safety release or remaining-life prediction.</p><a href="index.html#parameters">Operating limits</a></details>
 </section>
-</aside></div></main>
-<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=56"></script><script src="service56.js"></script><script src="team.js?v=56"></script></body></html>
+</aside></div></div></main>
+<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=56"></script><script src="service56.js"></script><script src="team.js?v=57"></script></body></html>
+
 
 
 
