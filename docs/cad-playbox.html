@@ -6,30 +6,30 @@ button,select{font:inherit;border:1px solid #415363;background:#15212d;color:inh
 button:hover,button[aria-pressed=true],#play{background:#b0e3d9;color:#0b2227}button:disabled{opacity:.45}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
 article{background:#101b25;border:1px solid #293744;border-radius:12px;padding:14px;min-width:0}
-.view{height:clamp(230px,45vh,560px);background:radial-gradient(#223544,#101b25);position:relative;overflow:hidden}
+.view{height:clamp(230px,29vh,560px);background:radial-gradient(#223544,#101b25);position:relative;overflow:hidden}
 .view img,canvas{width:100%;height:100%;object-fit:contain;display:block;position:absolute}
 .view img{padding:6% 13%}p,small{color:#adbfcf}output{font-variant-numeric:tabular-nums}
 .track{height:6px;background:#334655;margin:14px 6px;position:relative;border-radius:4px}
 .track i{position:absolute;width:14px;height:14px;top:-4px;margin-left:-7px;background:#a1e5d3;border-radius:3px}
 #diag{color:#ffd394} [hidden]{display:none}
 @media(max-width:620px){.view{height:24vh}button,select{padding:5px 8px;font-size:14px}}
-</style>
-<a href="team.html?v=51">← Shared simulation</a>　<a href="machine.html">Mesh inspection &amp; DXF</a>
+</style><link rel="stylesheet" href="studio53.css"><script defer src="studio53.js"></script>
+<a href="team.html?v=53">← Shared simulation</a>　<a href="machine.html">Mesh inspection &amp; DXF</a>
 <h1>Motion study · Grab and Sort</h1>
 <nav><button id="play">Pause</button><button id="reset">Reset</button><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 <button data-mode="both" aria-pressed="true">Both</button><button data-mode="grab">Grab</button><button data-mode="sort">Sort</button>
 <select id="angle" aria-label="Camera"><option value="iso">Isometric</option><option value="top">Top</option><option value="front">Front</option><option value="side">Side</option></select><button id="turn" aria-pressed="false">Turntable</button><button id="wire" aria-pressed="false">Wireframe</button></nav>
 <main>
 <article id="grab"><h2>Grab · Mobile picker</h2><div id="gv" class="view"><img alt="Grab CAD" src="https://astheno-sphere.github.io/Arshad_Abbasia/site/grab-study.svg"></div>
-<div class="track"><i id="gi"></i></div><output id="gs"></output></article>
+<div id="arm53"></div><div class="track"><i id="gi"></i></div><output id="gs"></output></article>
 <article id="sort"><h2>Sort · Pallet inspection</h2><div id="sv" class="view"><img alt="Sort CAD" src="https://astheno-sphere.github.io/Arshad_Abbasia/site/sort-study.svg"></div>
-<div class="track"><i id="si"></i></div><output id="ss"></output>
+<div id="sort53"></div><div class="track"><i id="si"></i></div><output id="ss"></output>
 <footer><button id="broken">Broken board</button><button id="glare">Vision glare</button><button id="resume" disabled>Resume Sort</button></footer><div role="status" id="diag"></div></article>
 </main>
 <p id="info">CAD previews · Loading interactive models…</p>
-<small>Illustrative timing, independent of the dashboard. Both clocks run across views. Grab moves as a single body. Sort stays fixed while the marker tracks pallet progress. Views are scaled independently. No joint or controller data.</small>
+<small>Illustrative timing, independent of the dashboard. Both clocks run across views. Fixed CAD references above conceptual diagrams. The two-link arm and routing paths are illustrative. <a href="https://www.solwr-robotics.com/products/grab">Grab</a> · <a href="https://www.solwr-robotics.com/products/sort">Sort</a> · 10 s per pallet. Views are scaled independently. No joint or controller data.</small>
 <footer><a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-grab">Grab STL/DXF</a> · <a href="https://github.com/Astheno-sphere/warehouse-management-research/tree/main/examples/arshad-sort">Sort STL/DXF</a> · <a href="telemetry.html#sort-loop">Telemetry</a></footer>
-<script src="motion.js?v=52"></script>
+<script src="cycle53.js"></script><script src="motion.js?v=53"></script>
 <script>
 const el=id=>document.getElementById(id);
 let c=clock(),last=null,draw3D=null,spin=false,wire=false,dirty=true;
@@ -50,14 +50,16 @@ el('resume').onclick=()=>{c.hold='';el('diag').textContent='';sync()};
 document.addEventListener('visibilitychange',()=>last=null);
 function frame(now){
  const dt=last===null?0:Math.max(0,Math.min(.25,(now-last)/1000));last=now;
- step(c,dt*Number(el('speed').value));
- const f=travel(c.grab),g=c.grab%8,s=c.sort%6;
- el('gi').style.left=(1+98*f)+'%';el('si').style.left=(1+98*s/6)+'%';
- const gs=(g<3?'Approach':g<4?'Pick':g<7?'Return':'Unload')+' · '+Math.floor(c.grab/8)+' completed cycles';
+ step(c,dt*Number(el('speed').value),.6);
+ const f=0.5,g=c.grab%8,s=c.sort%6;
+ const n=(Math.floor(c.sort/6)+1)*37%100;
+ window.paint53(g,s,c.reject||n>=94?'R':n<78?'A':'B');
+ el('gi').style.left=(1+98*g/8)+'%';el('si').style.left=(1+98*s/6)+'%';
+ const gs=(g<1.4?'Reach':g<1.8?'Grip':g<2.6?'Lift':g<4.6?'Transfer':g<6?'Place':'Retract')+' · '+Math.floor(c.grab/8)+' completed cycles';
  const ss=(c.hold?'Held':s<2?'Infeed':s<4?'Inspect':'Outfeed')+' · A '+c.A+' / B '+c.B+' / Reject '+c.R;
  if(el('gs').textContent!==gs)el('gs').textContent=gs;
  if(el('ss').textContent!==ss)el('ss').textContent=ss;
- if(draw3D)draw3D(f,dt);else el('gv').firstElementChild.style.transform='translateX('+((f-.5)*20)+'%)';
+ if(draw3D)draw3D(f,dt);
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame);
