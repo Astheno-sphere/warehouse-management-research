@@ -1,0 +1,76 @@
+(()=>{
+if(window!==top&&new URLSearchParams(location.search).has('preview'))return;
+const routes=[
+ ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=53'],
+ ['Motion study','Shelf transfer, pallet inspection and grading','cad-playbox.html?v=53'],
+ ['Fleet operations','Jobs, dispatch, charging and exit capacity','god-panel.html?v=53#operations'],
+ ['Simulation settings','Demand, energy, buffer and staffing','god-panel.html?v=53#conditions'],
+ ['Incident review','Compare stops, recurrence and repair evidence','god-panel.html?v=53#reliability'],
+ ['Telemetry','Inspect channels, freeze data and export CSV','telemetry.html?v=53#operatorPanel'],
+ ['Repair lab','Test load, friction, clamp force and lift','console.html?v=53#designTitle'],
+ ['Replay','Review a vacuum incident under different conditions','replay.html?v=53'],
+ ['CAD inspection','Orbit a mesh and record a finding','machine.html?v=53'],
+ ['Engineering bench','Design limits and failure scenarios','index.html?v=53#bench']
+];
+const adapters=[
+ ['Telemetry input','Browser · paste Teleplot text or a CSV row','telemetry.html?v=53#sendLine'],
+ ['Fleet settings','Browser · import or export settings JSON','god-panel.html?v=53#conditions'],
+ ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=53#save'],
+ ['STL and DXF','Browser · supplied meshes and drawing views','machine.html?v=53'],
+ ['CadQuery and Rhino','Offline · STEP and 3DM generation'],
+ ['SolidWorks and Ansys','Disconnected · requires workstation integration'],
+ ['ROS 2, MQTT and OPC UA','Planned collectors · no robot feed'],
+ ['WMS','Disconnected · simulated jobs only'],
+ ...['health','fleet','alerts','pareto'].map((p,i)=>['GET /'+p,'Local HTTP · '+['event count','asset reports','alert list','fault ranking'][i]+' · requires the same-origin service','telemetry.html?v=53#modeText'])
+];
+const panel=document.createElement('dialog');panel.id='directory53';panel.setAttribute('aria-label','Workspace directory');
+panel.innerHTML='<div class="bar53"><strong>Workspace directory</strong><button type="button">Close</button></div><input type="search" aria-label="Search workspace" placeholder="Find a setting, tool or API"><div class="rows53"></div>';
+document.body.append(panel);
+const strip=document.createElement('div');strip.id='strip53';
+strip.innerHTML='<button type="button">Explore</button><button type="button">Parameters</button><button type="button">Adapters &amp; APIs</button><button type="button">Tool library</button>';
+const nav=document.querySelector('.robops-shell');
+if(nav)nav.after(strip);else document.body.prepend(strip);
+const box=panel.querySelector('input'),list=panel.querySelector('.rows53');
+panel.querySelector('button').onclick=()=>panel.close();
+function activate(el){
+ panel.close();
+ const section=el.closest('#setup,#fault,#system');
+ if(section)document.querySelector('[data-tab="'+section.id+'"]')?.click();
+ const page=el.closest('main[hidden]');
+ if(page)location.hash=page.id;
+ for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});el.focus({preventScroll:true})})
+}
+function controls(){
+ return [...document.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('dialog')&&!['hidden','password'].includes(e.type)).map(e=>{
+ const name=e.getAttribute('aria-label')||e.labels?.[0]?.firstChild?.textContent?.trim()||e.placeholder||e.id.replace(/([A-Z])/g,' $1');
+ const value=e.type==='checkbox'?(e.checked?'On':'Off'):e.tagName==='SELECT'?e.selectedOptions[0]?.textContent:['number','range'].includes(e.type)?e.value:'';
+ const locked=e.disabled||e.closest('form[hidden],[hidden]:not(#setup,#system,#fault,main,section)');
+ return [name,[value,e.min!==''&&e.min!=null&&e.max?'Range '+e.min+'–'+e.max:'',locked?'Needs active workflow':''].filter(Boolean).join(' · ')||'Open control',locked?null:()=>activate(e)]
+ })
+}
+let group=0,tools=[];
+function render(){
+ const query=box.value.toLowerCase().trim(),groups=[['Tasks',routes],['Controls on this page',controls()],['Integration status',adapters],['Research references · separate projects',tools]];
+ list.replaceChildren();
+ let count=0;
+ groups.forEach(([label,items],idx)=>{
+ const heading=document.createElement('h3');heading.textContent=label;
+ for(const [name,desc,target] of items){
+ if(query?![name,desc].join(' ').toLowerCase().includes(query):idx!==group)continue;
+ if(!heading.parentNode)list.append(heading);
+ const row=document.createElement(typeof target==='function'?'button':target?'a':'div');
+ if(typeof target==='function')row.onclick=target;else if(target)row.href=target;
+ const detail=document.createElement('span');detail.textContent=desc;
+ row.append(name,detail);list.append(row);count++
+ }
+ });
+ if(!count)list.textContent=query?'No matches. Try “fleet” or “CSV”.':'Library unavailable.';
+}
+strip.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+ group=i;box.value='';render();panel.showModal();box.focus();panel.scrollTop=0;
+ 
+});
+box.oninput=render;
+fetch('catalog53.json').then(r=>r.json()).then(data=>{tools=data.tools.map(t=>[t.name,t.category+' · '+t.what,t.repo]);if(panel.open)render()}).catch(()=>{});
+})();
