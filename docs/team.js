@@ -88,7 +88,7 @@ function summary55(r){
  $('estimate55').textContent=(gap>=0?gap+' fewer':-gap+' more')+' deliveries with a sustained hold';
  $('desc55').textContent='Next 120 s · '+held.delivered+' delivered if held, '+restored.delivered+(active?' if restored at 30 s.':' if available.')+' '+held.late+' orders still open at or beyond deadline during hold.'+(held.starve?' First picker waits for a pallet at +'+held.starve+' s.':'');
  $('trend55').innerHTML='<g fill="#c0d1de" font-size="12"><path d="M30 14H366M30 51H366M30 88H366" stroke="#395068"/><text x="5" y="18">'+top+'</text><text x="9" y="91">0</text><text x="30" y="106">Now</text><text x="183" y="106">+60 s</text><text x="332" y="106">+120 s</text></g>'+line(restored,'#8de4ce','none')+line(held,'#ffc482','5 4');
- $('inspect55').href='machine.html?v=55&explode=1&model='+(unit==='SR-001'?'sort':'grab')+'&unit='+unit;
+ $('inspect55').href='machine.html?v=58&explode=1&model='+(unit==='SR-001'?'sort':'grab')+'&unit='+unit;
  $('respond55').textContent=active?'Review hold':'Choose a fault';
 }
 
@@ -271,7 +271,7 @@ function draw(){
  }
  if($('diagnosis').dataset.key!==r.key+match?.id){
  $('diagnosis').dataset.key=r.key+match?.id;
- $('diagnosis').innerHTML='<h2>'+m[6]+'</h2><p>'+m[7]+'</p><p>'+m[8]+'</p><a href="machine.html?v=50&case='+(match?.id||'')+'&model='+(m[1]==='SR-001'?'sort':'grab')+'">Inspect this mesh ↗</a>';
+ $('diagnosis').innerHTML='<h2>'+m[6]+'</h2><p>'+m[7]+'</p><p>'+m[8]+'</p><a href="machine.html?v=58&case='+(match?.id||'')+'&model='+(m[1]==='SR-001'?'sort':'grab')+'">Inspect this mesh ↗</a>';
  }
  $('logic').textContent='IF sample '+(sign(m)>0?'>':'<')+' '+m[4]+' THEN\n  count := count + 1;\nELSE count := 0; END_IF;\ntrip := count >= '+r.dwell+';\nStudy pseudocode only.';
  $('proof').textContent=r.checks.length?(match?.repairs.at(-1)?.source||'Simulation')+' · Worst of 12 readings per cycle\n'+r.checks.map((a,i)=>(i+1)+'　'+a.worst.toFixed(2)+' '+m[2]+'　'+(a.pass?'Pass':'Failed')).join('\n')+'\n'+(held?'Review failed evidence before retesting.':'Observation window · 30 simulated seconds.'):'';
@@ -281,6 +281,13 @@ function draw(){
  $('capacity53').textContent=(s.schedule?'Upcoming 120 s equivalent demand ':'Nominal demand ')+Math.round(arrivals)+'/h · Sort '+Math.round(supply)+'/h · Picking '+Math.round(picking)+'/h · Exit '+Math.round(exit)+'/h. '+(s.p.blocked?'Exit closed.':arrivals>bottleneck?'Demand exceeds '+(supply===bottleneck?'sorting':picking===bottleneck?'picking':'exit')+' capacity.':'Demand fits nominal capacity.')+' Estimate excludes travel, charging and holds.';
  $('activity').innerHTML=s.units.map(x=>'<div><b>'+x.id+'</b><span>'+x.phase+(x.job?' · M'+x.job.id:'')+'</span><meter min="0" max="100" value="'+x.soc+'"></meter>'+x.soc+'%</div>').join('');
  $('events').innerHTML=s.events.slice(0,4).map(([t,id,msg])=>'<div>'+t+' s　'+id+'　'+msg+'</div>').join('');
+ const attempt=match?.repairs.at(-1);
+ const snapshot={phase:r.phase,unit:m[1],label:m[0],measure:m[2],limit:m[4],order:match?.order?.number,id:match?.id,at:match?.at,readings:match?.readings,
+ summary:attempt?[attempt.owner,attempt.revision,attempt.note,attempt.source,attempt.checks.filter(x=>x.pass).length+'/'+attempt.checks.length+' cycles passed',r.phase].filter(Boolean).join(' · '):'Hold recorded · '+(match?.queue??0)+' jobs queued · awaiting intervention'};
+ try{
+  sessionStorage.setItem('shift58',JSON.stringify(snapshot));
+  window.dispatchEvent(new Event('shift58'))
+ }catch{}
 }
 function play(next){
  running=next;clearInterval(timer);$('pause').textContent=next?'Pause':'Play';
@@ -324,7 +331,9 @@ bind57($('tabs'),b=>{sheet57('shift57',false);tab(b.dataset.tab);history.replace
 function route57(){
  const key=location.hash.slice(1);
  sheet57(['p0','p1'].includes(key)?key:'shift57',false);
- if(['fault','system','setup'].includes(key))tab(key)
+ if(['fault','system','setup'].includes(key))tab(key);
+ if(key==='handoff'){review56(true);$('ledger56').scrollIntoView()}
+ if(key==='fault'&&r?.phase==='Held')$('owner56').focus()
 }
 window.addEventListener('hashchange',route57);
 document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>{
@@ -377,7 +386,7 @@ $('save').onclick=()=>{
 window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('team.run.50',JSON.stringify(r))}catch{}});
 tab('fault');route57();
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
-if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;service.init(r);if(r.a.schedule)$('schedule56').value='order,arrival_s,target_s\n'+r.a.schedule.map(x=>[x.id,x.start,x.target].join(',')).join('\n');$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
+if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;service.init(r);if(r.a.schedule)$('schedule56').value='order,arrival_s,target_s\n'+r.a.schedule.map(x=>[x.id,x.start,x.target].join(',')).join('\n');$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false);route57()}else reset()
 })();
 
 
