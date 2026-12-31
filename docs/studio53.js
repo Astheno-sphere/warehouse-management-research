@@ -27,7 +27,7 @@ const panel=document.createElement('dialog');panel.id='directory53';panel.setAtt
 panel.innerHTML='<div class="bar53"><strong>Workspace directory</strong><button type="button">Close</button></div><input type="search" aria-label="Search workspace" placeholder="Find a setting, tool or API"><div class="rows53"></div>';
 document.body.append(panel);
 const strip=document.createElement('div');strip.id='strip53';
-strip.innerHTML='<button type="button">Explore</button><button type="button">Parameters</button><button type="button">Adapters &amp; APIs</button><button type="button">Tool library</button>';
+strip.innerHTML='<button type="button">Explore</button><button type="button">Find controls</button><button type="button">Adapters &amp; APIs</button><button type="button">Tool library</button>';
 const nav=document.querySelector('.robops-shell');
 if(nav)nav.after(strip);else document.body.prepend(strip);
 const box=panel.querySelector('input'),list=panel.querySelector('.rows53');
@@ -43,7 +43,10 @@ function activate(el){
 }
 function controls(){
  return [...document.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('dialog')&&!['hidden','password'].includes(e.type)).map(e=>{
- const name=e.getAttribute('aria-label')||e.labels?.[0]?.firstChild?.textContent?.trim()||e.placeholder||e.id.replace(/([A-Z])/g,' $1');
+ const label=e.labels?.[0]?.cloneNode(true);
+ label?.querySelectorAll('input,select,textarea,output,button').forEach(n=>n.remove());
+ const aliases={mode:'Fault scenario',outcome:'Verification outcome',unitSel:'Telemetry asset',investCursor:'Signal history',unit:'Machine',case:'Inspection case',clip:'Replay trace'};
+ const name=e.getAttribute('aria-label')||label?.textContent.trim()||aliases[e.id]||e.placeholder||e.id.replace(/([A-Z])/g,' $1').replace(/[-_]/g,' ').replace(/[0-9]+$/,'')||'Control';
  const value=e.type==='checkbox'?(e.checked?'On':'Off'):e.tagName==='SELECT'?e.selectedOptions[0]?.textContent:['number','range'].includes(e.type)?e.value:'';
  const locked=e.disabled||e.closest('form[hidden],[hidden]:not(#setup,#system,#fault,main,section)');
  return [name,[value,e.min!==''&&e.min!=null&&e.max?'Range '+e.min+'–'+e.max:'',locked?'Needs active workflow':''].filter(Boolean).join(' · ')||'Open control',locked?null:()=>activate(e)]
@@ -74,3 +77,4 @@ strip.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
 box.oninput=render;
 fetch('catalog53.json').then(r=>r.json()).then(data=>{tools=data.tools.map(t=>[t.name,t.category+' · '+t.what,t.repo]);if(panel.open)render()}).catch(()=>{});
 })();
+
