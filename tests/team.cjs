@@ -9,3 +9,7 @@ for(const key in modes)for(const outcome of ['dip','repeat','stable']){
  assert.equal(r.a.created,r.a.shipped+r.a.queue.length+r.a.units.filter(u=>u.job).length);
 }
 console.log('18 incident / repair combinations passed')
+const trial=start('vision',{blocked:true,transfer:12,drain:15,reserve:45,charge:2});
+for(let i=0;i<180;i++)advance(trial);
+assert.equal(trial.a.shipped,0);assert(trial.a.queue.length>0);
+trial.a.p.blocked=false;for(let i=0;i<120;i++)advance(trial);assert(trial.a.shipped>0);
