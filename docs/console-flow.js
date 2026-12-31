@@ -13,7 +13,13 @@ function tick(s,report=()=>{}){
   for(const stop of u.job.stops||[])report({...stop,action,unit:u.id,at:s.t});
  }
  const {p,units}=s;Ops43.state(s);
- if(s.t++%p.arrival===0)s.queue.push({id:++s.created,start:s.t,target:s.ops.target});
+ s.t++;
+ if(s.schedule){
+  while(s.schedule[s.created]?.start===s.t){
+   const order=s.schedule[s.created++];
+   s.queue.push({id:s.created,external:order.id,start:s.t,target:order.target})
+  }
+ }else if((s.t-1)%p.arrival===0)s.queue.push({id:++s.created,start:s.t,target:s.ops.target});
  if(s.h?.unit==='SR-001')s.status='Held';
  else if(s.stock>=p.capacity)s.status='Buffer full';
  else{
@@ -66,6 +72,7 @@ function tick(s,report=()=>{}){
   if(++u.age>=u.duration+(u.transfer||p.transfer)){
    event(s,u.id,'M'+u.job.id+' delivered · '+(s.t-u.job.start+1)+' s');
    log(u,"Delivered");Ops43.delivered(s,u);
+   if(u.job.external)(s.receipts??={})[u.job.id]={at:s.t,unit:u.id,external:u.job.external};
    s.shipped++;u.done++;u.transfer=null;u.soc-=p.drain;u.job=null;u.age=0;u.phase='Delivered';s.owner=null;
   }
  }
