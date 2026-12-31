@@ -1,8 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=55"><script defer src="studio53.js?v=55"></script></head><body>
-<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=55">Grab + Sort</a><a href="god-panel.html?v=55">Fleet</a><a href="machine.html?v=55">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=55#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=55">Guided demo</a></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=55"><script defer src="studio53.js?v=55"></script><link rel="stylesheet" href="service56.css"></head><body>
+<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=56">Grab + Sort</a><a href="god-panel.html?v=55">Fleet</a><a href="machine.html?v=55">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=55#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=55">Guided demo</a></nav>
 <main id="guided41">
 <header><div><small>WAREHOUSE STUDY　 /　 SIMULATED SHIFT</small><h1>Grab + Sort</h1></div>
 <div class="tools"><output id="time"></output><button id="pause">Pause</button><select aria-label="Clock speed" id="speed"><option>1×</option><option selected>4×</option><option>12×</option></select><button id="save">Export JSON</button><button id="csv53">Signal CSV</button></div></header>
+<section id="guide56" aria-label="Guided repair">
+<div class="step56"><span>01　Detect</span><span>02　Assign</span><span>03　Verify</span><span>04　Observe</span><span>05　Review</span></div>
+<div class="head56"><div><strong id="headline56"></strong><p id="next56"></p></div><button class="primary" id="action56"></button></div>
+<div class="row56"><span id="stock56"></span><span id="jobs56"></span><span id="due56"></span><button id="review56">Work orders &amp; revisions</button><button id="import56">Import missions</button></div>
+<div hidden id="ledger56">
+<h2>Shift handoff</h2><p>Each hold opens a work order. Revision results count attempts within this run. Repeats link to the preceding incident on the same asset and signal.</p>
+<div class="scroll56"><table><thead><tr><th>Order</th><th>Asset / fault</th><th>State</th><th>Hold time</th><th>Technician</th><th>Kit use</th><th>Prior order</th></tr></thead><tbody id="log56"></tbody></table></div>
+<h2>Revision evidence</h2>
+<div class="scroll56"><table><thead><tr><th>Asset</th><th>Signal</th><th>Revision</th><th>Test source</th><th>Attempts</th><th>Failed</th><th>Observed 30 s</th><th>Returned</th></tr></thead><tbody id="revs56"></tbody></table></div>
+<details id="manifest56"><summary>Imported missions · simulation vs reference</summary><div class="scroll56"><table><thead><tr><th>Order</th><th>Due</th><th>Picker</th><th>Current run</th><th>Reference</th></tr></thead><tbody id="rows56"></tbody></table></div></details><p id="recommend56"></p><button id="bundle56">Download engineering handoff</button> <span id="pins56"></span>
+</div></section>
 <div class="impact55"><div><small id="impactTitle"></small><strong id="estimate55"></strong><p id="desc55"></p><button id="respond55">Choose a fault</button> <a id="inspect55">Inspect assembly →</a></div><div><svg id="trend55" role="img" aria-label="Projected cumulative deliveries, five-second samples" viewBox="0 0 390 112"></svg><small><span style="color:#8de4ce">━━ Available or restored</span>　<span style="color:#ffc482">┅ Held</span> · simulation</small></div></div>
 <div class="layout"><div class="left">
 <section class="floor">
@@ -26,15 +37,25 @@
 <div id="state" role="status"></div><p id="effect"></p>
 <button class="primary" id="inject">Inject fault</button>
 <p id="storage"></p><div id="diagnosis"></div>
-<form id="repair" hidden>
+<form id="repair" hidden><h2 id="wo56">Work order</h2>
+<label>Technician or team<input id="owner56" maxlength="50" required placeholder="e.g. Shift A"></label>
+<label>Component revision<input id="rev56" maxlength="40" required placeholder="e.g. B02"></label>
+<label><input type="checkbox" id="issue56"> <span id="part56"></span></label>
+<button id="receive56" type="button">Receive one demo kit</button>
+
 <label>Intervention note<textarea required maxlength="300" id="note" placeholder="Record the simulated intervention"></textarea></label>
-<label>Test outcome<select id="outcome"><option value="stable">Stable recovery</option><option value="dip">Intermittent fault</option><option value="repeat">Returns after release</option></select></label>
-<button class="primary">Run three verification cycles</button>
+<label>Test outcome<select id="outcome"><option value="import">Imported CSV · evaluation only</option><option value="stable" selected>Stable recovery</option><option value="dip">Intermittent fault</option><option value="repeat">Returns after release</option></select></label>
+<div id="imported56" hidden><p>Three cycles of 12 ordered samples. Use the selected channel and unit. Imported values are unverified. Only the simulation can resume.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="format56"></pre><button type="button" id="template56">Download blank test sheet</button><input aria-label="Load readings CSV" type="file" id="file56" accept=".csv,text/csv"><textarea id="readings56" aria-label="Imported readings" rows="5" placeholder="Paste CSV with header"></textarea></div>
+<p id="err56" role="alert"></p><button class="primary">Run three verification cycles</button>
 </form>
-<div id="proof"></div>
+<div id="checks56"></div><div id="proof"></div>
 <details open><summary>Incident timeline</summary><div id="audit"></div></details>
 </section>
-<section hidden id="setup"><h2>Shift parameters</h2><p>Changes apply to a new paired run. Export first to retain this session’s evidence.</p><form id="settings"><div id="params"></div><label><input type="checkbox" id="p-blocked"> Close the shared exit</label><button class="primary">Start new run</button></form>
+<section hidden id="setup"><h2>Shift parameters</h2><p>Changes apply to a new paired run. Export first to retain this session’s evidence.</p><form id="settings"><div id="params"></div><label><input type="checkbox" id="p-blocked"> Close the shared exit</label><details id="orders56"><summary>Mission file · optional</summary><p>Paste up to 200 orders. Use unique IDs, arrival in simulation seconds (1–3600) and a delivery target (20–300 s). Both runs use the same schedule instead of periodic demand. The first 24 s run immediately.</p>
+<label>Order CSV<textarea id="schedule56" rows="5" maxlength="32000" placeholder="order,arrival_s,target_s"></textarea></label>
+<button id="sample56" type="button">Load example</button><button id="clear56" type="button">Use periodic jobs</button>
+<p role="alert" id="errOrders56"></p></details>
+<button class="primary">Start new run</button></form>
 <p>The comparison runs the same demand and dispatch rules without injected faults. Sort supplies pallets to three pickers in this illustrative model.</p>
 <a href="god-panel.html?v=55#plans">Compare dispatch plans ↗</a></section>
 <section hidden id="system"><h2>How the system works</h2><p>Open each stage for its inputs, outputs and working tools.</p>
@@ -45,7 +66,7 @@
 <details><summary>05　Adapters and limitations</summary><p>Browser inputs include STL, DXF, local CSV and fleet settings JSON. The telemetry console supports a separate local HTTP service. GitHub Pages has no live PLC, OPC UA, MQTT, ROS 2, robot or WMS connection. No safety release or remaining-life prediction.</p><a href="index.html#parameters">Operating limits</a></details>
 </section>
 </aside></div></main>
-<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=55"></script><script src="team.js?v=55"></script></body></html>
+<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=56"></script><script src="service56.js"></script><script src="team.js?v=56"></script></body></html>
 
 
 
