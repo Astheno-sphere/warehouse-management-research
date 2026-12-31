@@ -1,7 +1,9 @@
 (()=>{
 if(window!==top&&new URLSearchParams(location.search).has('preview'))return;
 const routes=[
- ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=56'],
+ ['P0 · Core capabilities','Telemetry, mesh inspection and repair evidence','team.html?v=57#p0'],
+ ['P1 · Integration','Missions, work orders, revision evidence and CAD','team.html?v=57#p1'],
+ ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=57'],
  ['Assembly breakdown','Separate mesh zones, isolate a group and record a finding','cad-playbox.html?v=55'],
  ['Fleet operations','Jobs, dispatch, charging and exit capacity','god-panel.html?v=55#operations'],
  ['Simulation settings','Demand, energy, buffer and staffing','god-panel.html?v=55#conditions'],
@@ -13,11 +15,11 @@ const routes=[
  ['Engineering bench','Design limits and failure scenarios','index.html?v=55#bench']
 ];
 const adapters=[
- ['Order schedule','CSV · paired demand replay, due times and delivery receipts','team.html?v=56#setup'],
- ['Repair evidence','CSV · three cycles of twelve samples per channel','team.html?v=56#guide56'],
+ ['Order schedule','CSV · paired demand replay, due times and delivery receipts','team.html?v=57#setup'],
+ ['Repair evidence','CSV · three cycles of twelve samples per channel','team.html?v=57#guide56'],
  ['Telemetry input','Browser · paste Teleplot text or a CSV row','telemetry.html?v=55#sendLine'],
  ['Fleet settings','Browser · import or export settings JSON','god-panel.html?v=55#conditions'],
- ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=56#save'],
+ ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=57#save'],
  ['STL and DXF','Browser · supplied meshes and drawing views','machine.html?v=55'],
  ['CadQuery and Rhino','Offline · STEP and 3DM generation'],
  ['SolidWorks and Ansys','Disconnected · requires workstation integration'],
@@ -31,11 +33,23 @@ document.body.append(panel);
 const strip=document.createElement('div');strip.id='strip53';
 strip.innerHTML='<button type="button">Explore</button><button type="button">Find controls</button><button type="button">Adapters &amp; APIs</button><button type="button">Tool library</button>';
 const nav=document.querySelector('.robops-shell');
-if(nav)nav.after(strip);else document.body.prepend(strip);
+if(nav){
+ nav.after(strip);
+ const sync57=()=>{
+  const rel=['#repair','#reliability'].includes(location.hash);
+  for(const link of nav.querySelectorAll('a')){
+   const u=new URL(link.href);
+   if(u.pathname===location.pathname&&(!u.pathname.endsWith('god-panel.html')||rel===(u.hash==='#reliability')))link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current')
+  }
+ };
+ sync57();window.addEventListener('hashchange',sync57)
+}else document.body.prepend(strip);
 const box=panel.querySelector('input'),list=panel.querySelector('.rows53');
 panel.querySelector('button').onclick=()=>panel.close();
 function activate(el){
  panel.close();
+ if(el.closest('#shift57[hidden]'))document.getElementById('shiftTab').click();
  const section=el.closest('#setup,#fault,#system');
  if(section)document.querySelector('[data-tab="'+section.id+'"]')?.click();
  const page=el.closest('main[hidden]');
@@ -106,3 +120,4 @@ fetch('catalog53.json').then(r=>r.json()).then(data=>{tools=data.tools.map(t=>[t
   out.textContent=rows.join('\n');button.disabled=false
  }
 })();
+
