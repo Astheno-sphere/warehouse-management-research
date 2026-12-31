@@ -62,8 +62,8 @@ class TestMergedConsole(unittest.TestCase):
         self.assertEqual(len(self.page.ids), len(set(self.page.ids)), "duplicate ids")
 
     def test_local_dependencies_only(self):
-        self.assertEqual(self.page.scripts, ["studio53.js?v=57", "console-study.js", "console-reliability.js", "console-data.js", "console-scenarios.js", "console-scenarios2.js", "science-data.js", "console.js?v=46", "science-console.js"])
-        self.assertEqual(self.page.styles, ["console.css", "science-console.css", "robops-shell.css?v=47", "studio53.css?v=57"])
+        self.assertEqual(self.page.scripts, ["studio53.js?v=58", "console-study.js", "console-reliability.js", "console-data.js", "console-scenarios.js", "console-scenarios2.js", "science-data.js", "console.js?v=46", "science-console.js"])
+        self.assertEqual(self.page.styles, ["console.css", "science-console.css", "robops-shell.css?v=47", "studio53.css?v=58"])
         combined = self.html + self.js + self.css
         for banned in ("eval(", "new Function", "document.write("):
             self.assertNotIn(banned, self.js, banned)
