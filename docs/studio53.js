@@ -1,7 +1,7 @@
 (()=>{
 if(window!==top&&new URLSearchParams(location.search).has('preview'))return;
 const routes=[
- ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=55'],
+ ['Paired shift','Inject a fault and compare deliveries with an unaffected run','team.html?v=56'],
  ['Assembly breakdown','Separate mesh zones, isolate a group and record a finding','cad-playbox.html?v=55'],
  ['Fleet operations','Jobs, dispatch, charging and exit capacity','god-panel.html?v=55#operations'],
  ['Simulation settings','Demand, energy, buffer and staffing','god-panel.html?v=55#conditions'],
@@ -13,9 +13,11 @@ const routes=[
  ['Engineering bench','Design limits and failure scenarios','index.html?v=55#bench']
 ];
 const adapters=[
+ ['Order schedule','CSV · paired demand replay, due times and delivery receipts','team.html?v=56#setup'],
+ ['Repair evidence','CSV · three cycles of twelve samples per channel','team.html?v=56#guide56'],
  ['Telemetry input','Browser · paste Teleplot text or a CSV row','telemetry.html?v=55#sendLine'],
  ['Fleet settings','Browser · import or export settings JSON','god-panel.html?v=55#conditions'],
- ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=55#save'],
+ ['Run evidence','Browser · export the paired simulation as JSON','team.html?v=56#save'],
  ['STL and DXF','Browser · supplied meshes and drawing views','machine.html?v=55'],
  ['CadQuery and Rhino','Offline · STEP and 3DM generation'],
  ['SolidWorks and Ansys','Disconnected · requires workstation integration'],
