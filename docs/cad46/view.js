@@ -53,6 +53,35 @@ function parseDrawing(bytes){
  const dims=[f.c-f.a,t.d-t.b,f.d-f.b];
  $('compare').textContent='DXF envelope · '+dims.map(v=>v.toFixed(2)).join(' × ')+' mm. Height difference from STL · '+Math.abs(dims[2]-extent[2]).toFixed(2)+' mm. No rescaling applied.';
 }
+let zones=[],ids,spread=0,chosen=-1,solo=false,pinZone=-1;
+const zone=$('zone55'),slider=$('spread55'),only=$('only55');
+function configure(spec){
+ if(spec.sha!==sources[model].sha)throw Error('Wrong revision');
+ ids=new Uint8Array(faces);zones=spec.zones;
+ let first=0;
+ for(let i=0;i<spec.runs.length;i+=2){
+  const end=spec.runs[i],id=spec.runs[i+1];
+  if(end<=first||end>faces||!zones[id])throw Error('Invalid index');
+  ids.fill(id,first,end);first=end;
+ }
+ if(first!==faces)throw Error('Incomplete model');
+ zones.forEach((z,i)=>zone.add(new Option((i+1)+' · '+z.name,i)));
+ slider.disabled=zone.disabled=false;
+ zone.onchange=slider.oninput=only.onchange=()=>{
+  chosen=Number(zone.value);only.disabled=chosen<0;
+  if(chosen<0)only.checked=false;
+  solo=only.checked;spread=Number(slider.value)/100;
+  $('gap55').textContent=slider.value+'%';
+  const z=zones[chosen];
+  $('part55').textContent=z?z.faces.toLocaleString('en')+' triangles · XYZ bounds '+z.hi.map((x,i)=>(x-z.lo[i]).toFixed(0)).join(' × ')+' mm':'Six inferred zones · Select one to highlight its geometry.';
+  view.value='3D';transform=null;panX=panY=0;zoom=1;queue()
+ };
+ $('reset55').onclick=()=>{zone.value=-1;slider.value=0;zone.onchange();fit()};
+ if(query.has('explode'))slider.value=65;
+ if(zones[Number(query.get('zone'))]&&query.has('zone'))zone.value=query.get('zone');
+ zone.onchange()
+}
+
 function fit(){
  yaw=sort?-.36:-.63;pitch=sort?.53:.36;panX=panY=0;zoom=1;queue()
 }
@@ -72,44 +101,54 @@ function render(){
   $('status').textContent='DXF · '+view.value+' · Drag to pan · Wheel to zoom';return;
  }
  const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch);
- const [X,Y,Z]=extent;
+ const offsets=zones.map(z=>z.offset.map(t=>t*spread));
+ const mid=solo?zones[chosen].lo.map((x,i)=>(x+zones[chosen].hi[i])/2+offsets[chosen][i]):center;
+ const [X,Y,Z]=solo?zones[chosen].lo.map((x,i)=>zones[chosen].hi[i]-x):extent.map((x,i)=>x+2*Math.max(0,...offsets.map(v=>Math.abs(v[i]))));
+ const mask=new Uint8Array(w*h);
+ let shift=[0,0,0];
  scale=.92*zoom*Math.min(w/(Math.abs(a)*X+Math.abs(b)*Y),h/((Math.abs(b)*X+Math.abs(a)*Y)*Math.abs(d)+Math.abs(c)*Z));
  const pixels=ctx.createImageData(w,h),rgba=new Uint32Array(pixels.data.buffer),depth=new Float32Array(w*h).fill(-Infinity);
  const A=new Float64Array(9);
  function project(x,y,z,j){
-  x-=center[0];y-=center[1];z-=center[2];
+  x+=shift[0]-mid[0];y+=shift[1]-mid[1];z+=shift[2]-mid[2];
   const v=b*x+a*y;
   A[j]=cx+scale*(a*x-b*y);A[j+1]=cy-scale*(d*v+c*z);A[j+2]=d*z-c*v;
  }
  for(let i=0;i<tri.length;i+=12){
+  const group=ids?ids[i/12]:0;
+  if(solo&&group!==chosen)continue;
+  if(offsets.length)shift=offsets[group];
   for(let j=0;j<9;j+=3)project(tri[i+j+3],tri[i+j+4],tri[i+j+5],j);
   const x=A[0],y=A[1],dx=A[3]-x,dy=A[4]-y,ex=A[6]-x,ey=A[7]-y,det=dx*ey-dy*ex;
   if(Math.abs(det)<.0001)continue;
   const left=Math.max(0,Math.ceil(Math.min(x,A[3],A[6]))),right=Math.min(w-1,Math.floor(Math.max(x,A[3],A[6]))),top=Math.max(0,Math.ceil(Math.min(y,A[4],A[7]))),bottom=Math.min(h-1,Math.floor(Math.max(y,A[4],A[7])));
   const light=Math.max(0,-.41*tri[i]-.48*tri[i+1]+.77*tri[i+2]),lum=Math.round(75+151*light);
-  const color=0xff000000|((lum+15)<<16)|((lum+6)<<8)|(lum-12);
+  const color=group===chosen?0xff000000|((lum-40)<<16)|((lum-10)<<8)|Math.min(255,lum+60):0xff000000|((lum+15)<<16)|((lum+6)<<8)|(lum-12);
   for(let py=top;py<=bottom;py++)for(let px=left;px<=right;px++){
    const u=((px-x)*ey-(py-y)*ex)/det,v=((py-y)*dx-(px-x)*dy)/det;
    if(u<0||v<0||u+v>1)continue;
    const at=py*w+px,z=A[2]+u*(A[5]-A[2])+v*(A[8]-A[2]);
-   if(z>depth[at]){depth[at]=z;rgba[at]=color}
+   if(z>depth[at]){depth[at]=z;mask[at]=group;rgba[at]=color}
   }
  }
  ctx.putImageData(pixels,0,0);
  transform=(mx,my)=>{
   const px=Math.round(mx*ratio),py=Math.round(my*ratio),z=depth[py*w+px];
   if(!Number.isFinite(z))return null;
+  pinZone=ids?mask[py*w+px]:-1;
+  const off=offsets[pinZone]||[0,0,0];
   const x=(px-cx)/scale,y=(cy-py)/scale,v=d*y-c*z;
-  return [a*x+b*v,-b*x+a*v,c*y+d*z].map((value,k)=>value+center[k])
+  return [a*x+b*v,-b*x+a*v,c*y+d*z].map((value,k)=>value+mid[k]-off[k])
  };
- if(pinned){
+ if(pinned&&(!solo||chosen===pinZone)&&(pinZone>=0||spread===0)){
+  shift=offsets[pinZone]||[0,0,0];
   project(...pinned,0);const m=$('mark');m.style.left=A[0]/ratio+'px';m.style.top=A[1]/ratio+'px';
   m.hidden=depth[Math.round(A[1])*w+Math.round(A[0])]>A[2]+3/scale;
  }
  $('status').textContent=armed?'Click a visible surface to pin a finding.':'Drag to rotate · Shift-drag to pan · Wheel to zoom · Source mesh';
 }
 function selectPoint(p){
- pinned=p;$('point').textContent=p?'STL X / Y / Z · '+p.map(x=>x.toFixed(1)).join(' / ')+' mm':'Choose Pin surface and click the mesh to locate an observation.';queue()
+ pinned=p;$('point').textContent=p?(zones[pinZone]?.name||'Surface')+' · STL X / Y / Z · '+p.map(x=>x.toFixed(1)).join(' / ')+' mm':'Choose Pin surface and click the mesh to locate an observation.';queue()
 }
 const viewport=$('viewport');
 viewport.onpointerdown=e=>{
@@ -168,8 +207,8 @@ function show(){
   if(same.length>1)signal.textContent+='\nRepeated mode · review prior interventions';
  }
  $('history').replaceChildren(...findings().filter(f=>f.incident===(x?.id||null)).map(f=>{
-  const b=document.createElement('button');b.textContent=f.finding+' · '+f.at.slice(0,10);
-  b.onclick=()=>{view.value='3D';fit();yaw=f.yaw;pitch=f.pitch;selectPoint(f.point)};return b;
+  const b=document.createElement('button');b.textContent=(f.zoneName?f.zoneName+' · ':'')+f.finding+' · '+f.at.slice(0,10);
+  b.onclick=()=>{view.value='3D';pinZone=f.zone??-1;$('reset55').click();fit();yaw=f.yaw;pitch=f.pitch;selectPoint(f.point)};return b;
  }))
 }
 function download(name,bytes){
@@ -182,7 +221,7 @@ $('save').onclick=()=>{
  if(!pinned||!finding||view.value!=='3D'){$('notice').textContent='Pin a mesh point and enter a finding first.';return}
  const x=list().find(r=>r.id===$('case').value);
  if($('case').value&&!x){$('notice').textContent='Incident changed. Reload before saving.';return}
- const row={model,sha:sources[model].sha,unit:$('unit').value,incident:x?.id||null,repair:x?.noteId||null,point:pinned,yaw,pitch,finding,at:new Date().toISOString()};
+ const row={model,sha:sources[model].sha,unit:$('unit').value,incident:x?.id||null,repair:x?.noteId||null,point:pinned,zone:pinZone,zoneName:zones[pinZone]?.name,yaw,pitch,finding,at:new Date().toISOString()};
  try{localStorage.setItem(key,JSON.stringify([row,...read(key)]));$('finding').value='';$('notice').textContent='Saved in this browser. Select a finding to return to its location.';show()}catch{$('notice').textContent='Local storage unavailable.'}
 };
 $('export').onclick=()=>download(model+'-inspection.json',JSON.stringify({source:sources[model],unit:$('unit').value,findings:findings(),incidents:list()},null,2));
@@ -190,7 +229,12 @@ for(const [id,k] of [['stl',model],['dxf',model+'2d']])$(id).onclick=async()=>do
 (async()=>{
  sources=await (await get('sources.json')).json();refresh();
  parseSTL(await source(model));fit();
+ if(!query.has('preview')||query.has('explode')){
+  try{configure(await (await get(model+'55.json')).json())}
+  catch{$('part55').textContent='Zone data unavailable. Showing original assembly.'}
+ }
  parseDrawing(await source(model+'2d'));queue();
 })().catch(e=>$('status').textContent=e.message);
+
 
 
