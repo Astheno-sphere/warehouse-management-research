@@ -77,11 +77,12 @@ function floorView(f,units,sort,selected,routes,heat){
  const box=(x,y,w,h,fill,stroke='none',r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
  const path=(d,c,w,dash='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
  let svg='<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#233648"/></pattern></defs>'+box(0,0,800,370,'url(#dots)');
- svg+=label(20,28,'SORT / INFEED')+label(186,28,'GRAB / SOC')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
+ svg+=label(20,28,'SORT / INFEED')+label(186,28,'GRAB / BATTERY')+label(374,28,'PICK FACES')+label(671,28,'DISPATCH');
  const sc=sort==='Held'?red:sort==='Buffer full'?amber:mint;
- svg+='<g data-unit="SR-001">'+box(16,72,148,219,'#132332',selected==='SR-001'?mint:'#34495c',9)+label(30,100,'SR-001',sc,19)+label(30,123,sort,sc);
- for(let i=0;i<f.p.capacity;i++)svg+=box(31+i*120/f.p.capacity,151,120/f.p.capacity-3,48,i<f.stock?mint:'#304357');
+ svg+='<g data-unit="SR-001">'+box(16,72,148,219,'#132332',selected==='SR-001'?mint:'#34495c',9)+label(30,100,'SR-001',sc,19)+label(30,116,sort,sc,13);
+ for(let i=0;i<f.p.capacity;i++)svg+=box(31+i*120/f.p.capacity,169,120/f.p.capacity-3,26,i<f.stock?mint:'#304357');
  svg+=label(31,223,f.stock+' / '+f.p.capacity+' ready')+box(31,246,117,6,'#314355')+box(31,246,117*Math.min(1,f.sort/f.p.inspect),6,sc)+'</g>';
+ svg+='<image href="sort-plan.svg" x="24" y="119" width="132" height="40" pointer-events="none"/>';
  const exit=f.p.blocked?red:f.owner?mint:'#52697b';
  svg+=box(689,143,93,76,'#122535',exit)+label(701,173,'GATE',exit)+label(701,198,f.p.blocked?'Closed':f.owner||'Free','#fff');
  let markers='';
@@ -101,8 +102,8 @@ function floorView(f,units,sort,selected,routes,heat){
   }
   if(u.job)svg+=label(697,y===184?246:y+5,'M'+u.job.id,ink,16);
   if(heat)svg+='<g opacity="'+Math.min(.85,u.wait/Math.max(1,f.t))+'">'+box(184,y-16,410,32,amber)+'</g>';
-  svg+=label(184,y-24,u.id,ink,16)+label(253,y-24,Math.round(u.soc)+'%', '#c8d7e4',14)+label(186,y+38,heat?u.wait+' s wait':u.phase,'#dce6ef',14);
-  markers+='<g data-unit="'+u.id+'" transform="translate('+x+' '+cy+')">'+(u.id===selected?'<circle r="23" fill="#162d36" stroke="'+ink+'" stroke-width="2"/>':'')+box(-19,-13,38,26,'#0a1724',ink,5)+box(-16,-10,16,20,'#34495c')+box(-14,-8,12,16,u.job?'#e6c38f':'#192839')+'<circle cx="9" r="7" fill="'+ink+'"/>'+path('M6 3L10 -3L16 0','#10222c',2)+'</g>';
+  svg+=label(184,y-24,u.id,ink,16)+label(253,y-24,Math.round(u.soc)+'%', '#c8d7e4',14)+label(186,y+38,heat?u.wait+' s wait':u.phase,'#dce6ef',13);
+  markers+='<g data-unit="'+u.id+'" transform="translate('+x+' '+cy+')"><title>'+u.id+' · '+u.phase+'</title>'+box(-24,-16,48,32,'#0f2030',ink,3)+'<image href="grab-plan.svg" x="-13" y="-20" width="26" height="40" transform="rotate(90)"/>'+(selected===u.id?path('M-25 20H25',ink,3):'')+'</g>';
  });
  return svg+markers+label(20,351,'SIM / '+f.t+' s')+label(200,351,'Queue  '+(f.waiting??f.queue.length),amber)+label(407,351,'Delivered  '+f.shipped,mint)+label(641,351,'Diverted  '+f.reject);
 }
@@ -399,4 +400,5 @@ else if(!document.getElementById('guided41')){
  sync();record();speed();
  if(window.Shift46.bench&&location.hash==='#plans')$('plan46').click();
 }
+
 
