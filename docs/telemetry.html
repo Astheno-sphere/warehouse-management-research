@@ -7,8 +7,8 @@
 <meta name="description" content="Warehouse robot fleet reliability sandbox with labelled synthetic fallback data, a live signal console and a local live API mode.">
 <title>Fleet reliability | Warehouse engineering system</title>
 <link rel="stylesheet" href="telemetry-viz.css?v=45">
-<link rel="stylesheet" href="robops-shell.css?v=47"></head>
-<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=50">Grab + Sort</a><a href="god-panel.html?v=50">Fleet</a><a href="machine.html?v=49">Inspect CAD</a><a aria-current="page" href="telemetry.html">Telemetry</a><a href="god-panel.html?v=50#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=50">Guided demo</a><a href="team.html?v=50#system">Systems</a></nav>
+<link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="studio53.css"><script defer src="studio53.js"></script></head>
+<body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=53">Grab + Sort</a><a href="god-panel.html?v=53">Fleet</a><a href="machine.html?v=53">Inspect CAD</a><a aria-current="page" href="telemetry.html">Telemetry</a><a href="god-panel.html?v=53#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=53">Guided demo</a><a href="team.html?v=53#system">Systems</a></nav>
 <div class="backdrop" aria-hidden="true"></div>
 <header class="site-head">
   <div class="eyebrow">Warehouse engineering system · Solwr-centred study</div>
@@ -82,7 +82,7 @@ Sample age and gaps over 0.6 s in the last 50 readings. Stale after 1 s. Pausing
     <div><h3>Statistics</h3><div id="stats"></div></div>
     <div><h3>Distribution</h3><div id="hists"></div></div>
     <div>
-      <h3>Signal console</h3>
+      <h3>Signal console</h3><p>Pause the synthetic feed to inspect a sample. Enter <code>clamp_n:1230</code> below to test the text adapter.</p>
       <div id="console" aria-live="polite"></div>
       <form id="sendForm" autocomplete="off">
         <input id="sendLine" aria-label="Telemetry line or CSV row" placeholder="clamp_n:1230">
@@ -241,5 +241,6 @@ Sample age and gaps over 0.6 s in the last 50 readings. Stale after 1 s. Pausing
 </script>
 </body>
 </html>
+
 
 
