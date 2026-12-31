@@ -64,7 +64,7 @@ if(node){module.exports={start,advance,inject,repair,modes,forecast,trace};retur
 const $=id=>document.getElementById(id);
 let r=start(),running=true,timer;
 for(const [k,m] of Object.entries(modes))$('mode').add(new Option(m[0],k));
-const limits={arrival:['Job interval · s',4,30],inspect:['Sort cycle · s',4,35],pick:['Pick cycle · s',10,45],reject:['Reject · %',0,100],capacity:['Pallet slots',2,12],crew:['Pickers',1,3],dwell:['Trip readings',1,6]};
+const limits={arrival:['Job interval · s',4,30],inspect:['Sort cycle · s',4,35],pick:['Pick cycle · s',10,45],reject:['Reject · %',0,100],capacity:['Pallet slots',2,12],crew:['Pickers',1,3],transfer:['Exit transfer · s',2,15],reserve:['Charge threshold · %',15,50],charge:['Charge rate · %/s',1,5],drain:['Drain · %/job',1,15],dwell:['Trip readings',1,6]};
 $('params').innerHTML=Object.entries(limits).map(([k,[name,min,max]])=>'<label>'+name+'<input required type="number" min="'+min+'" max="'+max+'" id="p-'+k+'" value="'+(r.a.p[k]??r.dwell)+'"></label>').join('');
 function trace(series,m,incidents){
  const rows=series.slice(-60),last=rows.at(-1);
@@ -142,6 +142,9 @@ function draw(){
  $('logic').textContent='IF sample '+(sign(m)>0?'>':'<')+' '+m[4]+' THEN\n  count := count + 1;\nELSE count := 0; END_IF;\ntrip := count >= '+r.dwell+';\nStudy pseudocode only.';
  $('proof').textContent=r.checks.length?'Worst of 12 synthetic readings per cycle\n'+r.checks.map((a,i)=>(i+1)+'　'+a.worst.toFixed(2)+' '+m[2]+'　'+(a.pass?'Pass':'Failed')).join('\n')+'\n'+(held?'Review failed evidence before retesting.':'Observation window · 30 simulated seconds.'):'';
  $('audit').innerHTML=r.audit.slice(0,12).map(x=>'<div>'+x.t+' s　'+x.msg+'</div>').join('')||'Inject a fault to capture a trace.';
+ const arrivals=3600/s.p.arrival,supply=3600*(1-s.p.reject/100)/s.p.inspect,picking=3600*s.p.crew/s.p.pick,exit=s.p.blocked?0:3600/s.p.transfer;
+ const bottleneck=Math.min(supply,picking,exit);
+ $('capacity53').textContent='Nominal demand '+Math.round(arrivals)+'/h · Sort '+Math.round(supply)+'/h · Picking '+Math.round(picking)+'/h · Exit '+Math.round(exit)+'/h. '+(s.p.blocked?'Exit closed.':arrivals>bottleneck?'Demand exceeds '+(supply===bottleneck?'sorting':picking===bottleneck?'picking':'exit')+' capacity.':'Demand fits nominal capacity.')+' Estimate excludes travel, charging and holds.';
  $('activity').innerHTML=s.units.map(x=>'<div><b>'+x.id+'</b><span>'+x.phase+(x.job?' · M'+x.job.id:'')+'</span><meter min="0" max="100" value="'+x.soc+'"></meter>'+x.soc+'%</div>').join('');
  $('events').innerHTML=s.events.slice(0,4).map(([t,id,msg])=>'<div>'+t+' s　'+id+'　'+msg+'</div>').join('');
 }
@@ -151,6 +154,7 @@ function play(next){
 }
 function reset(){
  const params={};for(const k of Object.keys(limits))params[k]=+$('p-'+k).value;
+ params.blocked=$('p-blocked').checked;
  const dwell=params.dwell;delete params.dwell;
  r=start($('mode').value,params,dwell);r.id=crypto.randomUUID();for(let i=0;i<24;i++)advance(r);
  $('note').value='';draw();play(true)
@@ -164,12 +168,18 @@ $('mode').onchange=()=>{r.key=$('mode').value;r.series=[];r.checks=[];r.phase='N
 $('settings').onsubmit=e=>{e.preventDefault();reset();tab('fault')};
 $('inject').onclick=()=>{inject(r);draw();play(true)};
 $('repair').onsubmit=e=>{e.preventDefault();if(!$('note').value.trim())return;repair(r,$('note').value,$('outcome').value);$('note').value='';draw();play(true)};
+$('csv53').onclick=()=>{
+ const a=document.createElement('a');
+ const lines=['simulation_s,signal,unit,value,limit,phase,queue,ready,delivered,reference',...r.series.map(p=>[p.t,r.key,modes[r.key][2],p.v,modes[r.key][4],p.phase,p.queue,p.stock,p.delivered,p.reference].join(','))];
+ a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='simulation-'+r.key+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
 $('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'Independent simulation',...r},null,2)],{type:'application/json'}));a.download='warehouse-shift.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('team.run.50',JSON.stringify(r))}catch{}});
-tab(location.hash==='#system'?'system':'fault');
+tab(['#setup','#system'].includes(location.hash)?location.hash.slice(1):'fault');
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
-if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
+if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false)}else reset()
 })();
+
 
