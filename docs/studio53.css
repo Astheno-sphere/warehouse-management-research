@@ -198,3 +198,29 @@ body.workspace58 #guided41 #action56{border-radius:7px;box-shadow:0 2px 4px #001
  #bar58 .badge58{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){body.workspace58 *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Contextual tool selection and measurement surfaces */
+#directory53 #scope61:not([hidden]){display:flex;gap:5px;padding:4px;background:#e2eaf0;border-radius:8px}
+#directory53 #scope61 button{flex:1;color:#37526a;background:transparent;font-weight:600}
+#directory53 #scope61 button[aria-pressed=true]{color:#006458;background:white;box-shadow:0 1px 4px #203d5525}
+#bar58 #strip53 button:last-child{color:var(--sea58);border-color:var(--edge58)}
+#context58 #plot58{height:auto;max-height:185px;cursor:crosshair;border-radius:6px}
+#margin61{font:600 13px/1.5 system-ui;color:var(--sea58);font-variant-numeric:tabular-nums;margin-block:6px}
+#margin61[data-breach=true]{color:#b44320}
+.night57 #margin61[data-breach=true]{color:#ffb384}
+.screen-team #chart{background:#fafcfe;border:1px solid #dce6ee;border-radius:8px;box-sizing:border-box}
+.screen-team #chart circle:hover{r:5px;stroke:white;stroke-width:1.5}
+.screen-team .legend span:nth-child(3){color:var(--secondary58)!important}
+.workspace58 :is(#trend55,#chart,.loss61,#plot58){font-family:system-ui;font-variant-numeric:tabular-nums}
+.workspace58 #preview35{background:#102334;color:#d5e3ed;border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.workspace58 #preview35:not(:empty){padding:14px}
+.workspace58 svg.loss61{display:block;width:100%;height:auto;margin:8px auto}
+.workspace58 #gauges .gauge{background:#102334;--muted:#aec1d1;--text:#ecf5fa;color:var(--text);border-radius:8px;padding:14px}
+.workspace58 #gauges .gauge svg{max-height:80px}
+.workspace58 #gauges .g-track{stroke:#30485a;stroke-width:5}
+.workspace58 #gauges .g-fill{stroke-width:5}
+.workspace58 #gauges .g-lim{font:12px/1.45 system-ui}
+.workspace58 #gauges .g-val b{font:600 23px/1.3 system-ui;font-variant-numeric:tabular-nums}
+.workspace58 .key61{display:flex;flex-wrap:wrap;gap:5px 18px;background:#102334;color:#d3e0ea;font:12px/1.5 system-ui;padding:10px 14px}
+.key61 span:first-child{color:#f6c479}
+.key61 span:nth-child(2),.key61 span:nth-child(3){color:#ffa796}
