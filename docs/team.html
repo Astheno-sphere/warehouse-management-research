@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=58"><script defer src="studio53.js?v=60"></script><link rel="stylesheet" href="service56.css"><link rel="stylesheet" href="tools60.css"></head><body class="shiftPage57">
-<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=58">Grab + Sort</a><a href="god-panel.html?v=58">Fleet</a><a href="machine.html?v=58">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=58#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=58">Guided demo</a></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grab + Sort | Warehouse fault simulator</title><meta name="description" content="Explore two 3D models, inject six simulated faults and compare pallet supply and deliveries before and after a repair. Independent research with simulated telemetry."><link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="team.css?v=50"><link rel="stylesheet" href="studio53.css?v=61"><script defer src="studio53.js?v=61"></script><link rel="stylesheet" href="service56.css"><link rel="stylesheet" href="tools60.css"></head><body class="shiftPage57">
+<nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a aria-current="page" href="team.html?v=61">Grab + Sort</a><a href="god-panel.html?v=61">Fleet</a><a href="machine.html?v=61">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=61#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=61">Guided demo</a></nav>
 <main id="guided41">
 <header><div><small>WAREHOUSE STUDY　 /　 SIMULATED SHIFT</small><h1>Grab + Sort</h1></div>
 <div class="tools"><output id="time"></output><button id="pause">Pause</button><select aria-label="Clock speed" id="speed"><option>1×</option><option selected>4×</option><option>12×</option></select><button id="save">Export JSON</button><button id="csv53">Signal CSV</button></div></header>
@@ -9,8 +9,8 @@
 </div>
 <section id="p0" class="map57" role="tabpanel" aria-labelledby="p0Tab" hidden>
 <h2>Core capabilities</h2><p>Three working demonstrations. None can issue a command to a robot.</p>
-<article><strong>Telemetry <em>Local API</em></strong><div>Inspect signals, paste a reading or replay a fault. The local service exposes health, fleet, alerts and fault counts. GitHub Pages uses synthetic data.<p>Pending · PLC, OPC UA, MQTT and ROS 2 feeds.</p></div><a href="telemetry.html?v=58#endpoint55">Check endpoints →</a></article>
-<article><strong>Assembly inspection <em>Mesh study</em></strong><div>Separate six zones per machine, isolate geometry and pin an observation at original XYZ coordinates.<p>Pending · Manufacturer part numbers, verified assemblies and joint definitions.</p></div><a href="cad-playbox.html?v=58">Compare assemblies →</a></article>
+<article><strong>Telemetry <em>Local API</em></strong><div>Inspect signals, paste a reading or replay a fault. The local service exposes health, fleet, alerts and fault counts. GitHub Pages uses synthetic data.<p>Pending · PLC, OPC UA, MQTT and ROS 2 feeds.</p></div><a href="telemetry.html?v=61#endpoint55">Check endpoints →</a></article>
+<article><strong>Assembly inspection <em>Mesh study</em></strong><div>Separate six zones per machine, isolate geometry and pin an observation at original XYZ coordinates.<p>Pending · Manufacturer part numbers, verified assemblies and joint definitions.</p></div><a href="cad-playbox.html?v=61">Compare assemblies →</a></article>
 <article><strong>Repair verification <em>CSV + simulation</em></strong><div>Open a hold. Enter a technician and revision, then select Imported CSV under Test outcome. Each of three cycles requires 12 readings. One breach retains the hold.<p>Pending · Calibrated acquisition, approved limits and equipment release. The 30-second follow-up is simulated.</p></div><button data-go="fault">Open incident</button></article>
 </section>
 <section id="p1" class="map57" role="tabpanel" aria-labelledby="p1Tab" hidden>
@@ -18,7 +18,7 @@
 <article><strong>Mission dispatch <em>CSV replay</em></strong><div>Replay the same order file in two runs. A held picker returns unpicked travel jobs to the queue. Loaded jobs stay assigned.<p>Pending · Live WMS intake and dispatch acknowledgements.</p></div><button data-go="orders">Import missions</button></article>
 <article><strong>Maintenance <em>Simulation</em></strong><div>Each hold opens an order. Record a technician, intervention and kit use. A failed test keeps the order open.<p>Pending · Shared maintenance database and physical stock reconciliation.</p></div><button data-go="ledger">View work orders</button></article>
 <article><strong>Revision history <em>Run evidence</em></strong><div>Compare attempts, failed tests and returns by signal, revision and test source. Export the handoff with linked CAD findings.<p>Pending · Lifetime estimates from validated fleet history.</p></div><button data-go="revision">Compare revisions</button></article>
-<article><strong>CAD and analysis <em class="off57">Disconnected</em></strong><div>Inspect the supplied STL and DXF files, save findings locally and export JSON.<p>Pending · SolidWorks model updates and Ansys solves require workstation integration.</p></div><a href="machine.html?v=58">Inspect geometry →</a></article>
+<article><strong>CAD and analysis <em class="off57">Disconnected</em></strong><div>Inspect the supplied STL and DXF files, save findings locally and export JSON.<p>Pending · SolidWorks model updates and Ansys solves require workstation integration.</p></div><a href="machine.html?v=61">Inspect geometry →</a></article>
 </section>
 <div id="shift57" role="tabpanel" aria-labelledby="shiftTab">
 <section id="guide56" aria-label="Guided repair">
@@ -44,8 +44,8 @@
 </section>
 <div class="metrics" id="metrics"></div>
 <section class="trend"><div class="label"><h2 id="signal"></h2><strong id="sample"></strong></div>
-<svg id="chart" viewBox="0 0 650 180" role="img" aria-label="Raw readings, trailing five-second mean and trip limit. Red points exceed the limit."></svg>
-<div class="legend"><span>━ 5 s mean</span><span>┄ Trip limit</span><span style="color:#315e81">● Raw · 1 Hz</span><span id="forecast"></span></div></section>
+<div id="margin61"></div><svg id="chart" viewBox="0 0 650 180" role="img" aria-label="Raw readings, trailing five-second mean and trip limit. Red points exceed the limit."></svg>
+<div class="legend"><span>━ 5 s average</span><span>┄ Hold threshold</span><span style="color:#315e81">● Sample · 1 Hz</span><span id="forecast"></span></div></section>
 <section><h2>Fleet activity</h2><p id="capacity53"></p><div id="activity"></div><div id="events"></div></section>
 </div>
 <aside>
@@ -75,19 +75,14 @@
 <p role="alert" id="errOrders56"></p></details>
 <button class="primary">Start new run</button></form>
 <p>The comparison runs the same demand and dispatch rules without injected faults. Sort supplies pallets to three pickers in this illustrative model.</p>
-<a href="god-panel.html?v=58#plans">Compare dispatch plans ↗</a></section>
+<a href="god-panel.html?v=61#plans">Compare dispatch plans ↗</a></section>
 <section hidden id="system"><h2>How the system works</h2><p>Open each stage for its inputs, outputs and working tools.</p>
-<details open><summary>01　CAD and component inspection</summary><p>STL surfaces and DXF views. Pin a finding to model coordinates. Named parts and joint axes remain unverified.</p><a href="machine.html?v=58">Surface inspector</a> · <a href="cad-playbox.html?v=58">Exploded views</a></details>
+<details open><summary>01　CAD and component inspection</summary><p>STL surfaces and DXF views. Pin a finding to model coordinates. Named parts and joint axes remain unverified.</p><a href="machine.html?v=61">Surface inspector</a> · <a href="cad-playbox.html?v=61">Exploded views</a></details>
 <details><summary>02　Signals and controller logic</summary><p>Generated readings at 1 Hz → consecutive limit checks → simulated hold. The PLC scenario models a watchdog, with no connection to a controller.</p><pre id="logic"></pre><a href="telemetry.html">Channel timing and CSV export</a></details>
-<details><summary>03　Dispatch and availability</summary><p>Queue → pallet allocation → pick → shared exit. Travel jobs return to the queue on a hold. A loaded picker retains its mission.</p><a href="god-panel.html?v=58#desk43">Service orders and charging</a> · <a href="god-panel.html?v=58#conditions">Capacity study</a></details>
-<details><summary>04　Repair and engineering review</summary><p>Hold → intervention → repeated checks → observation. The last 30 team incidents are available to the CAD inspector in this tab. Export the full run before resetting. The separate reliability ledger stores browser incidents and matched CSV evidence.</p><a href="god-panel.html?v=58#repair">Measured CSV screening</a> · <a href="replay.html?v=58">Nine-step replay</a> · <a href="index.html#bench">Mechanical bench</a></details>
+<details><summary>03　Dispatch and availability</summary><p>Queue → pallet allocation → pick → shared exit. Travel jobs return to the queue on a hold. A loaded picker retains its mission.</p><a href="god-panel.html?v=61#desk43">Service orders and charging</a> · <a href="god-panel.html?v=61#conditions">Capacity study</a></details>
+<details><summary>04　Repair and engineering review</summary><p>Hold → intervention → repeated checks → observation. The last 30 team incidents are available to the CAD inspector in this tab. Export the full run before resetting. The separate reliability ledger stores browser incidents and matched CSV evidence.</p><a href="god-panel.html?v=61#repair">Measured CSV screening</a> · <a href="replay.html?v=61">Nine-step replay</a> · <a href="index.html#bench">Mechanical bench</a></details>
 <details><summary>05　Adapters and limitations</summary><p>Browser inputs include STL, DXF, local CSV and fleet settings JSON. The telemetry console supports a separate local HTTP service. GitHub Pages has no live PLC, OPC UA, MQTT, ROS 2, robot or WMS connection. No safety release or remaining-life prediction.</p><a href="index.html#parameters">Operating limits</a></details>
-<details><summary>06　Connected tools</summary><p>46 tools registered with channels and honest status. Full board below the shift workspace.</p><a href="#connected-tools">Open tool diagnostics</a></details>
+<details><summary>06　Connected tools</summary><p>Filter tools by task, review setup requirements and preview an incident message without sending it.</p><a href="#connected-tools">Open tool diagnostics</a></details>
 </section>
 </aside></div><section id="connected-tools" aria-labelledby="tools59Title"><h2 id="tools59Title">Tool diagnostics</h2><div id="tools59"><p>Loading tool registry…</p></div></section></div></main>
-<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=56"></script><script src="service56.js"></script><script src="team.js?v=58"></script><script defer src="uplot60.js"></script><script defer src="tools59.js?v=60"></script></body></html>
-
-
-
-
-
+<script src="console-study.js?v=50"></script><script src="operations.js?v=50"></script><script src="console-flow.js?v=61"></script><script src="service56.js"></script><script src="team.js?v=61"></script><script defer src="uplot60.js"></script><script defer src="tools59.js?v=60"></script></body></html>
