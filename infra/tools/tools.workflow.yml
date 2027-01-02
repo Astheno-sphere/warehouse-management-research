@@ -1,0 +1,28 @@
+name: tools
+on: [push, pull_request]
+jobs:
+  lightweight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r infra/tools/requirements-tools.txt
+      - run: python -m tools_registry.probe --json > tool-status.json && cat tool-status.json
+      - run: python -m unittest tests.test_tool_registry -v
+      - uses: actions/upload-artifact@v4
+        with: {name: tool-status, path: tool-status.json}
+  dashboard-js:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - working-directory: infra/tools
+        run: npm install --ignore-scripts --no-audit --no-fund && node -e "for(const m of ['echarts','uplot','maplibre-gl','cytoscape']) console.log(m, !!require.resolve(m))"
+  heavy-smoke:
+    runs-on: ubuntu-24.04
+    strategy: {fail-fast: false, matrix: {profile: [mqtt, openscad, ros2]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f infra/tools/docker-compose.tools.yml --profile ${{ matrix.profile }} config

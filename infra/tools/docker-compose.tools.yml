@@ -1,0 +1,14 @@
+# Heavy tool stacks, opt-in profiles. No secrets in repo: set env locally/CI.
+# Usage: docker compose -f infra/tools/docker-compose.tools.yml --profile inventree up
+services:
+  mosquitto: {image: eclipse-mosquitto:2, profiles: [mqtt, vda5050], ports: ["127.0.0.1:1883:1883"], command: mosquitto -c /mosquitto-no-auth.conf}
+  timescaledb: {image: timescale/timescaledb:latest-pg16, profiles: [timescale], environment: {POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set locally}"}, ports: ["127.0.0.1:5432:5432"]}
+  inventree: {image: inventree/inventree:1.7.8, profiles: [inventree], ports: ["127.0.0.1:8000:8000"]}
+  odoo: {image: odoo:20.0-20261223, profiles: [odoo], ports: ["127.0.0.1:8069:8069"]}
+  erpnext: {image: frappe/erpnext:v16.64.1, profiles: [erpnext], ports: ["127.0.0.1:8080:8080"]}
+  openboxes: {image: ghcr.io/openboxes/openboxes:0.9.9-hotfix1, profiles: [openboxes], ports: ["127.0.0.1:8081:8080"]}
+  ros2: {image: ros:jazzy-ros-base-noble, profiles: [ros2, open-rmf, nav2, moveit2, slam], command: ["bash","-lc","apt-get update && apt-get install -y ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-moveit ros-jazzy-slam-toolbox ros-jazzy-ros-gz && ros2 --help"]}
+  openscad: {image: openscad/openscad:2021.01, profiles: [openscad], command: ["openscad","--version"]}
+  openwms: {image: openwms/org.openwms.common:1.0.0-SNAPSHOT, profiles: [openwms]}
+  openamrobot-ui: {image: node:20-bookworm, profiles: [openamrobot], command: ["bash","-lc","echo clone pinned commit and npm ci --ignore-scripts"]}
+

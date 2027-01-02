@@ -68,15 +68,19 @@ function controls(){
  return [name,[value,e.min!==''&&e.min!=null&&e.max?'Range '+e.min+'–'+e.max:'',locked?'Needs active workflow':''].filter(Boolean).join(' · ')||'Open control',locked?null:()=>activate(e)]
  })
 }
-let group=0,tools=[];
+let group=0,tools=[],registry=[];
+fetch('tool-registry.json').then(r=>r.json()).then(d=>{
+ registry=d.tools.map(t=>[t.name,t.category+' · '+t.channel+' · Inspect setup','team.html?v=60&tool='+encodeURIComponent(t.id)+'#connected-tools']);
+ if(panel.open)render()
+}).catch(()=>{});
 function render(){
- const query=box.value.toLowerCase().trim(),groups=[['Tasks',routes],['Controls on this page',controls()],['Integration status',adapters],['Research references · separate projects',tools]];
+ const query=box.value.toLowerCase().trim(),groups=[['Tasks',routes],['Controls on this page',controls()],['Integration status',adapters],['Tool diagnostics',[['Open tool diagnostics','Runtime checks · incident chart · adapter payloads','team.html?v=60#connected-tools'],...registry]],['Research references · separate projects',tools]];
  list.replaceChildren();
  let count=0;
  groups.forEach(([label,items],idx)=>{
  const heading=document.createElement('h3');heading.textContent=label;
  for(const [name,desc,target] of items){
- if(query?![name,desc].join(' ').toLowerCase().includes(query):idx!==group)continue;
+ if(query?![name,desc].join(' ').toLowerCase().includes(query):idx!==group&&!(group===3&&idx===4))continue;
  if(!heading.parentNode)list.append(heading);
  const row=document.createElement(typeof target==='function'?'button':target?'a':'div');
  if(typeof target==='function')row.onclick=target;else if(target)row.href=target;
@@ -216,3 +220,4 @@ window.addEventListener('pageshow',()=>{refresh();highlight()});
 if(page==='machine')by('save')?.addEventListener('click',()=>setTimeout(refresh,0));
 refresh();
 })();
+

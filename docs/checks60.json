@@ -1,0 +1,75 @@
+{
+  "checks": {
+    "duckdb": "import duckdb ok; select=42",
+    "vda5050": "Payload test only",
+    "cadquery": "import cadquery ok",
+    "blender": "blender",
+    "build123d": "import build123d ok; box volume=6.0",
+    "simpy": "import simpy ok; env run ok"
+  },
+  "examples": {
+    "mqtt": {
+      "channel": "mqtt",
+      "topic": "warehouse/SR-001/hold",
+      "payload": "{\"kind\": \"hold\", \"payload\": {\"order_id\": \"WO-001\"}, \"ts\": 15, \"unit_id\": \"SR-001\", \"value\": 74}",
+      "qos": 1
+    },
+    "ros2": {
+      "channel": "ros2",
+      "topic": "/warehouse/SR-001/hold",
+      "msg_type": "std_msgs/msg/String",
+      "data": "{\"kind\": \"hold\", \"payload\": {\"order_id\": \"WO-001\"}, \"ts\": 15, \"unit_id\": \"SR-001\", \"value\": 74}"
+    },
+    "opcua": {
+      "channel": "opcua",
+      "node_id": "ns=2;s=Warehouse.SR-001.hold",
+      "value": 74,
+      "source_timestamp": 15
+    },
+    "vda5050": {
+      "channel": "vda5050",
+      "topic": "uagv/v2/solwr/SR-001/state",
+      "payload": {
+        "headerId": 15,
+        "timestamp": 15,
+        "version": "2.0.0",
+        "manufacturer": "solwr-study",
+        "serialNumber": "SR-001",
+        "orderId": "WO-001",
+        "lastNodeId": "",
+        "driving": false,
+        "operatingMode": "AUTOMATIC",
+        "errors": [],
+        "safetyState": {
+          "eStop": "NONE",
+          "fieldViolation": false
+        }
+      }
+    },
+    "wms": {
+      "channel": "wms",
+      "method": "POST",
+      "path": "/api/warehouse/events",
+      "json": {
+        "external_id": "SR-001",
+        "event_type": "hold",
+        "value": 74,
+        "occurred_at": 15,
+        "order_id": "WO-001"
+      }
+    },
+    "telemetry": {
+      "channel": "telemetry",
+      "udp_port": 47269,
+      "line": ">SR-001.hold:74"
+    },
+    "otel": {
+      "channel": "otel",
+      "span": "warehouse.hold",
+      "attributes": {
+        "unit.id": "SR-001",
+        "event.value": "74"
+      }
+    }
+  }
+}

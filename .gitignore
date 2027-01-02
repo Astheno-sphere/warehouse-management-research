@@ -6,3 +6,5 @@ __pycache__/
 # Fetched open-machine assets (manifest in git, binaries not)
 assets/open-machines/
 library/assets/
+
+node_modules/
