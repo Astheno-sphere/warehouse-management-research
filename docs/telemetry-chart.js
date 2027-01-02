@@ -71,17 +71,17 @@ function drawChart() {
   if (follow && !frozen) viewEnd = now;
   clampView();
   const t1 = viewEnd, t0 = t1 - viewSpan;
-  ctx.clearRect(0, 0, w, h); ctx.fillStyle = C.panel; ctx.fillRect(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#102334"; ctx.fillRect(0, 0, w, h);
   const vis = SIGNALS.filter(s => s.visible);
   ctx.font = "10px ui-monospace,Menlo,monospace"; ctx.lineWidth = 1;
   for (let k = 0; k <= 4; k++) {
     const tt = t0 + viewSpan * k / 4, x = PAD_L + plotW * k / 4;
-    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, PAD_T); ctx.lineTo(x, PAD_T + plotH); ctx.stroke();
-    ctx.fillStyle = C.muted; ctx.textAlign = k === 0 ? "left" : k === 4 ? "right" : "center";
+    ctx.strokeStyle = "#263c4e"; ctx.beginPath(); ctx.moveTo(x, PAD_T); ctx.lineTo(x, PAD_T + plotH); ctx.stroke();
+    ctx.fillStyle = "#b6c8d7"; ctx.textAlign = k === 0 ? "left" : k === 4 ? "right" : "center";
     ctx.fillText(k === 4 && follow && !frozen ? "now" : Math.round((tt - t1) / 1000) + " s", x, h - 8);
   }
   if (!vis.length) {
-    ctx.fillStyle = C.muted; ctx.textAlign = "center"; ctx.font = "13px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillStyle = "#b6c8d7"; ctx.textAlign = "center"; ctx.font = "13px ui-sans-serif,system-ui,sans-serif";
     ctx.fillText("No signals selected. Turn one on in the legend.", w / 2, h / 2);
     if (tip) tip.hidden = true;
     return;
@@ -102,16 +102,16 @@ function drawChart() {
     } else { lo = s.gaugeMin; hi = s.gaugeMax; }
     const yOf = v => bot - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * rowH;
     const xOf = t => PAD_L + (t - t0) / viewSpan * plotW;
-    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, PAD_T + idx * trackH); ctx.lineTo(w, PAD_T + idx * trackH); ctx.stroke();
-    ctx.fillStyle = s.color; ctx.textAlign = "left"; ctx.font = "700 11px ui-monospace,Menlo,monospace";
+    ctx.strokeStyle = "#263c4e"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, PAD_T + idx * trackH); ctx.lineTo(w, PAD_T + idx * trackH); ctx.stroke();
+    ctx.fillStyle = s.color; ctx.textAlign = "left"; ctx.font = "600 12px system-ui";
     ctx.fillText(s.label + " · " + s.unit, PAD_L + 2, PAD_T + idx * trackH + 11);
-    ctx.fillStyle = C.muted; ctx.textAlign = "right"; ctx.font = "10px ui-monospace,Menlo,monospace";
+    ctx.fillStyle = "#b6c8d7"; ctx.textAlign = "right"; ctx.font = "10px ui-monospace,Menlo,monospace";
     ctx.fillText(fmt(s.current, s.decimals) + " " + s.unit, w - PAD_R, PAD_T + idx * trackH + 11);
-    ctx.textAlign = "right"; ctx.fillStyle = C.muted;
+    ctx.textAlign = "right"; ctx.fillStyle = "#b6c8d7";
     ctx.fillText(fmt(hi, s.decimals), PAD_L - 8, top + 8);
     ctx.fillText(fmt(lo, s.decimals), PAD_L - 8, bot);
     const band=(a,b,color)=>{
-      ctx.fillStyle=rgba(color,.12);
+      ctx.fillStyle=rgba(color,.075);
       ctx.fillRect(PAD_L,Math.min(yOf(a),yOf(b)),plotW,Math.abs(yOf(a)-yOf(b)));
     };
     band(s.watch,s.crit,C.watch);
@@ -120,6 +120,11 @@ function drawChart() {
       const ly = yOf(s.watch);
       ctx.save(); ctx.strokeStyle = C.watch; ctx.globalAlpha = .5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(PAD_L, ly); ctx.lineTo(PAD_L + plotW, ly); ctx.stroke(); ctx.restore();
     }
+    if(s.crit>=lo&&s.crit<=hi){
+      const y=yOf(s.crit);
+      ctx.save();ctx.strokeStyle=C.crit;ctx.globalAlpha=.75;ctx.setLineDash([2,4]);
+      ctx.beginPath();ctx.moveTo(PAD_L,y);ctx.lineTo(PAD_L+plotW,y);ctx.stroke();ctx.restore();
+    }
     const pts = [];
     for (const p of inView) { if (p.t > t1) break; pts.push({ x: xOf(p.t), y: yOf(p.v), t: p.t, v: p.v, st: p.st }); }
     ctx.beginPath();
@@ -127,9 +132,9 @@ function drawChart() {
       if(i===0||p.t-pts[i-1].t>600)ctx.moveTo(p.x,p.y);
       else ctx.lineTo(p.x,p.y);
     });
-    ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
-    for(const p of pts)if(p.st==="crit"){
-      ctx.fillStyle=C.crit;ctx.fillRect(p.x-1.5,p.y-1.5,3,3);
+    ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.lineJoin="round";ctx.stroke();
+    for(const [i,p] of pts.entries())if(p.st==="crit"&&(pts[i-1]?.st!=="crit"||p.t-pts[i-1].t>600)){
+      ctx.fillStyle=C.crit;ctx.fillRect(p.x-2.5,p.y-2.5,5,5);
     }
     if (pts.length) { const last = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(last.x, last.y, 3, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill(); }
     if (hover) {

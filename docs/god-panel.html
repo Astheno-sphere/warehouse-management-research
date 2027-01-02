@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fleet operations | Warehouse RobOps</title>
-<link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="studio53.css?v=58"><script defer src="studio53.js?v=58"></script></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=58">Grab + Sort</a><a aria-current="page" href="god-panel.html?v=58">Fleet</a><a href="machine.html?v=58">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=58#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=58">Guided demo</a><a href="team.html?v=58#system">Systems</a></nav><style>
+<link rel="stylesheet" href="robops-shell.css?v=47"><link rel="stylesheet" href="studio53.css?v=61"><script defer src="studio53.js?v=61"></script></head><body><nav class="robops-shell" aria-label="RobOps workspace"><strong>WAREHOUSE / ROBOPS</strong><a href="team.html?v=61">Grab + Sort</a><a aria-current="page" href="god-panel.html?v=61">Fleet</a><a href="machine.html?v=61">Inspect CAD</a><a href="telemetry.html">Telemetry</a><a href="god-panel.html?v=61#reliability">Reliability</a><a href="console.html">Repair lab</a><a href="index.html#bench">Design bench</a><a href="replay.html?v=61">Guided demo</a><a href="team.html?v=61#system">Systems</a></nav><style>
 *{box-sizing:border-box}body{margin:0;background:#080f17;color:#b9cbd9;font:15px/1.5 system-ui;--line:#263848;--mint:#60e0ce}
 main{max-width:1310px;margin:auto;padding:clamp(12px,3vw,42px)}h1,h2,b,strong{color:#f3f8ff}h1{font-size:clamp(24px,3vw,36px);margin:4px 0}h2{font-size:17px;margin:0 0 12px}small,#time{font:13px monospace;color:var(--mint)}.row,#stats,.layout{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
 article,aside,#stats{border:1px solid var(--line);background:#0e1925;padding:clamp(12px,2vw,24px);border-radius:12px;margin:14px 0}
@@ -131,7 +131,7 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <div class="layout"><div><article id="map30"><div class="row"><h2>Mission lanes</h2><div><button id="zoom35" aria-pressed="false">Zoom</button> <button id="routes" aria-pressed="true">Routes</button> <button id="heat" aria-pressed="false">Wait time</button></div></div>
 <div class="mapwrap"><svg id="floor" viewBox="0 0 800 370" aria-label="Schematic mission positions. Select an asset on the map or in the list."></svg></div>
 <div class="row legend"><span>● Active</span><span>● Waiting</span><span>● Held</span><span>CAD plan views · illustrative routes and scale</span></div>
-<p id="reason"></p><div id="assetList"></div><a id="cadLink" href="machine.html?v=58">Inspect selected geometry →</a>
+<p id="reason"></p><div id="assetList"></div><a id="cadLink" href="machine.html?v=61">Inspect selected geometry →</a>
 <div id="inspector"><div id="detail"></div><div id="mission"></div></div>
 <div class="row"><small>REVIEW / <span id="stamp"></span></small><button id="jump">Jump to halt</button></div>
 <input aria-label="Review recorded states" id="cursor" type="range" min="0"></article>
@@ -184,7 +184,7 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Drain % / job <output id="drainOut"></output><input id="drain" type="range" min="1" max="15"></label></fieldset>
 <button id="sweep" style="width:100%">Run 25 capacity scenarios</button><label>Load study settings <input type="file" id="load31" accept=".json"></label><div id="forecast"></div><details><summary>Model assumptions</summary><p>Independent scenario. Each job consumes one accepted pallet. Sort feeds a configurable buffer (five by default). Three pickers use separate lanes and share one exit in arrival order. Transfer defaults to five seconds. Surplus stock drains when capacity is reduced. Off-shift pickers finish assigned work. Battery drain and charging are illustrative. Rejection follows a fixed sequence. No robot commands or vendor data.</p>
 <p>History keeps the last 181 samples in this tab. Repair lab and telemetry open the current shared demo, outside history. Reset preserves the shared halt.</p>
-<a href="machine.html?v=58&explode=1&model=sort">Inspect Sort drawing and mesh →</a></details></aside><aside id="incident30"><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html?v=58">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
+<a href="machine.html?v=61&explode=1&model=sort">Inspect Sort drawing and mesh →</a></details></aside><aside id="incident30"><div class="row"><h2>Incident review</h2><a href="#reliability">Reports →</a></div><div id="incident"></div><label>Inject a simulated fault<select id="mode"></select></label><button id="fault">Simulate halt</button><p id="halt"></p><div class="row"><a href="telemetry.html?v=61">Telemetry</a><a href="console.html#wbTitle">Repair lab →</a></div><small id="context"></small></aside>
 
 <aside id="shiftLog"><h2>Shift handoff</h2>
 <p id="scope46">Local simulation · notes stay in this browser. Export a copy for the next shift.</p>
@@ -222,20 +222,13 @@ body .robops-shell a[aria-current]{background:#364455;border-color:transparent;c
 <label>Seal A · hours<input id="hoursA" type="number" min="0" step="any"></label>
 <label>Seal B · hours<input id="hoursB" type="number" min="0" step="any"></label>
 <div id="rates36" aria-live="polite"></div></details><div id="cases"></div><p>Last 100 local records. Repeat means the same unit and fault after a recorded release. Durations use browser clock time.</p></aside>
-<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=42"></script><script src="console-reliability.js?v=42"></script><script src="operations.js?v=47"></script><script src="console-shift.js?v=47"></script><script src="console-flow.js?v=55"></script><script>
+<aside><h2>Integration status</h2><p>Available here · CSV review, simulated fleet, local repair history, JSON export.</p><p>Offline tools · CadQuery STEP and Rhino 3DM generators.</p><p>External setup required · Blender, Grasshopper, Onshape, SolidWorks and Ansys. No live robot or WMS feed.</p><a href="https://github.com/Astheno-sphere/warehouse-management-research/blob/main/docs/cad-adapters.md">Adapter requirements ↗</a></aside></div></div></main><script src="console-study.js?v=42"></script><script src="console-reliability.js?v=42"></script><script src="operations.js?v=47"></script><script src="console-shift.js?v=47"></script><script src="console-flow.js?v=61"></script><script>
 const cadLink=document.getElementById('cadLink');
 function updateModel(){
  const id=document.querySelector('#assetList [aria-pressed=true]')?.dataset.unit;
  if(!id)return;
- cadLink.href='machine.html?v=58&explode=1&model='+(id==='SR-001'?'sort':'grab')+'&unit='+encodeURIComponent(id);
+ cadLink.href='machine.html?v=61&explode=1&model='+(id==='SR-001'?'sort':'grab')+'&unit='+encodeURIComponent(id);
  cadLink.textContent='Inspect '+id+' geometry →';
 }
 new MutationObserver(updateModel).observe(document.getElementById('assetList'),{subtree:true,attributes:true,childList:true});updateModel()
 </script></body></html>
-
-
-
-
-
-
-
