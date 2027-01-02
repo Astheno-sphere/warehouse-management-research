@@ -150,15 +150,15 @@ function preview35(loss,env){
 function chart35(loss,env){
  const ref=preview35(loss,null),run=preview35(loss,env);
  if(!ref||!run)return '';
- const x=t=>50+520*t/ref.trip,y=v=>16+(65-v)*2.2;
- const line=(r,color,dash)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'" points="'+r.samples.map(([t,v])=>x(t)+','+y(v)).join(' ')+'"/><circle cx="'+x(r.trip)+'" cy="'+y(r.samples.at(-1)[1])+'" r="5" fill="'+color+'"/>';
- return '<strong>Simulated time to hold</strong> · Preview only'+
- '<svg viewBox="0 0 600 182" role="img" aria-label="Vacuum magnitude versus elapsed seconds"><g fill="#c4d4e5" font-size="15">'+
- [60,40,20].map(v=>'<path d="M50 '+y(v)+'H570" stroke="'+(v===40?'#efaa55':'#344758')+'"/><text x="14" y="'+(y(v)+5)+'">'+v+'</text>').join('')+
- '<text x="10" y="14">kPa</text><text x="415" y="59" fill="#ffc476">40 kPa threshold</text>'+
- [0,Math.floor(ref.trip/2),ref.trip].map(t=>'<text text-anchor="middle" x="'+x(t)+'" y="175">'+t+' s</text>').join('')+
- line(ref,'#c4d4e5','7 5')+line(run,'#55dfc6','0')+'</g></svg>'+
- '<span style="color:#55dfc6">━ Selected conditions '+run.trip+' s</span>　┄ Base loss '+ref.trip+' s · '+(ref.trip===run.trip?'Traces overlap':(ref.trip-run.trip)+' s earlier');
+ const end=Math.max(ref.trip,run.trip,1),x=t=>50+520*t/end,y=v=>16+(65-v)*2.2;
+ const line=(r,color,dash)=>'<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.4" stroke-dasharray="'+dash+'" points="'+r.samples.map(([t,v])=>x(t)+','+y(v)).join(' ')+'"/><circle cx="'+x(r.trip)+'" cy="'+y(r.samples.at(-1)[1])+'" r="3.6" fill="'+color+'"/>';
+ return '<strong>Vacuum loss</strong> · Time to simulated hold'+
+ '<svg class="loss61" viewBox="0 0 600 182" role="img" aria-label="Vacuum magnitude versus elapsed seconds"><g fill="#c4d4e5" font-size="15">'+
+ [60,50,40,30,20,10].map(v=>'<path d="M50 '+y(v)+'H570" stroke="'+(v===40?'#efaa55':'#344758')+'"/><text x="14" y="'+(y(v)+5)+'">'+v+'</text>').join('')+
+ '<text x="10" y="14">kPa</text><text x="415" y="65" fill="#ffc476">40 kPa threshold</text>'+
+ [0,Math.floor(end/2),end].map(t=>'<text text-anchor="middle" x="'+x(t)+'" y="175">'+t+' s</text>').join('')+
+ line(ref,'#a7bed0','6 5')+line(run,'#70e3cc','0')+'</g></svg>'+
+ '<span style="color:#55dfc6">━ Selected conditions '+run.trip+' s</span>　┄ Base loss '+ref.trip+' s · '+(ref.trip===run.trip?'Traces overlap':Math.abs(ref.trip-run.trip)+(run.trip<ref.trip?' s earlier':' s later'));
 }
 if(typeof module!=='undefined')module.exports={initial,tick,outlook,compare,floorView,sensitivity,preview35,chart35};
 else if(!document.getElementById('guided41')){
@@ -407,5 +407,3 @@ else if(!document.getElementById('guided41')){
  sync();record();speed();
  if(window.Shift46.bench&&location.hash==='#plans')$('plan46').click();
 }
-
-
