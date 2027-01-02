@@ -83,11 +83,15 @@ function impact55(r){
 function summary55(r){
  const {unit,active,held,restored,gap}=impact55(r);
  const top=Math.max(1,held.delivered,restored.delivered);
- const line=(x,color,dash)=>'<polyline stroke="'+color+'" stroke-width="2.6" stroke-dasharray="'+dash+'" fill="none" points="'+x.history.map((n,i)=>(30+i*14)+','+(88-n*74/top)).join(' ')+'"/>';
- $('impactTitle').textContent=(active?'Current hold · ':'What if we lose ')+unit+(active?'':'?');
+ const line=(run,color,dash)=>{
+  const points=run.history.map((n,i)=>[30+i*14,88-n*74/top]);
+  const steps=points.map(([x,y],i)=>i?'H'+x+'V'+y:'M'+x+' '+y).join('');
+  return '<path d="'+steps+'" stroke="'+color+'" stroke-width="2.1" stroke-dasharray="'+dash+'" fill="none"/><circle cx="366" cy="'+points.at(-1)[1]+'" r="3" fill="'+color+'"/>';
+ };
+ $('impactTitle').textContent=(active?'Current hold · ':'What if we pause ')+unit+(active?'':'?');
  $('estimate55').textContent=(gap>=0?gap+' fewer':-gap+' more')+' deliveries with a sustained hold';
- $('desc55').textContent='Next 120 s · '+held.delivered+' delivered if held, '+restored.delivered+(active?' if restored at 30 s.':' if available.')+' '+held.late+' orders still open at or beyond deadline during hold.'+(held.starve?' First picker waits for a pallet at +'+held.starve+' s.':'');
- $('trend55').innerHTML='<g fill="#c0d1de" font-size="12"><path d="M30 14H366M30 51H366M30 88H366" stroke="#395068"/><text x="5" y="18">'+top+'</text><text x="9" y="91">0</text><text x="30" y="106">Now</text><text x="183" y="106">+60 s</text><text x="332" y="106">+120 s</text></g>'+line(restored,'#8de4ce','none')+line(held,'#ffc482','5 4');
+ $('desc55').textContent='Projected over 120 s · '+held.delivered+' delivered if held, '+restored.delivered+(active?' if restored at 30 s.':' if available.')+' '+held.late+' orders still open at or beyond deadline during hold.'+(held.starve?' First picker waits for a pallet at +'+held.starve+' s.':'');
+ $('trend55').innerHTML='<g fill="#c0d1de" font-size="12"><path d="M30 14H366M30 88H366M114 14V88M198 14V88M282 14V88" stroke="#344e61"/><text x="5" y="18">'+top+'</text><text x="9" y="91">0</text><text x="30" y="106">Now</text><text x="183" y="106">+60 s</text><text x="332" y="106">+120 s</text></g>'+line(restored,'#8de4ce','none')+line(held,'#ffc482','5 4');
  $('inspect55').href='machine.html?v=58&explode=1&model='+(unit==='SR-001'?'sort':'grab')+'&unit='+unit;
  $('respond55').textContent=active?'Review hold':'Choose a fault';
 }
@@ -105,7 +109,7 @@ function trace(series,m,incidents){
  const y=v=>154-132*(v-min)/(max-min),x=i=>54+564*i/Math.max(12,rows.length-1);
  const limit=y(m[4]);
  let svg='<g fill="#486075" font-size="13" style="font-variant-numeric:tabular-nums">';
- svg+='<rect x="54" width="564" y="'+(sign(m)>0?22:limit)+'" height="'+(sign(m)>0?limit-22:154-limit)+'" fill="#fff0e6"/>';
+ svg+='<rect x="54" width="564" y="'+(sign(m)>0?22:limit)+'" height="'+(sign(m)>0?limit-22:154-limit)+'" fill="#fff2e9"/>';
  for(let i=0;i<=4;i++){
   const v=min+(max-min)*i/4;
   svg+='<path d="M54 '+y(v)+'H618" stroke="#dce4eb"/><text text-anchor="end" x="46" y="'+(y(v)+4)+'">'+v.toFixed(1)+'</text>'
@@ -122,21 +126,24 @@ function trace(series,m,incidents){
   const k=series.length-rows.length+i;
   if(k>=4)mean.push(x(i)+','+y(series.slice(k-4,k+1).reduce((sum,a)=>sum+a.v,0)/5));
  });
- svg+='<polyline stroke="#517c9c" stroke-width="1.7" fill="none" points="'+raw.join(' ')+'"/>';
- if(mean.length>1)svg+='<polyline stroke="#00776b" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" fill="none" points="'+mean.join(' ')+'"/>';
+ svg+='<polyline stroke="#7693ab" stroke-width="1.4" fill="none" points="'+raw.join(' ')+'"/>';
+ if(mean.length>1)svg+='<polyline stroke="#00776b" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4" fill="none" points="'+mean.join(' ')+'"/>';
  for(const e of incidents){
   const i=rows.findIndex(p=>p.t===e.at);
   if(i>=0)svg+='<path d="M'+x(i)+' 18V154" stroke="#b13724"/><text fill="#a53320" text-anchor="middle" x="'+x(i)+'" y="14">Hold</text>'
  }
  rows.forEach((p,i)=>{
   const trip=bad(m,p.v);
-  svg+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="'+(i===rows.length-1?4.5:trip?2.8:1.5)+'" fill="'+(trip?'#b13724':'#315e81')+'"><title>'+p.t+' s · '+p.v.toFixed(2)+' '+m[2]+'</title></circle>'
+  svg+='<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="'+(i===rows.length-1?4.5:trip?2.8:0.85)+'" fill="'+(trip?'#b13724':'#315e81')+'"><title>'+p.t+' s · '+p.v.toFixed(2)+' '+m[2]+'</title></circle>'
  });
  return svg+'</g>';
 }
 function graph(m){
  const last=r.series.at(-1);
  $('chart').innerHTML=trace(r.series,m,r.incidents);
+ const margin=(m[4]-last.v)*sign(m);
+ $('margin61').textContent=(margin<0?'Beyond limit by ':margin===0?'At limit · ':'Inside limit by ')+Math.abs(margin).toFixed(2)+' '+m[2];
+ $('margin61').dataset.breach=margin<0;
  $('sample').textContent=last.v.toFixed(1)+' '+m[2];
  const eta=forecast(r);$('forecast').textContent=eta===null?'Limit '+m[4]+' '+m[2]:'5-sample trend · '+eta+' s to limit';
 }
@@ -388,7 +395,3 @@ tab('fault');route57();
 let previous;try{previous=JSON.parse(sessionStorage.getItem('team.run.50'))}catch{}
 if(previous?.id&&previous.series?.length&&modes[previous.key]){r=previous;service.init(r);if(r.a.schedule)$('schedule56').value='order,arrival_s,target_s\n'+r.a.schedule.map(x=>[x.id,x.start,x.target].join(',')).join('\n');$('p-blocked').checked=!!r.a.p.blocked;$('mode').value=r.key;for(const k in limits)$('p-'+k).value=r.a.p[k]??r.dwell;draw();play(false);route57()}else reset()
 })();
-
-
-
-
