@@ -21,6 +21,7 @@ from warehouse_mcp.digital_thread import build_analysis_package, validate_teleme
 from warehouse_mcp.design_loop import analyze_design, improve_design, pareto_front  # noqa: E402
 from warehouse_mcp.solvers import sensitivity, suggest_improvements, sweep, system_health
 from warehouse_mcp.spec import RobotSpec, gate  # noqa: E402
+from tools_registry import probe_all, emit as channel_emit  # noqa: E402
 
 try:
     from mcp.server.fastmcp import FastMCP  # mcp 1.x
@@ -67,6 +68,16 @@ def adapter_status() -> str:
         "solidworks": "generated: full part-list VBA macro; live run needs Windows + SolidWorks licence (not fired here)",
         "ansys": "generated: APDL for all parts; live run needs Ansys licence (not fired here)"}, indent=2)
 
+
+@mcp.tool()
+def tool_registry() -> str:
+    """All candidate tools with honest FIRED/GENERATED/UNAVAILABLE status + evidence."""
+    return json.dumps(probe_all(), indent=2)
+
+@mcp.tool()
+def channel_emit_tool(channel: str, event_json: str) -> str:
+    """Wire one canonical event to mqtt|ros2|opcua|vda5050|wms|telemetry|otel payload."""
+    return json.dumps(channel_emit(channel, json.loads(event_json)), indent=2)
 
 @mcp.tool()
 def spec_gate(spec_json: str) -> str:
