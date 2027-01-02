@@ -1,0 +1,15 @@
+/* Connected-tools board, studio53 palette: deep navy, teal accent, light cards. */
+.tools59-summary{font:600 15px system-ui;color:#193547}
+.t59{display:inline-block;padding:2px 8px;border-radius:999px;font:700 11px system-ui;letter-spacing:.04em}
+.t59.fired{background:#d4f3ed;color:#0d5c4d}
+.t59.generated{background:#fdf0d5;color:#7a5510}
+.t59.unavailable{background:#fbe3e0;color:#8c2f24}
+.tools59-cat{font:600 14px system-ui;color:#436077;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.tools59-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}
+.tools59-card{background:#fff;border:1px solid #d8e1e8;border-radius:8px;padding:12px;font:14px/1.5 system-ui;color:#30465a}
+.tools59-card header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tools59-card strong{color:#152e40}
+.tools59-card small{display:block;color:#5b7183;margin:4px 0}
+.tools59-card p{margin:0}
+#connected-tools{margin-top:16px;background:#f5f8fa;border:1px solid #d8e1e8;border-radius:9px;padding:18px}
+#connected-tools h2{font:650 19px system-ui;color:#152e40;letter-spacing:-.02em;margin:0 0 8px}
